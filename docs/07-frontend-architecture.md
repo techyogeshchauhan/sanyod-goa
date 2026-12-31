@@ -64,7 +64,7 @@ frontend/
 │  │  │            TestimonialCard, FaqAccordion, FlashAlert, EmptyState, Spinner, Modal
 │  │  ├─ effects/  TypingText, Particles, RevealOnScroll
 │  │  ├─ books/    BookGalleryCard, PurchaseOptionCard, ShippingAddressForm, OrderSummary
-│  │  ├─ payments/ UpiPaymentPanel, ScreenshotUpload
+│  │  ├─ payments/ UpiPayBox (QR code, UPI ID, amount; used by books, courses and programmes)
 │  │  ├─ courses/  CourseCard, CourseCardVibrant, PriceBlock, VideoPlaylistModal, VideoListItem
 │  │  ├─ health/   DoctorCategoryTabs, DoctorCard, DoctorProfile, ConsultationForm
 │  │  ├─ events/   EventTabs, EventCard, BookingModal
@@ -202,7 +202,7 @@ The page component calls `useBodyClass('page-login')`. Header and footer CSS are
 | --- | --- | --- |
 | Server state | TanStack Query | `['books']`, `['book', slug]`, `['courses', {home}]`, `['course-videos', id]`, `['me']`, `['library','books']`, `['orders']` |
 | Auth state | `AuthProvider` (wraps `['me']` query) | navbar, guards |
-| Site settings | `SettingsProvider` (`GET /api/settings/public`, cached 1 h) | phone, email, hours, UPI IDs |
+| Site settings | `SettingsProvider` (`GET /api/settings/public`, cached 1 h) | phone, email, hours |
 | Local UI state | `useState` / `useReducer` | tabs, modals, quiz progress, selected purchase option |
 | Forms | react-hook-form + zod | all forms |
 

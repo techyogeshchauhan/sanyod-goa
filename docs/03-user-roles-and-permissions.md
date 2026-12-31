@@ -88,6 +88,7 @@ There is **no doctor, author or instructor role**. Doctors are content records; 
 | Grant / revoke entitlements manually | ✅ | ✅ |
 | View contact messages, guidance requests, subscribers | ✅ | ✅ |
 | Edit site settings (contact info, UPI IDs, QR, hours, social links) | ❌ | ✅ |
+| Set the UPI ID or QR code of a course or programme | ❌ (sees the UPI ID) | ✅ |
 | Manage admin accounts | ❌ | ✅ |
 
 ❓ The live admin panel's real permissions are unknown (only its login page is visible). Confirm with the server source ([14](14-open-questions-and-decisions.md)).

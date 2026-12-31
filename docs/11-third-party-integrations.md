@@ -60,7 +60,7 @@ Confidence marks: ✅ Live · 📄 Code · 🔎 Inferred · ❓ Unknown.
 | Service | How it's used | Where | Notes / risks |
 | --- | --- | --- | --- |
 | **YouTube** | `<iframe>` embeds `https://www.youtube.com/embed/<id>` (+ `autoplay=1` on select) | Home (intro video `ey3lX6OpVps`), course playlists | Course videos are **unlisted/public YouTube videos**: anyone with the link can watch them. Paid links are currently exposed by `get_videos.php`. |
-| **UPI (manual)** | Static QR image `Books/QR.jpg`, UPI IDs `6355034424@upi`, `hardbook.6355034424@upi` | Book purchase, course payment, event booking | No gateway, no automatic verification; the admin checks the screenshot and transaction ID by hand |
+| **UPI (manual)** | UPI IDs set in the admin panel: one for books, a default, and an optional one per course and programme. The page draws the QR code (`qrcode` package, in the browser) | Book purchase, course payment, event booking | No gateway, no automatic verification; the admin checks the screenshot and transaction ID by hand |
 | **PHP `mail()`** | HTML order confirmation + admin notification | Book purchase | Sender is a placeholder `noreply@bookstore.com`; admin address placeholder `admin@bookstore.com` (likely undelivered/spam) |
 | **Google Maps embed** | `<iframe src="https://www.google.com/maps/embed?pb=…">` | Contact page | Shows a **New York placeholder** location, not Goa |
 | **Unsplash** | Hot-linked photos `images.unsplash.com/photo-…` (6 different images) | ind_know, lab, counity, presonal, about | External dependency; consider downloading (licence allows) and self-hosting |

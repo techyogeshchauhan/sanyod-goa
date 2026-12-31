@@ -232,6 +232,7 @@ Indexes: `{ email: 1 }` unique, `{ legacyId: 1 }` unique sparse.
 | `isNewArrival` / `isPopular` | boolean | drive the home page "🎨 New Arrivals" / "🔥 Most Popular" lists (🔎 selection rule ❓) |
 | `isPublished`, `sortOrder` | | |
 | `videoCount` | number | denormalised count of published videos |
+| `upiId`, `qrImage` | string | optional: the item's own UPI ID and QR picture; empty = site default ([D-31](14-open-questions-and-decisions.md#3-decisions-log)) |
 
 #### `courseVideos`
 
@@ -256,6 +257,7 @@ Index: `{ course: 1, sortOrder: 1 }`.
 | `item` | ObjectId | ref by `itemType` (Book / Course / Event) |
 | `amount` | Money | **calculated on the server** from the item |
 | `upiTransactionId` | string | required, trimmed; unique per `itemType` (prevents duplicate claims) |
+| `paidToUpiId` | string | the UPI ID the customer was asked to pay ([D-31](14-open-questions-and-decisions.md#3-decisions-log)); also on `eventBookings` |
 | `screenshot` | StoredFile | **private**; jpg/png/webp/gif, ≤ 5 MB |
 | `status` | PaymentStatus | default `pending` |
 | `reviewedBy` | ObjectId → admins | |
@@ -346,6 +348,7 @@ Unique index `{ user: 1, itemType: 1, item: 1 }`. Created when an admin approves
 | `capacity` | number | optional |
 | `ctaLabel` | `'Book Now' \| 'Enroll Now'` | |
 | `isPublished`, `sortOrder` | | |
+| `upiId`, `qrImage` | string | optional: the item's own UPI ID and QR picture; empty = site default ([D-31](14-open-questions-and-decisions.md#3-decisions-log)) |
 
 #### `eventBookings`
 
@@ -365,7 +368,7 @@ Unique index `{ user: 1, itemType: 1, item: 1 }`. Created when an admin approves
 | `guidanceRequests` | name, email, preferredMentor (`swami` \| `priya` \| `rajan` \| `any`, the live option values), goals (text, optional), plan (optional, if wired to the session plans), status |
 | `newsletterSubscribers` | email (unique), subscribedAt, isActive |
 | `auditLogs` | actor (admin id), action, entity, entityId, before/after (diff), ip, at |
-| `settings` | single document `{ key: "site" }`: phone, email, address, workingHours[], socialLinks{}, upi { defaultId, hardcopyId, qrImage }, hardcopySurcharge, courseDiscountDefault |
+| `settings` | single document `{ key: "site" }`: phone, email, address, workingHours[], socialLinks{}, `upiIdBooks`, `upiIdDefault`, `qrImageBooks`, `qrImageCourses` (`upiIdPdf` and `upiIdHardcopy` are used only until `upiIdBooks` is saved), hardcopySurcharge, courseDiscountDefault |
 | `sessions` | managed by `connect-mongo` (TTL index on `expires`); user and admin sessions |
 
 ### B.5 Example Mongoose model (pattern for all models)

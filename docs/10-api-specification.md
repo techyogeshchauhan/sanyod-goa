@@ -118,7 +118,7 @@ All three: rate-limited, spam check (honeypot field / Turnstile), admin email no
 
 | Method | Path | Auth | Response |
 | --- | --- | --- | --- |
-| GET | `/settings/public` | Public | `{ phone, email, address, workingHours, socialLinks, upi: { default, hardcopy, qrImage } }` |
+| GET | `/settings/public` | Public | `{ phone, email, address, workingHours, socialLinks }`. No UPI IDs: each book, course and programme returns its own `payTo: { upiId, qrImage }` (books: `payTo.pdf` and `payTo.hardcopy`) |
 
 ---
 
@@ -139,7 +139,7 @@ All three: rate-limited, spam check (honeypot field / Turnstile), admin email no
 | Users | `GET /admin/users?q=` · `GET /admin/users/:id` (purchases, orders) · `PATCH /admin/users/:id { isActive }` |
 | Entitlements | `POST /admin/entitlements { userId, itemType, itemId }` (manual grant) · `DELETE /admin/entitlements/:id` |
 | Messages | `GET /admin/contact-messages` · `GET /admin/guidance-requests` · `GET /admin/newsletter-subscribers` (CSV export) · `PATCH …/:id { status }` |
-| Settings | `GET/PUT /admin/settings` (contact info, UPI IDs, QR image, working hours, social links) |
+| Settings | `GET/PUT /admin/settings` (contact info, `upiIdBooks`, `upiIdDefault`, optional QR images, working hours, social links). `PUT` is super admin only. The course and programme forms accept `upiId`, `qrImage` and `removeQrImage`; a change by an ordinary admin gets 403 |
 | Admins | `GET/POST /admin/admins` · `PATCH /admin/admins/:id` (superadmin only) |
 
 Every admin write is recorded in `auditLogs`.

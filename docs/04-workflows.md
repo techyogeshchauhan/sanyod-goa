@@ -131,7 +131,7 @@ sequenceDiagram
 | --- | --- |
 | PDF price | `books.price` |
 | Hard-copy price | `books.price + 200` |
-| Payment method | UPI: scan QR (`Books/QR.jpg`) or pay UPI ID `6355034424@upi` (PDF) / `hardbook.6355034424@upi` (hard copy) |
+| Payment method | UPI: scan the QR code, open a UPI app (phones) or copy the UPI ID. One UPI ID for PDF and hard copy, set in the admin settings ([D-31](14-open-questions-and-decisions.md#3-decisions-log)) |
 | Proof | UPI transaction ID (required) + screenshot (jpg, jpeg, png or gif) |
 | Order number | `ORD` + `YYYYMMDDHHMMSS` + random 100–999 |
 | New payment status | `pending` |
@@ -232,7 +232,7 @@ flowchart TD
 ### 5.3 Course purchase (🔎; local `payment.php` is a placeholder)
 
 1. Course details → "Purchase" → SweetAlert confirmation ("You're about to purchase this course for ₹X … All N videos") → `/payment.php?subject_id=ID` (login required).
-2. Payment page: course summary, "Your Information", payment method selection (UPI), UPI ID `6355034424@upi`, transaction ID, screenshot upload (max 5 MB) → "Submit Payment for Approval – ₹X".
+2. Payment page: course summary, "Your Information", payment method selection (UPI), QR code and UPI ID (the course's own, else the site default), transaction ID, screenshot upload (max 5 MB) → "Submit Payment for Approval – ₹X".
 3. Server creates a **pending** course payment → `/payment_success.php`: "Payment Submitted Successfully!", Payment ID, status "Pending Approval", approval "usually within 24 hours", buttons **Check My Courses** and **View Payment Status**.
 4. Admin approves → videos unlocked; course listed in **My Courses**.
 
@@ -278,7 +278,7 @@ Doctor categories on live: **Physical Health Specialists**, **Mental Health Spec
 
 1. `/programes.php` shows three tabs: **Retreat Programs**, **Seminars & Workshops**, **Online Classes**.
 2. Each event card: image, title, date, time, location, price → **Book Now** / **Enroll Now**.
-3. Booking modal pre-fills event name, date, time, location and price (read-only), shows the UPI QR, and asks for **UPI transaction ID, full name, email, phone (10 digits)** → "I Have Paid — Submit Booking".
+3. Booking modal pre-fills event name, date, time, location and price (read-only), shows the QR code and UPI ID (the programme's own, else the site default), and asks for **UPI transaction ID, full name, email, phone (10 digits)** → "I Have Paid — Submit Booking".
 4. **Rebuild:** save an event booking with status `pending`; the admin confirms the payment.
 
 Sample events in the local copy (may differ from live): 3-Day Meditation Retreat (₹2,999), Mindfulness & Wellness Retreat (₹3,499), Stress Management Workshop (₹499), Yoga & Meditation Workshop (₹699), Online Meditation Course (₹999), Mindfulness Masterclass (₹1,499).
@@ -316,7 +316,7 @@ Only the admin login page is visible (✅ username + password + remember me → 
 | Events and bookings | CRUD events (image, date, time, location, price, category); confirm bookings |
 | Users | List / search; activate/deactivate; grant or remove access to a course or book PDF. Removing access deletes a manual grant's ₹0 record, or marks a paid purchase `rejected` ("Access revoked by admin") so the user can buy again ([D-29](14-open-questions-and-decisions.md#3-decisions-log)) |
 | Messages | (new) contact messages, guidance requests, newsletter subscribers |
-| Settings | UPI IDs, QR images (upload or remove), contact details, opening hours, social links, alert email: **super admin only** ([03 §3.2](03-user-roles-and-permissions.md)) |
+| Settings | UPI ID for books, UPI ID for courses and programmes without their own, QR images (optional; upload or remove), contact details, opening hours, social links, alert email: **super admin only** ([03 §3.2](03-user-roles-and-permissions.md)) |
 
 The rebuilt panel's audit, fixes and test coverage: [backend/ADMIN_PANEL_AUDIT.md](../backend/ADMIN_PANEL_AUDIT.md).
 
