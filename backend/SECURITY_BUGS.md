@@ -4,12 +4,12 @@ Audit date: 2026-11-21
 Scope: Backend authentication, admin authorization, password migration, request logging, and public registration.  
 Method: Static source review. No live database, production logs, or deployed environment were accessed.
 
-All four source-level findings have fixes in this checkout. The existing MongoDB records still need the one-time credential cleanup described under SEC-01.
+All four source-level findings have fixes in this checkout. A second audit on 2026-12-31 added SEC-05 to SEC-13 (below), also fixed.
 
 ## SEC-01: Legacy migration could store plaintext or weak password credentials
 
 **Severity:** High  
-**Status:** Code fixed; existing database cleanup pending
+**Status:** Fixed. The live database was checked on 2026-12-31 (counts only): no user record holds a legacy password field, so there is nothing left to clean up
 
 The MySQL importer previously placed unrecognized values directly in `legacyPasswordHash` and retained fast MD5/SHA-1 hashes. These values could be exposed by a database or backup leak.
 

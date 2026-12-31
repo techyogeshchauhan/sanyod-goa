@@ -3,6 +3,11 @@
 // after React renders the page markup instead of on window.onload, and the three buttons that used
 // inline onclick="…" attributes get listeners here. Listeners live on page elements and go away
 // with them when the page unmounts.
+/** What was typed into a field, safe to place in the HTML of the birth chart. */
+export function kundliInput(id: string): string {
+    return document.getElementById(id).value.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+}
+
 export function setupPersonalityTest(): void {
     // React StrictMode re-runs effects on the same DOM: wire the page only once per mount.
     const root = document.getElementById('quizForm');
@@ -1087,10 +1092,10 @@ export function setupPersonalityTest(): void {
     function generateKundli(event) {
         event.preventDefault();
         
-        const name = document.getElementById('name').value;
-        const dob = document.getElementById('dob').value;
-        const time = document.getElementById('time').value;
-        const place = document.getElementById('place').value;
+        const name = kundliInput('name');
+        const dob = kundliInput('dob');
+        const time = kundliInput('time');
+        const place = kundliInput('place');
         
         // Simple Karma Situation based on input
         const kundliResult = generateKundliAnalysis(name, dob, time, place);

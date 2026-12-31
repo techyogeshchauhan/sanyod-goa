@@ -82,7 +82,8 @@ eventBookingsRouter.post(
       amount: event.price,
       transactionId: input.upiTransactionId,
     };
-    sendMailInBackground(eventBookingEmail({ to: input.email, name: input.name, status: 'pending', ...info }));
+    // To the account, not the typed address: anyone could have emails sent to a stranger.
+    sendMailInBackground(eventBookingEmail({ to: sessionUser(req).email, name: input.name, status: 'pending', ...info }));
     sendMailInBackground(
       adminNotificationEmail(await adminNotifyAddress(), `New event booking - ${event.title}`, {
         Event: event.title,

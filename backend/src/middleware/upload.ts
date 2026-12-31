@@ -13,15 +13,30 @@ export const CV_TYPES = [
 
 const MB = 1024 * 1024;
 
+const startsWith = (hex: string) => (file: Buffer) => file.subarray(0, hex.length / 2).toString('hex') === hex;
+/** How files of each type begin. The type sent by the browser is only a claim. */
+const SIGNATURES: Record<string, (file: Buffer) => boolean> = {
+  'image/jpeg': startsWith('ffd8ff'),
+  'image/png': startsWith('89504e470d0a1a0a'),
+  'image/gif': (file) => /^GIF8[79]a/.test(file.toString('latin1', 0, 6)),
+  'image/webp': (file) => /^RIFF[^]{4}WEBP/.test(file.toString('latin1', 0, 12)),
+  // Some programs write a few bytes before the header.
+  'application/pdf': (file) => file.subarray(0, 1024).includes('%PDF-'),
+  'application/msword': startsWith('d0cf11e0a1b11ae1'),
+  'application/vnd.openxmlformats-officedocument.wordprocessingml.document': startsWith('504b0304'),
+};
+
 interface FieldRule {
   name: string;
   types: string[];
   maxMb: number;
 }
 
+const kindOf = (types: string[]) => (types === IMAGE_TYPES ? 'JPG, PNG, GIF or WEBP image' : types === PDF_TYPES ? 'PDF file' : 'PDF or Word file');
+
 /**
  * Multipart parser that keeps files in memory (they are small) and checks each field's
- * type and size. Files are written to storage by the route, after validation succeeds.
+ * type (by content) and size. Files are written to storage by the route, after validation succeeds.
  */
 export function uploadFields(rules: FieldRule[]): RequestHandler {
   const byName = new Map(rules.map((r) => [r.name, r]));
@@ -32,8 +47,8 @@ export function uploadFields(rules: FieldRule[]): RequestHandler {
       const rule = byName.get(file.fieldname);
       if (!rule) return cb(badRequest(`Unexpected file field "${file.fieldname}"`));
       if (!rule.types.includes(file.mimetype)) {
-        const kind = rule.types === IMAGE_TYPES ? 'JPG, PNG, GIF or WEBP image' : rule.types === PDF_TYPES ? 'PDF file' : 'PDF or Word file';
-        return cb(badRequest(`Please upload a ${kind}`, { [file.fieldname]: `Please upload a ${kind}` }));
+        const message = `Please upload a ${kindOf(rule.types)}`;
+        return cb(badRequest(message, { [file.fieldname]: message }));
       }
       cb(null, true);
     },
@@ -50,7 +65,7 @@ export function uploadFields(rules: FieldRule[]): RequestHandler {
         return next(badRequest(message, { [field]: message }));
       }
       if (err) return next(err);
-      // Per-field size limits (multer only has one global limit).
+      // Per-field size limits (multer only has one global limit), and the real type of each file.
       const files = (req.files ?? {}) as Record<string, Express.Multer.File[]>;
       for (const [name, list] of Object.entries(files)) {
         const rule = byName.get(name);
@@ -58,6 +73,14 @@ export function uploadFields(rules: FieldRule[]): RequestHandler {
         if (rule && file && file.size > rule.maxMb * MB) {
           const message = `File is too large (max ${rule.maxMb} MB)`;
           return next(badRequest(message, { [name]: message }));
+        }
+        if (rule && file) {
+          const type = rule.types.find((t) => SIGNATURES[t]?.(file.buffer));
+          if (!type) {
+            const message = `This file is not a ${kindOf(rule.types)}. Please choose another one.`;
+            return next(badRequest(message, { [name]: message }));
+          }
+          file.mimetype = type; // a JPG called .png is fine; it is saved as what it is
         }
       }
       next();

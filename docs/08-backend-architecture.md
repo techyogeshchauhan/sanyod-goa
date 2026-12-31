@@ -185,6 +185,7 @@ Transport: SMTP via Nodemailer; sender `MAIL_FROM` on the sanyod.in domain (SPF/
 ```dotenv
 NODE_ENV=development
 PORT=4000
+LISTEN_HOST=                            # empty: 127.0.0.1 in development, all addresses in production
 APP_URL=http://localhost:5173          # frontend origin (CORS, email links)
 TRUST_PROXY=1                           # behind Nginx
 

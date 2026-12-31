@@ -8,6 +8,7 @@ import { getSettings } from '../src/models/Settings';
 import { User } from '../src/models/User';
 import { seedBooks, seedCourses, seedCourseVideos } from '../src/scripts/seed';
 import { outbox } from '../src/services/email/mailer';
+import { withOrderNumber } from '../src/services/purchases';
 import { courseAccessEnd } from '../src/shared/utils/dates';
 import { hashPassword } from '../src/utils/passwords';
 import { csrfAgent, setupTestApp, teardownTestApp } from './helpers';
@@ -66,6 +67,35 @@ async function aYearLater() {
     await Entitlement.updateOne({ _id: e._id }, { $set: { grantedAt: new Date(e.grantedAt!.getTime() - 366 * DAY), expiresAt: new Date(e.expiresAt!.getTime() - 366 * DAY) } });
 }
 const thisYearsEnd = () => courseAccessEnd(new Date()).toISOString();
+
+it('is one year however often the payment is approved or access is granted at the same moment', async () => {
+  for (let round = 0; round < 5; round++) {
+    const user = await User.create({ name: 'Reader One', email: `twice${round}@example.com` });
+    const course = await Course.findOne({ slug: COURSE }).orFail();
+    const payment = await Payment.create({ user: user._id, itemType: 'course', item: course._id, amount: 100, upiTransactionId: `TWICE000${round}`, screenshot: 'x.png', orderNumber: `ORD-TWICE-${round}` });
+    await Promise.all([1, 2, 3].map(() => approve(String(payment._id))));
+    expect((await Entitlement.findOne({ user: user._id }).orFail()).expiresAt?.toISOString()).toBe(thisYearsEnd());
+
+    const friend = await User.create({ name: 'Reader Two', email: `granted${round}@example.com` });
+    const grant = { userId: String(friend._id), itemType: 'course', itemId: String(course._id) };
+    const answers = await Promise.all([1, 2, 3].map(() => admin.post('/api/admin/entitlements', grant)));
+    expect(answers.map((r) => r.status).sort()).toEqual([201, 409, 409]);
+    expect((await Entitlement.findOne({ user: friend._id }).orFail()).expiresAt?.toISOString()).toBe(thisYearsEnd());
+    expect(await Payment.countDocuments({ user: friend._id })).toBe(1);
+  }
+});
+
+it('gives a manual grant another order number when the first one is taken', async () => {
+  const numbers = ['ORD-TAKEN', 'ORD-TAKEN', 'ORD-FREE'];
+  await Payment.create({ user: userId, itemType: 'book_pdf', item: userId, amount: 0, upiTransactionId: 'TAKEN0001', screenshot: 'x', orderNumber: 'ORD-TAKEN' });
+  const tried: string[] = [];
+  const made = await withOrderNumber(async () => {
+    tried.push(numbers[tried.length]!);
+    return Payment.create({ user: userId, itemType: 'book_pdf', item: userId, amount: 0, upiTransactionId: 'TAKEN0002', screenshot: 'x', orderNumber: tried.at(-1) });
+  });
+  expect(made.orderNumber).toBe('ORD-FREE');
+  expect(tried).toEqual(numbers);
+});
 
 it('ends at the end of the same date next year, in India', () => {
   expect(courseAccessEnd(new Date('2026-12-31T10:00:00+05:30')).toISOString()).toBe('2027-12-31T18:29:59.999Z');

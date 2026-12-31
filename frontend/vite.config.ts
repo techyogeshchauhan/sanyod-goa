@@ -27,7 +27,8 @@ export default defineConfig({
     },
   },
   build: {
-    sourcemap: true,
+    // Source maps would publish the site's source code.
+    sourcemap: false,
   },
   test: {
     environment: 'jsdom',

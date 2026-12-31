@@ -33,11 +33,11 @@ Confidence marks: ✅ Live · 📄 Code · 🔎 Inferred · ❓ Unknown.
 | Session type | **Server-side sessions**: `express-session` + `connect-mongo`; opaque session ID in an **httpOnly, Secure, SameSite=Lax** cookie | Closest to PHP sessions; instantly revocable (logout, deactivation, password change); simple for a same-origin SPA |
 | Cookie names | `sanyod.sid` (users), `sanyod.admin.sid` (admins) | User and admin sessions are independent, as today |
 | User session lifetime | Rolling **7 days** of inactivity (live: until the browser closes; see decision D-03 in [14](14-open-questions-and-decisions.md)) | Convenience for course/PDF users |
-| Admin session lifetime | Browser session; **"Remember me" = 30 days** rolling | Matches the live admin form |
+| Admin session lifetime | Browser session, ended on the server after 12 hours without use; **"Remember me" = 30 days** rolling | Matches the live admin form |
 | Password hashing | **bcrypt**, cost 12 | Standard; compatible with PHP `password_hash` hashes |
 | Reset tokens | 32 random bytes (base64url) emailed; **SHA-256 hash stored**; 1 h expiry; single use | Fixes the plain-text token / on-screen link |
 | CSRF | SameSite=Lax cookie **plus** a CSRF token (double submit: `GET /api/auth/csrf` → header `X-CSRF-Token`) on every state-changing request | Defence in depth |
-| Rate limits | Login 5/min per IP+email · register 5/hour per IP · forgot-password 3/hour per email and 10/hour per IP · admin login 5/min per IP | Brute-force protection |
+| Rate limits | Login 5/min per IP+email and 20 failed logins/15 min per IP (all accounts together) · register 5/hour per IP · forgot-password 3/hour per email and 10/hour per IP · admin login 5/min per IP | Brute-force protection |
 | Account enumeration | Login: generic "Invalid email or password". Forgot-password: same response for known and unknown emails. Register: "Email already registered" (409) is allowed | Usability vs privacy balance |
 
 Alternative considered: JWT access + refresh cookies. Not chosen, because revocation needs a store anyway and the SPA is same-origin.

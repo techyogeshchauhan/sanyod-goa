@@ -85,7 +85,7 @@ consultationsRouter.post(
     });
     sendMailInBackground(
       consultationReceivedEmail({
-        to: input.patientEmail,
+        to: user.email, // not the typed address: anyone could have emails sent to a stranger
         name: input.patientName,
         doctorName: doctor.name,
         date: input.appointmentDate,

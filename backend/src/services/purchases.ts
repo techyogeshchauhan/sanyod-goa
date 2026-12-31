@@ -41,6 +41,17 @@ export function generateOrderNumber(now = new Date()): string {
 const isDuplicateKey = (err: unknown): err is { code: number; keyPattern?: Record<string, unknown> } =>
   typeof err === 'object' && err !== null && (err as { code?: number }).code === 11000;
 
+/** Runs `create` with a new order number, and with another one if that is taken: two in the same second clash 1 time in 900. */
+export async function withOrderNumber<T>(create: (orderNumber: string) => Promise<T>): Promise<T> {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      return await create(generateOrderNumber());
+    } catch (err) {
+      if (attempt >= 5 || !isDuplicateKey(err) || !err.keyPattern?.orderNumber) throw err;
+    }
+  }
+}
+
 /** Price of an item in paise, decided by the server (never by the form). */
 async function priceItem(itemType: ItemType, slug: string) {
   if (itemType === 'course') {
@@ -220,18 +231,22 @@ const unlocks = (payment: PaymentDoc): 'course' | 'book_pdf' => (payment.itemTyp
 
 /**
  * Opens what an approved payment bought: a course for one year, a book PDF without an end date.
- * Access with an end date that exists already is renewed: from now if it is over, otherwise by another year.
+ * Access with an end date that exists already is renewed: from now if it is over, otherwise by another year
+ * (with `extend: false` it is left as it is; the grant returned then belongs to another payment).
  */
-export async function grantAccess(payment: PaymentDoc) {
+export async function grantAccess(payment: PaymentDoc, { extend = true } = {}) {
   const now = new Date();
   const itemType = unlocks(payment);
   const key = { user: payment.user, itemType, item: payment.item };
   const expiresAt = itemType === 'course' ? courseAccessEnd(now) : null;
   const { upsertedCount } = await Entitlement.updateOne(key, { $setOnInsert: { ...key, payment: payment._id, grantedAt: now, expiresAt } }, { upsert: true });
+  if (!upsertedCount) {
+    const renewed = await Entitlement.findOneAndUpdate({ ...key, expiresAt: { $lte: now } }, { $set: { grantedAt: now, expiresAt, payment: payment._id } }, { new: true });
+    if (renewed) return renewed;
+  }
   const grant = await Entitlement.findOne(key).orFail();
-  if (!upsertedCount && grant.expiresAt) {
-    if (hasEnded(grant)) Object.assign(grant, { grantedAt: now, expiresAt });
-    else grant.expiresAt = courseAccessEnd(grant.expiresAt);
+  if (!upsertedCount && extend && grant.expiresAt) {
+    grant.expiresAt = courseAccessEnd(grant.expiresAt);
     grant.payment = payment._id;
     await grant.save();
   }
@@ -266,20 +281,31 @@ export async function approvePayment(paymentId: string, admin: SessionAdmin): Pr
   if (!payment) throw notFound('Payment not found');
   if (payment.status === 'approved') return payment;
   await assertTransactionNotAccepted(payment.upiTransactionId, payment._id);
-  payment.status = 'approved';
-  payment.activePurchaseKey = `${String(payment.user)}:${payment.itemType}:${String(payment.item)}`;
-  payment.reviewedBy = admin.id as unknown as Types.ObjectId;
-  payment.reviewedAt = new Date();
-  payment.rejectionReason = undefined;
+  let approved: PaymentDoc | null;
   try {
-    await payment.save();
+    // Of several approvals at the same moment (a double click, two admins) only one changes the payment
+    // and gives access; the others find it approved already.
+    approved = await Payment.findOneAndUpdate(
+      { _id: payment._id, status: { $ne: 'approved' } },
+      {
+        $set: {
+          status: 'approved',
+          activePurchaseKey: `${String(payment.user)}:${payment.itemType}:${String(payment.item)}`,
+          reviewedBy: admin.id,
+          reviewedAt: new Date(),
+        },
+        $unset: { rejectionReason: '' },
+      },
+      { new: true },
+    );
   } catch (err) {
     if (isDuplicateKey(err) && err.keyPattern?.activePurchaseKey) {
       throw conflict('PURCHASE_ACTIVE', 'Another active purchase already exists for this item.');
     }
     throw err;
   }
-  const grant = await grantAccess(payment);
+  if (!approved) return Payment.findById(payment._id).orFail();
+  const grant = await grantAccess(approved);
   if (payment.order) {
     await Order.updateOne(
       { _id: payment.order, status: { $in: ['pending', 'cancelled'] } },
@@ -292,7 +318,7 @@ export async function approvePayment(paymentId: string, admin: SessionAdmin): Pr
       paymentApprovedEmail({ to: user.email, name: user.name, kind: payment.itemType, title: await itemTitle(payment), orderNumber: payment.orderNumber, accessUntil: grant.expiresAt }),
     );
   }
-  return payment;
+  return approved;
 }
 
 export async function rejectPayment(paymentId: string, admin: SessionAdmin, reason?: string): Promise<PaymentDoc> {

@@ -85,3 +85,12 @@ it('limits payment submissions per customer, not per IP address', async () => {
   const neighbour = await customer('same.wifi@example.com');
   expect((await pay(neighbour, 'SHAREDIP0002').timeout(10_000)).status).toBe(201);
 });
+
+it('one address cannot try passwords on many accounts, and correct logins do not count', async () => {
+  // The customers above logged in correctly from this same address.
+  const c = await csrfAgent(app);
+  const attempts = await Promise.all(Array.from({ length: 24 }, (_, i) => c.post('/api/auth/login', { email: `guess${i}@example.com`, password: 'Password1' })));
+  const statuses = attempts.map((r) => r.status);
+  expect(statuses.filter((s) => s === 401)).toHaveLength(20);
+  expect(statuses.filter((s) => s === 429)).toHaveLength(4);
+});

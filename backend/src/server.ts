@@ -1,16 +1,15 @@
 import { createApp } from './app';
 import { connectDb, disconnectDb } from './config/db';
 import { closeSessionStores } from './config/session';
-import { env } from './config/env';
+import { env, listenHost } from './config/env';
 import { finishSendingMail } from './services/email/mailer';
 import { logger } from './utils/logger';
 
 async function main() {
   await connectDb(env.MONGODB_URI);
   const app = createApp({ mongoUri: env.MONGODB_URI });
-  const server = app.listen(env.PORT, () => {
-    logger.info(`API listening on http://localhost:${env.PORT}`);
-  });
+  const ready = () => logger.info(`API listening on http://localhost:${env.PORT}${listenHost ? ` (${listenHost} only)` : ''}`);
+  const server = listenHost ? app.listen(env.PORT, listenHost, ready) : app.listen(env.PORT, ready);
 
   const shutdown = (signal: string) => {
     logger.info({ signal }, 'Shutting down');

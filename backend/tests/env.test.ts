@@ -44,3 +44,23 @@ describe('STORAGE_DIR', () => {
     expect(resolveKey('private', 'books/a.pdf')).toBe(path.join(expected, 'private', 'books', 'a.pdf'));
   });
 });
+
+describe('the address the API listens on', () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.resetModules();
+  });
+
+  it.each([
+    ['development', '', '127.0.0.1'], // only this computer: a developer's API may be connected to the live database
+    ['production', '', undefined], // every network: hosting panels and containers need it
+    ['development', '0.0.0.0', '0.0.0.0'],
+    ['production', '127.0.0.1', '127.0.0.1'],
+  ])('%s with LISTEN_HOST=%j is %s', async (mode, value, expected) => {
+    vi.stubEnv('NODE_ENV', mode);
+    vi.stubEnv('LISTEN_HOST', value);
+    vi.resetModules();
+    const { listenHost } = await vi.importActual<typeof import('../src/config/env')>('../src/config/env');
+    expect(listenHost).toBe(expected);
+  });
+});

@@ -4,6 +4,8 @@ import type { RequestHandler } from 'express';
 import { env, isProduction } from './env';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
+/** An admin who did not choose "Remember me" is logged out after this long without using the panel. */
+const ADMIN_IDLE_SECONDS = 12 * 60 * 60;
 
 export const USER_SESSION_COOKIE = 'sanyod.sid';
 export const ADMIN_SESSION_COOKIE = 'sanyod.admin.sid';
@@ -68,8 +70,9 @@ export function createAdminSession(mongoUrl: string): RequestHandler {
     resave: false,
     saveUninitialized: false,
     rolling: true,
-    store: store(mongoUrl, ADMIN_SESSION_COLLECTION, rememberMs / 1000),
-    // maxAge is set at login: 30 days with "Remember me", otherwise a browser-session cookie.
+    // maxAge is set at login: 30 days with "Remember me", which the stored session then follows. Otherwise
+    // it is a browser-session cookie, and the stored session ends after ADMIN_IDLE_SECONDS.
+    store: store(mongoUrl, ADMIN_SESSION_COLLECTION, ADMIN_IDLE_SECONDS),
     cookie: { ...cookieBase() },
   });
 }

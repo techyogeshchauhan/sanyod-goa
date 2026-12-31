@@ -36,7 +36,7 @@ import type {
   AdminUserDetail,
   AuditEntry,
 } from '../../shared/types/admin';
-import { generateOrderNumber, grantAccess, hasEnded } from '../../services/purchases';
+import { grantAccess, hasEnded, withOrderNumber } from '../../services/purchases';
 import { deleteStored, publicUrl, saveUpload } from '../../services/storage';
 import { asyncHandler } from '../../utils/asyncHandler';
 import { AppError, badRequest, conflict, notFound } from '../../utils/errors';
@@ -141,20 +141,27 @@ peopleRouter.post(
     // A manual grant has no payment of its own: record a zero-amount approved payment for the history.
     const existing = await Entitlement.findOne({ user: userId, itemType, item: itemId });
     if (existing && !hasEnded(existing)) throw conflict('ALREADY_GRANTED', 'This user already has access to this item.');
-    const payment = await Payment.create({
-      user: userId,
-      itemType,
-      item: itemId,
-      amount: 0,
-      paymentMethod: 'upi',
-      upiTransactionId: `MANUAL-${Date.now()}`,
-      screenshot: 'manual-grant',
-      orderNumber: generateOrderNumber(),
-      status: 'approved',
-      reviewedBy: sessionAdmin(req).id,
-      reviewedAt: new Date(),
-    });
-    const grant = await grantAccess(payment);
+    const payment = await withOrderNumber((orderNumber) =>
+      Payment.create({
+        user: userId,
+        itemType,
+        item: itemId,
+        amount: 0,
+        paymentMethod: 'upi',
+        upiTransactionId: `MANUAL-${Date.now()}`,
+        screenshot: 'manual-grant',
+        orderNumber,
+        status: 'approved',
+        reviewedBy: sessionAdmin(req).id,
+        reviewedAt: new Date(),
+      }),
+    );
+    const grant = await grantAccess(payment, { extend: false });
+    if (String(grant.payment) !== String(payment._id)) {
+      // Granted by another request at the same moment.
+      await payment.deleteOne();
+      throw conflict('ALREADY_GRANTED', 'This user already has access to this item.');
+    }
     await audit(req, 'entitlement.grant', 'Entitlement', grant._id, { userId, itemType, itemId });
     res.status(201).json({ data: { id: String(grant._id) } });
   }),
