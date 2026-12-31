@@ -165,6 +165,8 @@ export interface StoredFile {
 }
 ```
 
+**Hindi and English texts:** `books`, `courses`, `courseVideos`, `events`, `doctors` (and each entry of `doctors.categories`) have an optional `i18n: { hi: { title, … }, en: { title, … } }`. The plain fields always hold a text (English, else Hindi). See `shared/utils/i18n.ts`, `models/i18n.ts` and [D-33](14-open-questions-and-decisions.md#3-decisions-log).
+
 ### B.4 Collections
 
 #### `users`

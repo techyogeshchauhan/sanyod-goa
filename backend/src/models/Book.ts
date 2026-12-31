@@ -1,4 +1,5 @@
 import { Schema, model, type HydratedDocument, type InferSchemaType } from 'mongoose';
+import { i18nField } from './i18n';
 
 /** MySQL `books`: id, book_title, book_author, price, description, cover, pdf. */
 const bookSchema = new Schema(
@@ -22,6 +23,8 @@ const bookSchema = new Schema(
     reviewCount: { type: Number, min: 0 },
     /** Public path, e.g. /Books/book_6944e13695250.png */
     cover: { type: String, required: true },
+    /** Texts in Hindi and English (shared/utils/i18n). */
+    i18n: i18nField,
     /** Private storage key, e.g. Books_pdf/bookpdf_6944e136963a3.pdf. Never served directly. */
     pdf: { type: String, select: false },
     isPublished: { type: Boolean, default: true },

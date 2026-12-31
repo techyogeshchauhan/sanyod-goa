@@ -30,7 +30,7 @@ export function CourseCard({
           <span className="chip muted">
             <i className="fas fa-play-circle"></i> {videoCountText(course.videoCount)}
           </span>
-          <span className="chip muted">{course.level}</span>
+          {course.level && <span className="chip muted">{course.level}</span>}
         </div>
         <h3 className="h4 subject-title">
           <Link to={`/courses/${course.slug}`} className="text-ink">

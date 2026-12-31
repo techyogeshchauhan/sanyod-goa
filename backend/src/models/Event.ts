@@ -1,5 +1,6 @@
 import { Schema, model, type HydratedDocument, type InferSchemaType } from 'mongoose';
 import { EVENT_CATEGORIES } from '../shared/constants';
+import { i18nField } from './i18n';
 
 /** Programmes on programes.php: retreats, seminars & workshops, online classes. */
 const eventSchema = new Schema(
@@ -18,6 +19,8 @@ const eventSchema = new Schema(
     timeText: { type: String, trim: true },
     durationText: { type: String, trim: true }, // "3 Days", "3 Hours"
     location: { type: String, trim: true },
+    /** Texts in Hindi and English (shared/utils/i18n). */
+    i18n: i18nField,
     price: { type: Number, required: true, min: 0 }, // paise
     /** Own UPI ID (super admin only); empty = the site default. See services/payTo. */
     upiId: { type: String, trim: true, default: '' },

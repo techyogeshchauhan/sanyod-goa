@@ -4,6 +4,7 @@ import { paymentLimiter } from '../../middleware/rateLimit';
 import { validate } from '../../middleware/validate';
 import { Event } from '../../models/Event';
 import { EventBooking, type EventBookingDoc } from '../../models/EventBooking';
+import { i18nOf } from '../../models/i18n';
 import { getSettingsCached } from '../../models/Settings';
 import { eventBookingSchema, type EventBookingInput } from '../../shared/schemas/purchases';
 import type { EventBookingSummary } from '../../shared/types/catalog';
@@ -108,13 +109,14 @@ eventBookingsRouter.get(
   '/',
   requireUser,
   asyncHandler(async (req, res) => {
-    const list = await EventBooking.find({ user: sessionUser(req).id }).sort({ createdAt: -1 }).populate('event', 'title dateText');
+    const list = await EventBooking.find({ user: sessionUser(req).id }).sort({ createdAt: -1 }).populate('event', 'title dateText i18n');
     const data: EventBookingSummary[] = list.map((b) => {
-      const ev = b.event as unknown as { title?: string; dateText?: string } | null;
+      const ev = b.event as unknown as { title?: string; dateText?: string; i18n?: unknown } | null;
       return {
         id: String(b._id),
         eventTitle: ev?.title ?? '',
         dateText: ev?.dateText ?? '',
+        ...i18nOf(ev, { title: 'eventTitle', dateText: 'dateText' }),
         amount: b.amount,
         upiTransactionId: b.upiTransactionId,
         status: b.status ?? 'pending',

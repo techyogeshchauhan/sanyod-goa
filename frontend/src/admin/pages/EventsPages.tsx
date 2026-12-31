@@ -7,6 +7,7 @@ import type { BookingStatus } from '@shared/types/catalog';
 import { hasPassed } from '@shared/utils/dates';
 import { dateTime, rupees } from '@/utils/format';
 import { adminApi, toFormData } from '../api';
+import { LangMark, LangTabs, useLangTexts } from '../LangTexts';
 import { UpiFields, useUpiFields } from '../UpiFields';
 import {
   AdminModal,
@@ -129,16 +130,9 @@ const EVENT_INLINE = ['title', 'badge', 'startDate', 'dateText', 'timeText', 'du
 function EventForm({ event, onClose }: { event: AdminEvent | null; onClose: () => void }) {
   const qc = useQueryClient();
   const [v, setV] = useState({
-    title: event?.title ?? '',
     slug: event?.slug ?? '',
     category: event?.category ?? 'retreat',
-    description: event?.description ?? '',
-    badge: event?.badge ?? '',
     startDate: event?.startDate ? event.startDate.slice(0, 10) : '',
-    dateText: event?.dateText ?? '',
-    timeText: event?.timeText ?? '',
-    durationText: event?.durationText ?? '',
-    location: event?.location ?? '',
     price: rupeesInput(event?.price),
     capacity: event?.capacity != null ? String(event.capacity) : '',
     enrolledCount: String(event?.enrolledCount ?? 0),
@@ -148,6 +142,18 @@ function EventForm({ event, onClose }: { event: AdminEvent | null; onClose: () =
     sortOrder: String(event?.sortOrder ?? 0),
   });
   const [image, setImage] = useState<File | null>(null);
+  const tx = useLangTexts(
+    {
+      title: event?.title ?? '',
+      description: event?.description ?? '',
+      badge: event?.badge ?? '',
+      dateText: event?.dateText ?? '',
+      timeText: event?.timeText ?? '',
+      durationText: event?.durationText ?? '',
+      location: event?.location ?? '',
+    },
+    event?.i18n,
+  );
   const upi = useUpiFields(event);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
@@ -156,11 +162,11 @@ function EventForm({ event, onClose }: { event: AdminEvent | null; onClose: () =
   const err = (k: string) => errors[k] && <div className="invalid-feedback d-block">{errors[k]}</div>;
 
   async function save() {
-    if (!(await upi.confirm(v.title))) return;
+    if (!(await upi.confirm(tx.title))) return;
     setBusy(true);
     setErrors({});
     try {
-      const data = toFormData({ ...v, ...upi.values }, { image, ...upi.files });
+      const data = toFormData({ ...v, ...tx.base, i18n: tx.i18n, ...upi.values }, { image, ...upi.files });
       if (event) await adminApi.form('patch', `/events/${event.id}`, data);
       else await adminApi.form('post', '/events', data);
       toast('Programme saved');
@@ -187,10 +193,11 @@ function EventForm({ event, onClose }: { event: AdminEvent | null; onClose: () =
       }
     >
       <FormErrors errors={errors} shown={EVENT_INLINE} labels={{ description: 'Description', ctaLabel: 'Button', category: 'Category' }} />
+      <LangTabs texts={tx} />
       <div className="row g-3">
         <div className="col-md-6">
-          <label className="form-label fw-semibold">Title *</label>
-          <input className="form-control" value={v.title} onChange={set('title')} />
+          <label className="form-label fw-semibold">Title * <LangMark /></label>
+          <input className="form-control" {...tx.input('title')} />
           {err('title')}
         </div>
         <div className="col-md-3">
@@ -202,13 +209,13 @@ function EventForm({ event, onClose }: { event: AdminEvent | null; onClose: () =
           </select>
         </div>
         <div className="col-md-3">
-          <label className="form-label fw-semibold">Badge</label>
-          <input className="form-control" value={v.badge} onChange={set('badge')} placeholder="Featured, Popular, New…" />
+          <label className="form-label fw-semibold">Badge <LangMark /></label>
+          <input className="form-control" {...tx.input('badge', 'Featured, Popular, New…')} />
           {err('badge')}
         </div>
         <div className="col-12">
-          <label className="form-label fw-semibold">Short description</label>
-          <textarea className="form-control" rows={2} value={v.description} onChange={set('description')} />
+          <label className="form-label fw-semibold">Short description <LangMark /></label>
+          <textarea className="form-control" rows={2} {...tx.input('description')} />
         </div>
         <div className="col-md-3">
           <label className="form-label fw-semibold">Start date</label>
@@ -217,23 +224,23 @@ function EventForm({ event, onClose }: { event: AdminEvent | null; onClose: () =
           {err('startDate')}
         </div>
         <div className="col-md-3">
-          <label className="form-label fw-semibold">Date text (shown)</label>
-          <input className="form-control" value={v.dateText} onChange={set('dateText')} placeholder="October 15, 2026 / Online - Anytime" />
+          <label className="form-label fw-semibold">Date text (shown) <LangMark /></label>
+          <input className="form-control" {...tx.input('dateText', 'October 15, 2026 / Online - Anytime')} />
           {err('dateText')}
         </div>
         <div className="col-md-3">
-          <label className="form-label fw-semibold">Time text</label>
-          <input className="form-control" value={v.timeText} onChange={set('timeText')} placeholder="9:00 AM - 5:00 PM / Flexible" />
+          <label className="form-label fw-semibold">Time text <LangMark /></label>
+          <input className="form-control" {...tx.input('timeText', '9:00 AM - 5:00 PM / Flexible')} />
           {err('timeText')}
         </div>
         <div className="col-md-3">
-          <label className="form-label fw-semibold">Duration</label>
-          <input className="form-control" value={v.durationText} onChange={set('durationText')} placeholder="3 Days" />
+          <label className="form-label fw-semibold">Duration <LangMark /></label>
+          <input className="form-control" {...tx.input('durationText', '3 Days')} />
           {err('durationText')}
         </div>
         <div className="col-md-5">
-          <label className="form-label fw-semibold">Location</label>
-          <input className="form-control" value={v.location} onChange={set('location')} />
+          <label className="form-label fw-semibold">Location <LangMark /></label>
+          <input className="form-control" {...tx.input('location')} />
           {err('location')}
         </div>
         <div className="col-md-2">

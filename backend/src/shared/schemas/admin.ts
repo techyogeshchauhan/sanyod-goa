@@ -12,6 +12,7 @@ import {
   PASSWORD_MIN_LENGTH,
   PAYMENT_STATUSES,
 } from '../constants';
+import type { Translations } from '../utils/i18n';
 import { UPI_ID_PATTERN } from '../utils/upi';
 
 // Admin forms. Book/course/doctor/event forms are multipart (files), so every value
@@ -32,6 +33,24 @@ const optionalWebUrl = z
   .optional()
   .transform((v) => v || undefined)
   .refine((v) => v === undefined || /^https?:\/\//i.test(v), 'Enter a valid http or https URL');
+/**
+ * Texts in Hindi and English: { hi: { title … }, en: { title … } }, sent as one JSON string by multipart
+ * forms (they allow only so many fields). `fields` lists the allowed names with their maximum length.
+ */
+function translations<F extends string>(fields: Record<F, number>) {
+  const lang = z.strictObject(Object.fromEntries(Object.entries<number>(fields).map(([f, max]) => [f, text(max).optional()])));
+  return z.preprocess((v, ctx) => {
+    if (typeof v !== 'string') return v;
+    if (!v) return undefined;
+    try {
+      return JSON.parse(v) as unknown;
+    } catch {
+      ctx.addIssue({ code: 'custom', message: 'Invalid translations' });
+      return z.NEVER;
+    }
+  }, z.strictObject({ hi: lang.optional(), en: lang.optional() }).optional()) as z.ZodType<Translations<F> | undefined>;
+}
+
 /** Empty clears it; undefined means "not in this form". */
 const upiId = z
   .string()
@@ -125,6 +144,7 @@ export const bookFormSchema = z.object({
   title: text(200).min(1, 'Title is required'),
   slug: optionalSlug,
   author: z.string().trim().max(120).optional().default(''),
+  i18n: translations({ title: 200, author: 120, description: 20000, category: 100, language: 80 }),
   description: z.string().max(20000).optional().default(''),
   category: optionalText(100),
   language: optionalText(80),
@@ -148,6 +168,7 @@ export const courseFormSchema = z.object({
   price: requiredRupees,
   discountPercent: optionalInt(0, 99),
   level: optionalText(60),
+  i18n: translations({ title: 200, description: 20000, level: 60 }),
   hasCertificate: bool,
   popularRank: optionalInt(1, 100),
   upiId,
@@ -172,6 +193,7 @@ export const youtubeIdSchema = z
 
 export const videoFormSchema = z.object({
   title: text(300).min(1, 'Title is required'),
+  i18n: translations({ title: 300 }),
   youtube: youtubeIdSchema,
   isFree: z.boolean().optional().default(false),
   /** Empty or null clears the duration. */
@@ -197,10 +219,11 @@ export const doctorFormSchema = z.object({
     })
     .pipe(
       z
-        .array(z.object({ category: z.enum(DOCTOR_CATEGORIES), specialisations: z.string().trim().max(5000).default('') }))
+        .array(z.object({ category: z.enum(DOCTOR_CATEGORIES), specialisations: z.string().trim().max(5000).default(''), i18n: translations({ specialisations: 5000 }) }))
         .min(1, 'Choose at least one category'),
     ),
   qualification: optionalText(120),
+  i18n: translations({ name: 120, qualification: 120, bio: 20000, availabilityText: 80 }),
   experienceYears: optionalInt(0, 80),
   fee: requiredRupees,
   bio: z.string().max(20000).optional().default(''),
@@ -224,6 +247,7 @@ export const eventFormSchema = z.object({
   category: z.enum(EVENT_CATEGORIES),
   description: z.string().max(5000).optional().default(''),
   badge: optionalText(40),
+  i18n: translations({ title: 200, description: 5000, badge: 40, dateText: 80, timeText: 80, durationText: 80, location: 200 }),
   startDate: z
     .string()
     .optional()

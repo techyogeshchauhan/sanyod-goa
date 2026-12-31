@@ -5,6 +5,7 @@ import { validate } from '../../middleware/validate';
 import { Consultation, type ConsultationDoc } from '../../models/Consultation';
 import { Doctor, type DoctorDoc } from '../../models/Doctor';
 import { Event, type EventDoc } from '../../models/Event';
+import { DOCTOR_TEXTS, EVENT_TEXTS, i18nOf } from '../../models/i18n';
 import { EventBooking, type EventBookingDoc } from '../../models/EventBooking';
 import {
   doctorFormSchema,
@@ -45,7 +46,8 @@ function toAdminDoctor(d: DoctorDoc): AdminDoctor {
     legacyIds: d.legacyIds ?? [],
     slug: d.slug,
     name: d.name,
-    categories: (d.categories ?? []).map((c) => ({ category: c.category, specialisations: c.specialisations ?? '' })),
+    ...i18nOf(d, DOCTOR_TEXTS),
+    categories: (d.categories ?? []).map((c) => ({ category: c.category, specialisations: c.specialisations ?? '', ...i18nOf(c, ['specialisations']) })),
     qualification: d.qualification ?? '',
     experienceYears: d.experienceYears ?? null,
     fee: d.fee,
@@ -65,7 +67,7 @@ servicesRouter.get(
   validate({ query: listQuerySchema }),
   asyncHandler(async (req, res) => {
     const q = req.query as unknown as ListQuery;
-    const filter: Record<string, unknown> = { ...searchFilter(q.q, ['name', 'qualification', 'categories.specialisations']), ...(q.category ? { 'categories.category': q.category } : {}) };
+    const filter: Record<string, unknown> = { ...searchFilter(q.q, ['name', 'i18n.hi.name', 'qualification', 'categories.specialisations']), ...(q.category ? { 'categories.category': q.category } : {}) };
     const [items, total] = await Promise.all([
       Doctor.find(filter).sort({ sortOrder: 1, createdAt: 1 }).skip(skip(q)).limit(q.pageSize),
       Doctor.countDocuments(filter),
@@ -99,6 +101,7 @@ const doctorUpload = uploadFields([imageField('photo'), cvField('cv')]);
 function doctorFields(input: DoctorFormInput) {
   return defined({
     name: input.name,
+    i18n: input.i18n ?? null,
     categories: input.categories,
     qualification: input.qualification ?? '',
     // An emptied optional field is null, which clears it (defined() keeps nulls).
@@ -249,6 +252,7 @@ function toAdminEvent(e: EventDoc, bookings: number): AdminEvent {
     legacyId: e.legacyId ?? null,
     slug: e.slug,
     title: e.title,
+    ...i18nOf(e, EVENT_TEXTS),
     category: e.category,
     description: e.description ?? '',
     badge: e.badge ?? '',
@@ -284,7 +288,7 @@ servicesRouter.get(
   validate({ query: listQuerySchema }),
   asyncHandler(async (req, res) => {
     const q = req.query as unknown as ListQuery;
-    const filter: Record<string, unknown> = { ...searchFilter(q.q, ['title', 'location']), ...(q.category ? { category: q.category } : {}) };
+    const filter: Record<string, unknown> = { ...searchFilter(q.q, ['title', 'location', 'i18n.hi.title']), ...(q.category ? { category: q.category } : {}) };
     const [items, total] = await Promise.all([
       Event.find(filter).sort({ category: 1, sortOrder: 1, createdAt: 1 }).skip(skip(q)).limit(q.pageSize),
       Event.countDocuments(filter),
@@ -299,6 +303,7 @@ const eventUpload = uploadFields([imageField('image'), imageField('qrImage')]);
 function eventFields(input: EventFormInput) {
   return defined({
     title: input.title,
+    i18n: input.i18n ?? null,
     category: input.category,
     description: input.description,
     badge: input.badge ?? '',

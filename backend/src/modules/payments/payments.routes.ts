@@ -16,7 +16,7 @@ import { toOrderSummary, toPaymentSummary } from '../catalog/serializers';
 export const paymentsRouter = Router();
 export const ordersRouter = Router();
 
-const ITEM_FIELDS = 'title slug cover image';
+const ITEM_FIELDS = 'title slug cover image i18n.hi.title i18n.en.title';
 const objectId = z.object({ id: z.string().regex(/^[a-f0-9]{24}$/i, 'Invalid id') });
 
 /** Book (PDF / hard copy) or course purchase: UPI transaction ID + screenshot, reviewed by the admin. */

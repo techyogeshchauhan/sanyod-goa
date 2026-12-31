@@ -12,6 +12,7 @@ import type {
   PaymentStatus,
   PreferredTime,
 } from './catalog';
+import type { Translated } from '../utils/i18n';
 
 export interface DashboardStats {
   users: number;
@@ -69,7 +70,7 @@ export interface AdminOrder {
   createdAt: string;
 }
 
-export interface AdminBook {
+export interface AdminBook extends Translated {
   id: string;
   legacyId: number | null;
   slug: string;
@@ -94,7 +95,7 @@ export interface AdminBook {
   createdAt: string;
 }
 
-export interface AdminCourse {
+export interface AdminCourse extends Translated {
   id: string;
   legacyId: number | null;
   slug: string;
@@ -115,7 +116,7 @@ export interface AdminCourse {
   createdAt: string;
 }
 
-export interface AdminVideo {
+export interface AdminVideo extends Translated {
   id: string;
   title: string;
   youtubeId: string;
@@ -125,12 +126,12 @@ export interface AdminVideo {
   sortOrder: number;
 }
 
-export interface AdminDoctor {
+export interface AdminDoctor extends Translated {
   id: string;
   legacyIds: number[];
   slug: string;
   name: string;
-  categories: { category: DoctorCategory; specialisations: string }[];
+  categories: ({ category: DoctorCategory; specialisations: string } & Translated)[];
   qualification: string;
   experienceYears: number | null;
   fee: number;
@@ -163,7 +164,7 @@ export interface AdminConsultation {
   createdAt: string;
 }
 
-export interface AdminEvent {
+export interface AdminEvent extends Translated {
   id: string;
   legacyId: number | null;
   slug: string;

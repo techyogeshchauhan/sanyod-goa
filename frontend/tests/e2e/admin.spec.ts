@@ -1,5 +1,6 @@
 /// <reference types="node" />
 import { expect, test, type Page } from '@playwright/test';
+import { newCustomer } from './helpers';
 
 // Admin panel through the real UI. Run against a throwaway database:
 //   E2E_ADMIN_USER=<superadmin> E2E_ADMIN_PASSWORD=<pw> [E2E_PLAIN_USER=<admin> E2E_PLAIN_PASSWORD=<pw>]
@@ -141,6 +142,39 @@ test('books: create, clear an optional field, delete', async ({ page }) => {
   // The one 400 is the out-of-range rating above (the browser logs every failed request).
   expect(errors.filter((e) => !e.includes('status of 400'))).toEqual([]);
   expect(errors.filter((e) => e.includes('status of 400'))).toHaveLength(1);
+});
+
+test('programmes: a Hindi title shows on the Hindi site and English stays as it was', async ({ page }) => {
+  await login(page, ADMIN_USER as string, ADMIN_PASSWORD as string);
+  await page.goto('/admin/events');
+  const title = `E2E Camp ${Date.now()}`;
+  await page.click('button:has-text("Add Programme")');
+  await field(page, 'Title *').fill(title);
+  await page.getByRole('tab', { name: 'हिन्दी' }).click();
+  await expect(field(page, 'Title *')).toHaveAttribute('placeholder', title); // what visitors see until it is filled
+  await field(page, 'Title *').fill(`शिविर ${title}`);
+  await expect(page.locator('.lang-tabs .badge')).toHaveCount(0);
+  await field(page, 'Price').fill('100');
+  await page.locator('.modal button:has-text("Save")').click();
+  await expect(page.locator('.swal2-toast')).toContainText('Programme saved');
+
+  const row = page.locator('tr', { hasText: title });
+  await row.locator('button:has-text("Edit")').click();
+  await expect(field(page, 'Title *')).toHaveValue(title);
+  await page.getByRole('tab', { name: 'हिन्दी' }).click();
+  await expect(field(page, 'Title *')).toHaveValue(`शिविर ${title}`);
+  await page.locator('.modal button:has-text("Cancel")').click();
+
+  await newCustomer(page);
+  await page.goto('/programs');
+  await expect(page.locator('h3', { hasText: title })).toHaveText(title);
+  await page.goto('/hi/programs');
+  await expect(page.locator('h3', { hasText: title })).toHaveText(`शिविर ${title}`);
+
+  await page.goto('/admin/events');
+  await row.locator('button[title="Delete"]').click();
+  await page.locator('.swal2-confirm').click();
+  await expect(row).toHaveCount(0);
 });
 
 test('messages: switching tabs clears the search', async ({ page }) => {

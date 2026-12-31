@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { z } from 'zod';
 import { Course, toCourseSummary } from '../../models/Course';
 import { CourseVideo } from '../../models/CourseVideo';
+import { i18nOf } from '../../models/i18n';
 import { getSettingsCached } from '../../models/Settings';
 import { activeUser } from '../../middleware/auth';
 import { validate } from '../../middleware/validate';
@@ -30,13 +31,14 @@ function publishedCourse(slug = '') {
 /** The published videos of a course (cached), without anything user-specific. */
 function publishedVideos(courseId: string) {
   return cached(`course-videos:${courseId}`, async () => {
-    const videos = await CourseVideo.find({ course: courseId, isPublished: true }, 'title isFree durationSec youtubeId sortOrder')
+    const videos = await CourseVideo.find({ course: courseId, isPublished: true }, 'title i18n isFree durationSec youtubeId sortOrder')
       .sort({ sortOrder: 1, createdAt: 1 })
       .lean();
     return videos.map((v) => ({
       id: String(v._id),
       sortOrder: v.sortOrder ?? 0,
       title: v.title,
+      texts: i18nOf(v, ['title']),
       isFree: v.isFree ?? false,
       durationSec: v.durationSec ?? null,
       youtubeId: v.youtubeId,
@@ -105,6 +107,7 @@ coursesRouter.get(
         id: v.id,
         order: v.sortOrder || i + 1,
         title: v.title,
+        ...v.texts,
         isFree: v.isFree,
         durationSec: v.durationSec,
         canAccess,

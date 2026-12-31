@@ -1,5 +1,6 @@
 import { Schema, model, type HydratedDocument, type InferSchemaType } from 'mongoose';
 import { DOCTOR_CATEGORIES } from '../shared/constants';
+import { i18nField } from './i18n';
 
 /**
  * Doctors on health.php / doctor_detail.php. PHP stored one row per category, so the same doctor
@@ -19,6 +20,7 @@ const doctorSchema = new Schema(
           category: { type: String, enum: DOCTOR_CATEGORIES, required: true },
           /** Diseases treated, as listed on that category's card. */
           specialisations: { type: String, default: '' },
+          i18n: i18nField,
         },
       ],
       validate: { validator: (v: unknown[]) => v.length > 0, message: 'At least one category is required' },
@@ -27,6 +29,8 @@ const doctorSchema = new Schema(
     experienceYears: { type: Number, min: 0 },
     fee: { type: Number, required: true, min: 0 }, // paise
     bio: { type: String, default: '' },
+    /** Texts in Hindi and English (shared/utils/i18n). */
+    i18n: i18nField,
     /** Public path, e.g. /uploads/doctors/doctor_68f09d40c317a.jpg */
     photo: { type: String },
     /** Storage key of the CV (PHP: download_cv.php?doctor_id=). */

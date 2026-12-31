@@ -4,6 +4,7 @@ import { imageField, pdfField, uploadedFile, uploadFields } from '../../middlewa
 import { validate } from '../../middleware/validate';
 import { Book, type BookDoc } from '../../models/Book';
 import { Course, type CourseDoc } from '../../models/Course';
+import { BOOK_TEXTS, COURSE_TEXTS, i18nOf } from '../../models/i18n';
 import { CourseVideo, type CourseVideoDoc } from '../../models/CourseVideo';
 import { Entitlement } from '../../models/Entitlement';
 import { Payment } from '../../models/Payment';
@@ -40,6 +41,7 @@ function toAdminBook(b: BookDoc, sales: number): AdminBook {
     title: b.title,
     author: b.author ?? '',
     description: b.description ?? '',
+    ...i18nOf(b, BOOK_TEXTS),
     category: b.category ?? '',
     language: b.language ?? '',
     isFeatured: b.isFeatured ?? false,
@@ -72,7 +74,7 @@ catalogRouter.get(
   validate({ query: listQuerySchema }),
   asyncHandler(async (req, res) => {
     const q = req.query as unknown as ListQuery;
-    const filter = { ...searchFilter(q.q, ['title', 'author', 'slug']), ...(q.status ? { isPublished: q.status === 'published' } : {}) };
+    const filter = { ...searchFilter(q.q, ['title', 'author', 'slug', 'i18n.hi.title', 'i18n.hi.author']), ...(q.status ? { isPublished: q.status === 'published' } : {}) };
     const [items, total] = await Promise.all([
       Book.find(filter).select('+pdf').sort({ sortOrder: 1, createdAt: -1 }).skip(skip(q)).limit(q.pageSize),
       Book.countDocuments(filter),
@@ -98,6 +100,7 @@ const bookUpload = uploadFields([imageField('cover'), pdfField('pdf')]);
 function bookFields(input: BookFormInput) {
   return defined({
     title: input.title,
+    i18n: input.i18n ?? null,
     author: input.author ?? '',
     description: input.description,
     category: input.category ?? '',
@@ -193,6 +196,7 @@ function toAdminCourse(c: CourseDoc, students: number): AdminCourse {
     slug: c.slug,
     title: c.title,
     description: c.description ?? '',
+    ...i18nOf(c, COURSE_TEXTS),
     image: publicUrl(c.image) ?? '',
     price: c.price,
     discountPercent: c.discountPercent ?? 0,
@@ -228,7 +232,7 @@ catalogRouter.get(
   validate({ query: listQuerySchema }),
   asyncHandler(async (req, res) => {
     const q = req.query as unknown as ListQuery;
-    const filter = { ...searchFilter(q.q, ['title', 'slug']), ...(q.status ? { isPublished: q.status === 'published' } : {}) };
+    const filter = { ...searchFilter(q.q, ['title', 'slug', 'i18n.hi.title']), ...(q.status ? { isPublished: q.status === 'published' } : {}) };
     const [items, total] = await Promise.all([
       Course.find(filter).sort({ sortOrder: 1, createdAt: -1 }).skip(skip(q)).limit(q.pageSize),
       Course.countDocuments(filter),
@@ -254,6 +258,7 @@ const courseUpload = uploadFields([imageField('image'), imageField('qrImage')]);
 function courseFields(input: CourseFormInput) {
   return defined({
     title: input.title,
+    i18n: input.i18n ?? null,
     description: input.description,
     price: input.price ?? undefined,
     // Emptied fields fall back to their defaults instead of keeping the old value.
@@ -344,6 +349,7 @@ function toAdminVideo(v: CourseVideoDoc): AdminVideo {
   return {
     id: String(v._id),
     title: v.title,
+    ...i18nOf(v, ['title']),
     youtubeId: v.youtubeId,
     isFree: v.isFree ?? false,
     durationSec: v.durationSec ?? null,
@@ -374,6 +380,7 @@ catalogRouter.post(
     const video = await CourseVideo.create({
       course: course._id,
       title: input.title,
+      i18n: input.i18n ?? null,
       youtubeId: input.youtube,
       isFree: input.isFree,
       isPublished: input.isPublished,
@@ -394,6 +401,7 @@ catalogRouter.patch(
     const video = await CourseVideo.findById(req.params.id);
     if (!video) throw notFound('Video not found');
     video.title = input.title;
+    video.i18n = input.i18n ?? null;
     video.youtubeId = input.youtube;
     video.isFree = input.isFree;
     video.isPublished = input.isPublished;

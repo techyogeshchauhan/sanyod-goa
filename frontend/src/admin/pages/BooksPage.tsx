@@ -3,6 +3,7 @@ import { useState } from 'react';
 import type { AdminBook } from '@shared/types/admin';
 import { rupees } from '@/utils/format';
 import { adminApi, toFormData } from '../api';
+import { LangMark, LangTabs, useLangTexts } from '../LangTexts';
 import {
   AdminModal,
   confirmAction,
@@ -120,12 +121,7 @@ const BOOK_LABELS: Record<string, string> = { description: 'Description', isPubl
 function BookForm({ book, onClose }: { book: AdminBook | null; onClose: () => void }) {
   const qc = useQueryClient();
   const [v, setV] = useState({
-    title: book?.title ?? '',
     slug: book?.slug ?? '',
-    author: book?.author ?? '',
-    description: book?.description ?? '',
-    category: book?.category ?? '',
-    language: book?.language ?? '',
     isFeatured: book?.isFeatured ?? false,
     pricePdf: rupeesInput(book?.pricePdf),
     priceHardcopy: rupeesInput(book?.priceHardcopy),
@@ -137,6 +133,7 @@ function BookForm({ book, onClose }: { book: AdminBook | null; onClose: () => vo
     isPublished: book?.isPublished ?? true,
     sortOrder: String(book?.sortOrder ?? 0),
   });
+  const tx = useLangTexts({ title: book?.title ?? '', author: book?.author ?? '', description: book?.description ?? '', category: book?.category ?? '', language: book?.language ?? '' }, book?.i18n);
   const [cover, setCover] = useState<File | null>(null);
   const [pdf, setPdf] = useState<File | null>(null);
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -148,7 +145,7 @@ function BookForm({ book, onClose }: { book: AdminBook | null; onClose: () => vo
     setBusy(true);
     setErrors({});
     try {
-      const data = toFormData(v, { cover, pdf });
+      const data = toFormData({ ...v, ...tx.base, i18n: tx.i18n }, { cover, pdf });
       if (book) await adminApi.form('patch', `/books/${book.id}`, data);
       else await adminApi.form('post', '/books', data);
       toast(book ? 'Book saved' : 'Book added');
@@ -179,15 +176,16 @@ function BookForm({ book, onClose }: { book: AdminBook | null; onClose: () => vo
       }
     >
       <FormErrors errors={errors} shown={BOOK_INLINE} labels={BOOK_LABELS} />
+      <LangTabs texts={tx} />
       <div className="row g-3">
         <div className="col-md-8">
-          <label className="form-label fw-semibold">Title *</label>
-          <input className="form-control" value={v.title} onChange={set('title')} />
+          <label className="form-label fw-semibold">Title * <LangMark /></label>
+          <input className="form-control" {...tx.input('title')} />
           {err('title')}
         </div>
         <div className="col-md-4">
-          <label className="form-label fw-semibold">Author</label>
-          <input className="form-control" value={v.author} onChange={set('author')} />
+          <label className="form-label fw-semibold">Author <LangMark /></label>
+          <input className="form-control" {...tx.input('author')} />
           {err('author')}
         </div>
         <div className="col-md-6">
@@ -209,18 +207,18 @@ function BookForm({ book, onClose }: { book: AdminBook | null; onClose: () => vo
           {err('priceHardcopy')}
         </div>
         <div className="col-md-6">
-          <label className="form-label fw-semibold">Category</label>
-          <input className="form-control" value={v.category} onChange={set('category')} />
+          <label className="form-label fw-semibold">Category <LangMark /></label>
+          <input className="form-control" {...tx.input('category')} />
           {err('category')}
         </div>
         <div className="col-md-6">
-          <label className="form-label fw-semibold">Language</label>
-          <input className="form-control" value={v.language} onChange={set('language')} />
+          <label className="form-label fw-semibold">Language of the book <LangMark /></label>
+          <input className="form-control" {...tx.input('language')} />
           {err('language')}
         </div>
         <div className="col-12">
-          <label className="form-label fw-semibold">Description</label>
-          <textarea className="form-control" rows={7} value={v.description} onChange={set('description')} />
+          <label className="form-label fw-semibold">Description <LangMark /></label>
+          <textarea className="form-control" rows={7} {...tx.input('description')} />
           <div className="form-text">Line breaks are kept on the book page.</div>
         </div>
         <div className="col-md-3">

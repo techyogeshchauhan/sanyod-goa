@@ -4,6 +4,7 @@ import { Link, useParams } from 'react-router-dom';
 import type { AdminCourse, AdminVideo } from '@shared/types/admin';
 import { duration, rupees } from '@/utils/format';
 import { adminApi, toFormData } from '../api';
+import { LangMark, LangTabs, useLangTexts } from '../LangTexts';
 import { UpiFields, useUpiFields } from '../UpiFields';
 import {
   AdminModal,
@@ -114,18 +115,16 @@ export default function CoursesPage() {
 function CourseForm({ course, onClose }: { course: AdminCourse | null; onClose: () => void }) {
   const qc = useQueryClient();
   const [v, setV] = useState({
-    title: course?.title ?? '',
     slug: course?.slug ?? '',
-    description: course?.description ?? '',
     price: rupeesInput(course?.price),
     discountPercent: String(course?.discountPercent ?? 0),
-    level: course?.level ?? '',
     hasCertificate: course?.hasCertificate ?? false,
     popularRank: course?.popularRank != null ? String(course.popularRank) : '',
     isPublished: course?.isPublished ?? true,
     sortOrder: String(course?.sortOrder ?? 0),
   });
   const [image, setImage] = useState<File | null>(null);
+  const tx = useLangTexts({ title: course?.title ?? '', description: course?.description ?? '', level: course?.level ?? '' }, course?.i18n);
   const upi = useUpiFields(course);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
@@ -134,11 +133,11 @@ function CourseForm({ course, onClose }: { course: AdminCourse | null; onClose: 
   const err = (k: string) => errors[k] && <div className="invalid-feedback d-block">{errors[k]}</div>;
 
   async function save() {
-    if (!(await upi.confirm(v.title))) return;
+    if (!(await upi.confirm(tx.title))) return;
     setBusy(true);
     setErrors({});
     try {
-      const data = toFormData({ ...v, ...upi.values }, { image, ...upi.files });
+      const data = toFormData({ ...v, ...tx.base, i18n: tx.i18n, ...upi.values }, { image, ...upi.files });
       if (course) await adminApi.form('patch', `/courses/${course.id}`, data);
       else await adminApi.form('post', '/courses', data);
       toast(course ? 'Course saved' : 'Course added');
@@ -165,10 +164,11 @@ function CourseForm({ course, onClose }: { course: AdminCourse | null; onClose: 
       }
     >
       <FormErrors errors={errors} shown={['title', 'slug', 'price', 'discountPercent', 'level', 'popularRank', 'image', 'sortOrder', 'upiId', 'qrImage']} labels={{ description: 'Description' }} />
+      <LangTabs texts={tx} />
       <div className="row g-3">
         <div className="col-md-8">
-          <label className="form-label fw-semibold">Title *</label>
-          <input className="form-control" value={v.title} onChange={set('title')} />
+          <label className="form-label fw-semibold">Title * <LangMark /></label>
+          <input className="form-control" {...tx.input('title')} />
           {err('title')}
         </div>
         <div className="col-md-4">
@@ -177,8 +177,8 @@ function CourseForm({ course, onClose }: { course: AdminCourse | null; onClose: 
           {err('slug')}
         </div>
         <div className="col-12">
-          <label className="form-label fw-semibold">Description</label>
-          <textarea className="form-control" rows={8} value={v.description} onChange={set('description')} />
+          <label className="form-label fw-semibold">Description <LangMark /></label>
+          <textarea className="form-control" rows={8} {...tx.input('description')} />
         </div>
         <div className="col-md-3">
           <label className="form-label fw-semibold">Price (₹) *</label>
@@ -192,8 +192,8 @@ function CourseForm({ course, onClose }: { course: AdminCourse | null; onClose: 
           {err('discountPercent')}
         </div>
         <div className="col-md-3">
-          <label className="form-label fw-semibold">Level</label>
-          <input className="form-control" value={v.level} onChange={set('level')} />
+          <label className="form-label fw-semibold">Level <LangMark /></label>
+          <input className="form-control" {...tx.input('level')} />
           {err('level')}
         </div>
         <div className="col-md-3">
@@ -330,7 +330,7 @@ export function CourseVideosPage() {
 
 function VideoForm({ courseId, video, onClose }: { courseId: string; video: AdminVideo | null; onClose: () => void }) {
   const qc = useQueryClient();
-  const [title, setTitle] = useState(video?.title ?? '');
+  const tx = useLangTexts({ title: video?.title ?? '' }, video?.i18n);
   const [youtube, setYoutube] = useState(video?.youtubeId ?? '');
   const [minutes, setMinutes] = useState(video?.durationSec != null ? String(Math.round((video.durationSec / 60) * 10) / 10) : '');
   const [isFree, setIsFree] = useState(video?.isFree ?? false);
@@ -342,7 +342,7 @@ function VideoForm({ courseId, video, onClose }: { courseId: string; video: Admi
     setBusy(true);
     setErrors({});
     // An empty duration is sent as null, which clears it.
-    const body = { title, youtube, isFree, isPublished, durationMinutes: minutes.trim() ? minutes.trim() : null };
+    const body = { ...tx.base, i18n: tx.i18n, youtube, isFree, isPublished, durationMinutes: minutes.trim() ? minutes.trim() : null };
     try {
       if (video) await adminApi.patch(`/videos/${video.id}`, body);
       else await adminApi.post(`/courses/${courseId}/videos`, body);
@@ -367,8 +367,9 @@ function VideoForm({ courseId, video, onClose }: { courseId: string; video: Admi
         </>
       }
     >
-      <label className="form-label fw-semibold">Title *</label>
-      <input className="form-control mb-1" value={title} onChange={(e) => setTitle(e.target.value)} />
+      <LangTabs texts={tx} />
+      <label className="form-label fw-semibold">Title * <LangMark /></label>
+      <input className="form-control mb-1" {...tx.input('title')} />
       {errors.title && <div className="invalid-feedback d-block">{errors.title}</div>}
       <label className="form-label fw-semibold mt-2">YouTube link or video ID *</label>
       <input className="form-control mb-1" value={youtube} onChange={(e) => setYoutube(e.target.value)} placeholder="https://youtu.be/… or the 11-character ID" />

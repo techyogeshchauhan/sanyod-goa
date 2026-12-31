@@ -1,5 +1,6 @@
 import { lazy, Suspense, type ReactNode } from 'react';
 import { createBrowserRouter, Navigate } from 'react-router-dom';
+import { BASENAME } from '@/i18n/lang';
 import { PublicLayout } from '@/layouts/PublicLayout';
 import NotFoundPage from '@/pages/NotFoundPage';
 import RouteErrorPage from '@/pages/RouteErrorPage';
@@ -129,4 +130,4 @@ export const router = createBrowserRouter([
   },
   // Admin panel: its own layout, session and bundle.
   { path: 'admin/*', element: page(<AdminApp />), errorElement: <RouteErrorPage /> },
-]);
+], { basename: BASENAME });

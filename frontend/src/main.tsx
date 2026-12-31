@@ -14,6 +14,7 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { HelmetProvider } from 'react-helmet-async';
 import { RouterProvider } from 'react-router-dom';
+import { initI18n } from '@/i18n';
 import { AuthProvider } from '@/providers/AuthProvider';
 import { router } from '@/router';
 
@@ -25,6 +26,8 @@ const queryClient = new QueryClient({
 
 const root = document.getElementById('root');
 if (!root) throw new Error('#root element missing in index.html');
+
+await initI18n();
 
 createRoot(root).render(
   <StrictMode>

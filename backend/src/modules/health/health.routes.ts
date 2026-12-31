@@ -4,6 +4,7 @@ import { formLimiter } from '../../middleware/rateLimit';
 import { validate } from '../../middleware/validate';
 import { Consultation } from '../../models/Consultation';
 import { Doctor } from '../../models/Doctor';
+import { i18nOf } from '../../models/i18n';
 import { PREFERRED_TIME_LABELS } from '../../shared/constants';
 import { consultationSchema, type ConsultationInput } from '../../shared/schemas/purchases';
 import type { ConsultationSummary } from '../../shared/types/catalog';
@@ -116,10 +117,11 @@ consultationsRouter.get(
   '/',
   requireUser,
   asyncHandler(async (req, res) => {
-    const list = await Consultation.find({ user: sessionUser(req).id }).sort({ createdAt: -1 }).populate('doctor', 'name');
+    const list = await Consultation.find({ user: sessionUser(req).id }).sort({ createdAt: -1 }).populate('doctor', 'name i18n');
     const data: ConsultationSummary[] = list.map((c) => ({
       id: String(c._id),
       doctorName: (c.doctor as unknown as { name?: string } | null)?.name ?? '',
+      ...i18nOf(c.doctor as unknown as { i18n?: unknown } | null, { name: 'doctorName' }),
       medicalIssue: c.medicalIssue,
       appointmentDate: c.appointmentDate.toISOString(),
       preferredTime: c.preferredTime ?? 'any',

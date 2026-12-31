@@ -1,27 +1,20 @@
 import { useState, type FormEvent } from 'react';
 import { useQuery } from '@tanstack/react-query';
+import { Trans, useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { settingsApi } from '@/api/catalog';
 import { formsApi } from '@/api/forms';
+import { ABOUT, HEALTH, SPIRITUALITY, type MenuLink } from '@/components/layout/menu';
 import { SITE } from '@/config/site';
+import { LANG } from '@/i18n/lang';
 import { optimizedSrc } from '@/utils/images';
 
-const EXPLORE = [
-  { to: '/courses', label: 'Courses' },
-  { to: '/books', label: 'Books' },
-  { to: '/programs', label: 'Programmes' },
-  { to: '/health', label: 'Health Consultation' },
-  { to: '/personality-test', label: 'Personality Test' },
-] as const;
-
-const SPIRITUALITY = [
-  { to: '/spirituality/indian-knowledge', label: 'Indian Knowledge & Wisdom' },
-  { to: '/spirituality/library', label: 'Spiritual Library' },
-  { to: '/spirituality/community', label: 'Community & Satsang' },
-  { to: '/spirituality/personal-guidance', label: 'Personal Guidance' },
-  { to: '/about', label: 'About SANYOD' },
-  { to: '/contact', label: 'Contact' },
-] as const;
+const EXPLORE: MenuLink[] = [
+  { to: '/courses', label: 'courses' },
+  { to: '/books', label: 'books' },
+  { to: '/programs', label: 'programmes' },
+  ...HEALTH,
+];
 
 const SOCIAL = [
   { key: 'facebook', icon: 'fab fa-facebook-f', label: 'Facebook' },
@@ -32,8 +25,25 @@ const SOCIAL = [
 
 type SubscribeState = 'idle' | 'loading' | 'done' | 'error';
 
+function FooterLinks({ title, links, className }: { title: string; links: MenuLink[]; className: string }) {
+  const { t } = useTranslation('layout');
+  return (
+    <div className={className}>
+      <h4>{title}</h4>
+      <ul className="footer-links">
+        {links.map((l) => (
+          <li key={l.to}>
+            <Link to={l.to}>{t(`nav.${l.label}`)}</Link>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
 /** Site footer: about, links, contact details, newsletter. */
 export function Footer() {
+  const { t } = useTranslation('layout');
   const { data: settings } = useQuery({ queryKey: ['settings'], queryFn: settingsApi.public });
   const [state, setState] = useState<SubscribeState>('idle');
   const [email, setEmail] = useState('');
@@ -48,18 +58,18 @@ export function Footer() {
     const parsed = newsletterSchema.safeParse({ email });
     if (!parsed.success) {
       setState('error');
-      setMessage('Please enter a valid email address.');
+      setMessage(t('footer.badEmail'));
       return;
     }
     setState('loading');
     try {
       await formsApi.newsletter(parsed.data);
       setState('done');
-      setMessage('Thank you! You are subscribed.');
+      setMessage(t('footer.subscribed'));
       setEmail('');
     } catch {
       setState('error');
-      setMessage('Subscription failed. Please try again later.');
+      setMessage(t('footer.subscribeFailed'));
     }
   }
 
@@ -77,41 +87,22 @@ export function Footer() {
                 </span>
               </span>
             </Link>
-            <p className="footer-about mt-3 deva" lang="hi">
-              San - sankhya (सांख्य), Yo - Yog (योग), d - darshan (दर्शन). साधक <strong>जामवंत</strong>, सांख्य योग दर्शन के गहन अध्येता और
-              जीवन के समग्र विकास के लिए समर्पित एक मार्गदर्शक हैं। इनकी यात्रा सांख्य और योग के प्राचीन भारतीय दर्शन से शुरू हुई, जो जीवन को{' '}
-              <strong>वैज्ञानिक, आध्यात्मिक, शारीरिक और मानसिक स्वास्थ्य</strong> के दृष्टिकोण से समझने का एक अनूठा मार्ग प्रदान करते हैं।
+            <p className={`footer-about mt-3${LANG === 'hi' ? ' deva' : ''}`}>
+              <Trans t={t} i18nKey="footer.about" components={{ b: <strong /> }} />
             </p>
           </div>
-          <div className="col-6 col-md-4 col-lg-2">
-            <h4>Explore</h4>
-            <ul className="footer-links">
-              {EXPLORE.map((l) => (
-                <li key={l.to}>
-                  <Link to={l.to}>{l.label}</Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-          <div className="col-6 col-md-4 col-lg-3">
-            <h4>Spirituality</h4>
-            <ul className="footer-links">
-              {SPIRITUALITY.map((l) => (
-                <li key={l.to}>
-                  <Link to={l.to}>{l.label}</Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-          <div className="col-md-4 col-lg-3">
-            <h4>Get in touch</h4>
+          <FooterLinks title={t('footer.explore')} links={EXPLORE} className="col-6 col-md-3 col-lg-2" />
+          <FooterLinks title={t('footer.spirituality')} links={SPIRITUALITY} className="col-6 col-md-3 col-lg-2" />
+          <FooterLinks title={t('footer.sanyod')} links={ABOUT} className="col-6 col-md-3 col-lg-2" />
+          <div className="col-6 col-md-3 col-lg-2">
+            {(settings?.location || settings?.contactEmail || settings?.contactPhone) && <h4>{t('footer.contact')}</h4>}
             <ul className="footer-links mb-4">
               {settings?.location && <li><i className="fas fa-map-marker-alt me-2 text-saffron"></i>{settings.location}</li>}
               {settings?.contactEmail && <li><a href={`mailto:${settings.contactEmail}`}><i className="fas fa-envelope me-2 text-saffron"></i>{settings.contactEmail}</a></li>}
               {settings?.contactPhone && <li><a href={`tel:${settings.contactPhone}`}><i className="fas fa-phone me-2 text-saffron"></i>{settings.contactPhone}</a></li>}
             </ul>
             {!!settings?.workingHours.length && <>
-              <h4 className="mb-2">Opening hours</h4>
+              <h4 className="mb-2">{t('footer.hours')}</h4>
               <ul className="footer-links small" style={{ gap: '0.25rem' }}>
               {settings.workingHours.map((h) => (
                 <li key={h.label}>
@@ -125,17 +116,17 @@ export function Footer() {
 
         <div className="row g-4 align-items-center mt-4">
           <div className="col-lg-6">
-            <h4 className="mb-1">Stay in touch</h4>
+            <h4 className="mb-1">{t('footer.newsletterTitle')}</h4>
             <p className="mb-0 small" style={{ color: '#9a93a3' }}>
-              New courses, books and satsang dates, straight to your inbox.
+              {t('footer.newsletterText')}
             </p>
           </div>
           <div className="col-lg-6">
             <form className="newsletter" onSubmit={handleSubscribe} noValidate>
               <input
                 type="email"
-                aria-label="Email address"
-                placeholder="Your email address"
+                aria-label={t('footer.emailLabel')}
+                placeholder={t('footer.emailPlaceholder')}
                 value={email}
                 onChange={(e) => {
                   setEmail(e.target.value);
@@ -143,7 +134,7 @@ export function Footer() {
                 }}
               />
               <button type="submit" className="btn btn-primary btn-sm" disabled={state === 'loading'}>
-                {state === 'loading' ? <i className="fas fa-spinner fa-spin"></i> : 'Subscribe'}
+                {state === 'loading' ? <i className="fas fa-spinner fa-spin"></i> : t('footer.subscribe')}
               </button>
             </form>
             {(state === 'done' || state === 'error') && (
@@ -155,7 +146,7 @@ export function Footer() {
         </div>
 
         <div className="footer-bottom d-flex flex-column flex-md-row justify-content-between align-items-center gap-3">
-          <span>© {new Date().getFullYear()} San-sankhya Yog Darshan. All rights reserved.</span>
+          <span>{t('footer.rights', { year: new Date().getFullYear() })}</span>
           <div className="d-flex align-items-center gap-3">
             {social.length > 0 && (
               <div className="social d-flex gap-2">
@@ -167,9 +158,9 @@ export function Footer() {
               </div>
             )}
             <Link to="/admin/login" className="footer-admin-btn">
-              <i className="fas fa-user-shield" aria-hidden="true"></i> Admin Login
+              <i className="fas fa-user-shield" aria-hidden="true"></i> {t('footer.adminLogin')}
             </Link>
-            <span>Designed by Hawkswave, New Delhi</span>
+            <span>{t('footer.credit')}</span>
           </div>
         </div>
       </div>

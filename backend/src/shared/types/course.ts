@@ -1,5 +1,7 @@
+import type { Translated } from '../utils/i18n';
+
 /** Public course card/detail data (money in paise). */
-export interface CourseSummary {
+export interface CourseSummary extends Translated {
   id: string;
   legacyId: number | null;
   slug: string;

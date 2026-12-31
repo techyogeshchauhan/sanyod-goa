@@ -1,6 +1,7 @@
 import type { Types } from 'mongoose';
 import type { BookDoc } from '../../models/Book';
 import type { DoctorDoc } from '../../models/Doctor';
+import { BOOK_TEXTS, DOCTOR_TEXTS, EVENT_TEXTS, i18nOf } from '../../models/i18n';
 import type { EventDoc } from '../../models/Event';
 import type { OrderDoc } from '../../models/Order';
 import type { PaymentDoc } from '../../models/Payment';
@@ -27,6 +28,7 @@ export function toBookSummary(b: BookDoc): BookSummary {
     slug: b.slug,
     title: b.title,
     author: b.author ?? '',
+    ...i18nOf(b, ['title', 'author', 'category', 'language']),
     cover: publicUrl(b.cover) ?? '',
     category: b.category ?? '',
     language: b.language ?? '',
@@ -38,6 +40,7 @@ export function toBookDetail(b: BookDoc): BookDetail {
   return {
     ...toBookSummary(b),
     description: b.description ?? '',
+    ...i18nOf(b, BOOK_TEXTS),
     pricePdf: b.pricePdf ?? null,
     priceHardcopy: b.priceHardcopy ?? null,
     hardcopyAvailable: b.hardcopyAvailable ?? true,
@@ -64,13 +67,13 @@ export function toAddress(a: unknown): Address | null {
 }
 
 /** `item` may be populated (Book/Course doc) or a bare id. */
-type PopulatedItem = { _id: Types.ObjectId; title?: string; slug?: string; cover?: string; image?: string } | Types.ObjectId | null;
+type PopulatedItem = { _id: Types.ObjectId; title?: string; slug?: string; cover?: string; image?: string; i18n?: unknown } | Types.ObjectId | null;
 
 function itemInfo(item: PopulatedItem) {
   if (item && typeof item === 'object' && 'title' in item) {
-    return { title: item.title ?? '', slug: item.slug ?? null, image: publicUrl(item.cover ?? item.image ?? null) };
+    return { title: item.title ?? '', slug: item.slug ?? null, image: publicUrl(item.cover ?? item.image ?? null), texts: i18nOf(item, { title: 'itemTitle' }) };
   }
-  return { title: '(removed item)', slug: null, image: null };
+  return { title: '(removed item)', slug: null, image: null, texts: {} };
 }
 
 export function toPaymentSummary(p: PaymentDoc): PaymentSummary {
@@ -80,6 +83,7 @@ export function toPaymentSummary(p: PaymentDoc): PaymentSummary {
     orderNumber: p.orderNumber,
     itemType: p.itemType,
     itemTitle: info.title,
+    ...info.texts,
     itemSlug: info.slug,
     amount: p.amount,
     paymentMethod: p.paymentMethod ?? 'upi',
@@ -109,7 +113,8 @@ export function toDoctorSummary(d: DoctorDoc): DoctorSummary {
     legacyIds: d.legacyIds ?? [],
     slug: d.slug,
     name: d.name,
-    categories: (d.categories ?? []).map((c) => ({ category: c.category, specialisations: c.specialisations ?? '' })),
+    ...i18nOf(d, ['name', 'qualification', 'availabilityText']),
+    categories: (d.categories ?? []).map((c) => ({ category: c.category, specialisations: c.specialisations ?? '', ...i18nOf(c, ['specialisations']) })),
     qualification: d.qualification ?? '',
     experienceYears: d.experienceYears ?? null,
     fee: d.fee,
@@ -121,7 +126,7 @@ export function toDoctorSummary(d: DoctorDoc): DoctorSummary {
 }
 
 export function toDoctorDetail(d: DoctorDoc): DoctorDetail {
-  return { ...toDoctorSummary(d), bio: d.bio ?? '', hasCv: Boolean(d.cv) };
+  return { ...toDoctorSummary(d), bio: d.bio ?? '', ...i18nOf(d, DOCTOR_TEXTS), hasCv: Boolean(d.cv) };
 }
 
 export function toEventSummary(e: EventDoc, settings: Readonly<SettingsAttrs>): EventSummary {
@@ -130,6 +135,7 @@ export function toEventSummary(e: EventDoc, settings: Readonly<SettingsAttrs>): 
     legacyId: e.legacyId ?? null,
     slug: e.slug,
     title: e.title,
+    ...i18nOf(e, EVENT_TEXTS),
     category: e.category,
     description: e.description ?? '',
     badge: e.badge ?? '',

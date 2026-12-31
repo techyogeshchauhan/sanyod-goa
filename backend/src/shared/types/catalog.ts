@@ -10,6 +10,7 @@ import type {
   PAYMENT_STATUSES,
   PREFERRED_TIMES,
 } from '../constants';
+import type { Translated } from '../utils/i18n';
 import type { PayTo } from '../utils/upi';
 import type { CourseSummary } from './course';
 
@@ -43,7 +44,7 @@ export interface PublicSettings {
 
 // ---- Books -------------------------------------------------------------
 
-export interface BookSummary {
+export interface BookSummary extends Translated {
   id: string;
   legacyId: number | null;
   slug: string;
@@ -85,7 +86,7 @@ export interface BookDetailResponse {
 
 // ---- Payments / orders -----------------------------------------------------
 
-export interface PaymentSummary {
+export interface PaymentSummary extends Translated {
   id: string;
   orderNumber: string;
   itemType: ItemType;
@@ -150,7 +151,7 @@ export interface CourseDetailResponse {
   purchase: CoursePurchaseStatus | null;
 }
 
-export interface CourseVideo {
+export interface CourseVideo extends Translated {
   id: string;
   order: number;
   title: string;
@@ -163,12 +164,12 @@ export interface CourseVideo {
 
 // ---- Health ----------------------------------------------------------------
 
-export interface DoctorSummary {
+export interface DoctorSummary extends Translated {
   id: string;
   legacyIds: number[];
   slug: string;
   name: string;
-  categories: { category: DoctorCategory; specialisations: string }[];
+  categories: ({ category: DoctorCategory; specialisations: string } & Translated)[];
   qualification: string;
   experienceYears: number | null;
   fee: number;
@@ -183,7 +184,7 @@ export interface DoctorDetail extends DoctorSummary {
   hasCv: boolean;
 }
 
-export interface ConsultationSummary {
+export interface ConsultationSummary extends Translated {
   id: string;
   doctorName: string;
   medicalIssue: string;
@@ -195,7 +196,7 @@ export interface ConsultationSummary {
 
 // ---- Programmes ------------------------------------------------------------
 
-export interface EventSummary {
+export interface EventSummary extends Translated {
   id: string;
   legacyId: number | null;
   slug: string;
@@ -215,7 +216,7 @@ export interface EventSummary {
   payTo: PayTo;
 }
 
-export interface EventBookingSummary {
+export interface EventBookingSummary extends Translated {
   id: string;
   eventTitle: string;
   dateText: string;

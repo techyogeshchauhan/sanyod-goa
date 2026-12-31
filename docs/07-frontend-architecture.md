@@ -127,6 +127,18 @@ const router = createBrowserRouter([
 
 ---
 
+### 4.1 Languages
+
+Hindi and English, decided in [D-33](14-open-questions-and-decisions.md#3-decisions-log).
+
+| Part | Where |
+| --- | --- |
+| Language of an address, router `basename`, remembered choice | `src/i18n/lang.ts` (`LANG` never changes while a page is open: switching loads the page again) |
+| Site texts | `src/i18n/{hi,en}/*.json`, one file per area, used with `useTranslation('<area>')`. A text missing in Hindi is a compile error |
+| Texts of courses, books, programmes, doctors | picked in `api/client.ts` (`localize`), so pages use `course.title` as usual |
+| Menu and footer links | `src/components/layout/menu.ts` |
+| Admin forms | `src/admin/LangTexts.tsx` (`useLangTexts`, `LangTabs`) |
+
 ## 5. Page composition pattern
 
 ```tsx
@@ -237,6 +249,7 @@ VITE_API_URL=/api                       # same-origin behind Nginx; http://local
 VITE_SITE_URL=http://localhost:5173
 VITE_DEFAULT_TITLE=Sankhya Yog Darshan - Yoga, Spirituality & Personal Growth
 VITE_ENABLE_PRERENDER=false
+VITE_DEFAULT_LANG=en                    # language of the plain addresses; hi once every page is translated (4.1)
 ```
 
 Dev proxy (`vite.config.ts`): `/api` → `http://localhost:4000`. No secrets in frontend env vars.

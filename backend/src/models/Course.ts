@@ -2,6 +2,7 @@ import { Schema, model, type HydratedDocument, type InferSchemaType } from 'mong
 import type { CourseSummary } from '../shared/types/course';
 import { originalPrice } from '../shared/utils/text';
 import { publicUrl } from '../services/storage';
+import { COURSE_TEXTS, i18nField, i18nOf } from './i18n';
 
 const courseSchema = new Schema(
   {
@@ -17,6 +18,8 @@ const courseSchema = new Schema(
     upiId: { type: String, trim: true, default: '' },
     /** QR picture uploaded for exactly this UPI ID; empty = the page draws one. */
     qrImage: { type: String, default: '' },
+    /** Texts in Hindi and English (shared/utils/i18n). */
+    i18n: i18nField,
     level: { type: String, default: '' },
     hasCertificate: { type: Boolean, default: false },
     /** Denormalised count of published videos. */
@@ -42,6 +45,7 @@ export function toCourseSummary(c: CourseDoc): CourseSummary {
     slug: c.slug,
     title: c.title,
     description: c.description ?? '',
+    ...i18nOf(c, COURSE_TEXTS),
     image: publicUrl(c.image) ?? '',
     price: c.price,
     discountPercent: c.discountPercent ?? 0,

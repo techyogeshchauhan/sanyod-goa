@@ -1,6 +1,8 @@
 import axios, { AxiosError, type AxiosInstance, type InternalAxiosRequestConfig } from 'axios';
 import { CSRF_COOKIE_NAME, CSRF_HEADER_NAME } from '@shared/constants';
 import type { ApiErrorBody } from '@shared/types/api';
+import { localize } from '@shared/utils/i18n';
+import { LANG } from '@/i18n/lang';
 
 const SAFE_METHODS = new Set(['get', 'head', 'options']);
 
@@ -50,7 +52,11 @@ api.interceptors.request.use(async (config: InternalAxiosRequestConfig) => {
 });
 
 api.interceptors.response.use(
-  (res) => res,
+  (res) => {
+    // Records come in both languages; pages get the current one. The admin panel edits both.
+    if (!res.config.url?.startsWith('/admin')) res.data = localize(res.data as unknown, LANG);
+    return res;
+  },
   (err: AxiosError<ApiErrorBody>) => {
     const body = err.response?.data?.error;
     if (err.response && body) {
