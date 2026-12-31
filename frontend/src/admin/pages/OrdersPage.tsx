@@ -3,81 +3,101 @@ import { useState } from 'react';
 import { ORDER_STATUSES } from '@shared/constants';
 import type { AdminOrder } from '@shared/types/admin';
 import type { OrderStatus } from '@shared/types/catalog';
-import { dateTime, rupees } from '@/utils/format';
+import { dateTime } from '@/utils/format';
 import { adminApi } from '../api';
-import { AdminModal, EmptyRow, errorMessage, FilterSelect, Loading, PageTitle, Pagination, QueryError, SearchBox, StatusBadge, toast, useAdminList } from '../ui';
+import { DownloadList } from '../DownloadList';
+import { Check, Field, FormActions } from '../form';
+import { age, isLate, KeyFigures } from '../KeyFigures';
+import { ListPanel, SearchBox, StatusFilter, useAdminList, useLinkedStatus, type Column } from '../table';
+import { AdminModal, capitalize, errorMessage, Facts, money, PageTitle, StatusBadge, toast } from '../ui';
 
 /** These need an approved payment (the API refuses them otherwise). */
 const NEEDS_PAYMENT: OrderStatus[] = ['processing', 'shipped', 'delivered'];
 
+/** A pending order waits for its payment, which is reviewed in Payments: nothing to do for it here. */
+const OrderStatusBadge = ({ status }: { status: OrderStatus }) => <StatusBadge status={status} tone={status === 'pending' ? 'idle' : undefined} />;
+
 /** Hard copy orders: shipping progress, courier and tracking number. */
 export default function OrdersPage() {
-  const list = useAdminList<AdminOrder>('orders', '/orders');
+  const list = useAdminList<AdminOrder>('orders', '/orders', {}, 25, useLinkedStatus(ORDER_STATUSES));
   const [open, setOpen] = useState<AdminOrder | null>(null);
+
+  const columns: Column<AdminOrder>[] = [
+    {
+      head: 'Order',
+      kind: 'lead',
+      cell: (o) => (
+        <>
+          <strong>{o.orderNumber}</strong>
+          <small>{dateTime(o.createdAt)}</small>
+        </>
+      ),
+    },
+    {
+      head: 'Customer',
+      cell: (o) => (
+        <>
+          {o.user?.name ?? '—'}
+          <small>{o.user?.email}</small>
+        </>
+      ),
+    },
+    {
+      head: 'Book',
+      cell: (o) => (
+        <>
+          {o.bookTitle}
+          <small>{money(o.amount)}</small>
+        </>
+      ),
+    },
+    {
+      head: 'Ship to',
+      cell: ({ shippingAddress: a }) => (
+        <>
+          {a.fullName}, {a.city} ({a.pincode})<small>{a.phone}</small>
+        </>
+      ),
+    },
+    { head: 'Payment', cell: (o) => o.paymentStatus && <StatusBadge status={o.paymentStatus} /> },
+    {
+      head: 'Order status',
+      cell: (o) => (
+        <>
+          <OrderStatusBadge status={o.status} />
+          {o.trackingNumber && <small>{o.trackingNumber}</small>}
+        </>
+      ),
+    },
+    {
+      head: 'Actions',
+      kind: 'actions',
+      cell: (o) => (
+        <button className={`btn btn-sm ${o.status === 'processing' ? 'btn-admin' : 'btn-row'}`} onClick={() => setOpen(o)}>
+          Update
+        </button>
+      ),
+    },
+  ];
 
   return (
     <>
-      <PageTitle title="Book Orders (Hard Copies)" icon="fas fa-truck" />
-      <div className="admin-panel">
-        <div className="d-flex flex-wrap gap-2 mb-3">
-          <SearchBox value={list.q} onChange={list.setQ} placeholder="Order, name, phone, tracking…" />
-          <FilterSelect value={list.status} onChange={list.setStatus} options={ORDER_STATUSES} all="All statuses" />
-        </div>
-        {list.isError && <QueryError error={list.error} onRetry={() => void list.refetch()} />}
-        {list.isLoading ? (
-          <Loading />
-        ) : (
-          <div className="table-responsive">
-            <table className="table table-hover admin-table">
-              <thead>
-                <tr>
-                  <th>Order / Date</th>
-                  <th>Customer</th>
-                  <th>Book</th>
-                  <th>Ship to</th>
-                  <th>Payment</th>
-                  <th>Order status</th>
-                  <th></th>
-                </tr>
-              </thead>
-              <tbody>
-                {list.data?.data.map((o) => (
-                  <tr key={o.id}>
-                    <td>
-                      <strong>{o.orderNumber}</strong>
-                      <div className="small text-muted">{dateTime(o.createdAt)}</div>
-                    </td>
-                    <td>
-                      {o.user?.name ?? '—'}
-                      <div className="small text-muted">{o.user?.email}</div>
-                    </td>
-                    <td>
-                      {o.bookTitle}
-                      <div className="small text-muted">{rupees(o.amount, false)}</div>
-                    </td>
-                    <td className="small">
-                      {o.shippingAddress.fullName}, {o.shippingAddress.city} ({o.shippingAddress.pincode})
-                      <div className="text-muted">{o.shippingAddress.phone}</div>
-                    </td>
-                    <td>{o.paymentStatus && <StatusBadge status={o.paymentStatus} />}</td>
-                    <td>
-                      <StatusBadge status={o.status} />
-                      {o.trackingNumber && <div className="small text-muted">{o.trackingNumber}</div>}
-                    </td>
-                    <td className="text-end">
-                      <button className="btn btn-sm btn-admin" onClick={() => setOpen(o)}>
-                        Update
-                      </button>
-                    </td>
-                  </tr>
-                ))}
-                {list.data?.data.length === 0 && <EmptyRow cols={7} text="No orders found." />}
-              </tbody>
-            </table>
-          </div>
-        )}
-        {list.data && <Pagination page={list.page} pageSize={list.pageSize} total={list.data.total} onPage={list.setPage} />}
-      </div>
+      <PageTitle title="Book Orders (Hard Copies)">
+        <DownloadList kind="orders" list={list} />
+      </PageTitle>
+      <KeyFigures
+        of={({ orders: o }) => [
+          { label: 'to ship', value: o.toShip, wait: o.toShip > 0, status: 'processing' },
+          ...(o.oldestToShip ? [{ label: 'since the oldest was ordered', value: age(o.oldestToShip), bad: isLate(o.oldestToShip, 7) }] : []),
+          { label: 'on the way', value: o.onTheWay, status: 'shipped' },
+          { label: 'delivered', value: o.delivered, status: 'delivered' },
+        ]}
+        list={list}
+      />
+      <ListPanel list={list} columns={columns} empty="No orders found.">
+        <SearchBox value={list.q} onChange={list.setQ} placeholder="Order, name, phone or tracking" />
+        <StatusFilter value={list.status} onChange={list.setStatus} options={ORDER_STATUSES} />
+      </ListPanel>
       {open && <OrderModal order={open} onClose={() => setOpen(null)} />}
     </>
   );
@@ -107,63 +127,63 @@ function OrderModal({ order, onClose }: { order: AdminOrder; onClose: () => void
   }
 
   return (
-    <AdminModal
-      title={`Order ${order.orderNumber}`}
-      onClose={onClose}
-      footer={
-        <>
-          <button className="btn btn-secondary" onClick={onClose}>Cancel</button>
-          <button className="btn btn-admin" disabled={busy} onClick={save}>Save</button>
-        </>
-      }
-    >
+    <AdminModal title={`Order ${order.orderNumber}`} onClose={onClose} footer={<FormActions save="Save order" busy={busy} onCancel={onClose} onSave={save} />}>
       {!paid && (
-        <div className="alert alert-warning small">
+        <div className="alert alert-warning">
           {order.paymentStatus ? `The payment for this order is ${order.paymentStatus}.` : 'This order has no payment record.'} Approve the payment in
           Payments before processing or shipping it.
         </div>
       )}
-      <div className="row g-3">
+      <div className="row g-4">
         <div className="col-md-6">
-          <div className="alert alert-light border mb-0 h-100">
-            <strong><i className="fas fa-map-marker-alt"></i> Ship to</strong>
-            <div>{a.fullName}</div>
-            <div>{a.phone}</div>
-            <div>{a.address}</div>
-            <div>{a.city}, {a.state} - {a.pincode}</div>
-            {a.landmark && <div className="text-muted">Landmark: {a.landmark}</div>}
-            <hr />
-            <div><strong>{order.bookTitle}</strong> · {rupees(order.amount, false)}</div>
-          </div>
+          <address className="parcel-label">
+            <strong>{a.fullName}</strong>
+            <span>{a.address}</span>
+            {a.landmark && <span>Landmark: {a.landmark}</span>}
+            <span>
+              {a.city}, {a.state} {a.pincode}
+            </span>
+            <span>{a.phone}</span>
+          </address>
+          <Facts
+            items={[
+              ['Book', order.bookTitle],
+              ['Paid', money(order.amount)],
+            ]}
+          />
         </div>
-        <div className="col-md-6">
-          <label className="form-label fw-semibold">Status</label>
-          <select className="form-select mb-3" value={status} onChange={(e) => setStatus(e.target.value as OrderStatus)}>
-            {ORDER_STATUSES.map((s) => (
-              <option key={s} value={s} disabled={!paid && s !== order.status && NEEDS_PAYMENT.includes(s)}>
-                {s.charAt(0).toUpperCase() + s.slice(1)}
-              </option>
-            ))}
-          </select>
-          <label className="form-label fw-semibold">Courier</label>
-          <input className="form-control mb-3" value={courier} onChange={(e) => setCourier(e.target.value)} placeholder="e.g. India Post, Delhivery" />
-          <label className="form-label fw-semibold">Tracking number</label>
-          <input className="form-control mb-3" value={tracking} onChange={(e) => setTracking(e.target.value)} />
-          <div className="form-check">
-            <input className="form-check-input" type="checkbox" id="notify" checked={notify} onChange={(e) => setNotify(e.target.checked)} />
-            <label className="form-check-label" htmlFor="notify">Email the customer when the status changes to shipped, delivered or cancelled</label>
-          </div>
+        <div className="col-md-6 d-grid gap-3 align-content-start">
+          <Field label="Status">
+            <select className="form-select" value={status} onChange={(e) => setStatus(e.target.value as OrderStatus)}>
+              {ORDER_STATUSES.map((s) => (
+                <option key={s} value={s} disabled={!paid && s !== order.status && NEEDS_PAYMENT.includes(s)}>
+                  {capitalize(s)}
+                </option>
+              ))}
+            </select>
+          </Field>
+          <Field label="Courier">
+            <input className="form-control" value={courier} onChange={(e) => setCourier(e.target.value)} placeholder="e.g. India Post, Delhivery" />
+          </Field>
+          <Field label="Tracking number">
+            <input className="form-control" value={tracking} onChange={(e) => setTracking(e.target.value)} />
+          </Field>
+          <Check
+            label="Email the customer when the status changes to shipped, delivered or cancelled"
+            checked={notify}
+            onChange={(e) => setNotify(e.target.checked)}
+          />
         </div>
       </div>
       {order.statusHistory.length > 0 && (
-        <div className="mt-3 small">
-          <strong>History:</strong>{' '}
+        <ol className="history" aria-label="History">
           {order.statusHistory.map((h, i) => (
-            <span key={i} className="me-2">
-              <StatusBadge status={h.status} /> {dateTime(h.at)}
-            </span>
+            <li key={i}>
+              <strong>{capitalize(h.status)}</strong>
+              {dateTime(h.at)}
+            </li>
           ))}
-        </div>
+        </ol>
       )}
     </AdminModal>
   );

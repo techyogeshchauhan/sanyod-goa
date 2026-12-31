@@ -45,7 +45,7 @@ The public site uses its own design ([D-27](../docs/14-open-questions-and-decisi
 - `src/main.tsx` imports Font Awesome 5.15.4 → Bootstrap Icons 1.4.1 → Bootstrap 5 → `src/styles/theme.css` (tokens, typography, components).
 - Shared building blocks live in `src/components/ui` (`PageHero`, `Section`, `FeatureCard`, `StatRow`, `CtaBand`, `EmptyState`, `StatusChip`, `useReveal`, …), plus `components/auth/AuthShell` and `components/courses/CourseCard`.
 - Fonts: Fraunces (headings), Inter (text), Noto Sans/Serif Devanagari (Hindi), loaded in `index.html`.
-- Every public page is on the design system. Only three page stylesheets remain, still scoped by `body.page-<name>`: `home.page.css` (hero), `personality-test.page.css` (quiz) and `admin.page.css` (admin panel, D-09).
+- Every public page is on the design system. Only three page stylesheets remain, still scoped by `body.page-<name>`: `home.page.css` (hero), `personality-test.page.css` (quiz) and `admin.page.css` (admin panel, D-42).
 - The Personality Test logic stays in `pages/personality/personalityTest.legacy.ts` (verbatim port of the live script). It drives the markup in `PersonalityTestContent.tsx` by element id and by the classes `.active`, `.progress-container`, `.question-counter`, `.navigation-buttons`, `.question-container`, `.option-item`; keep them when changing the markup.
 
 ## How the UI stayed identical (before D-27, kept for history)

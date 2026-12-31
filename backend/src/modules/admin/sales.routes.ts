@@ -31,12 +31,12 @@ import { audit, createdAt, escapeRegex, iso, paged, skip } from './helpers';
 
 export const salesRouter = Router();
 
-const userRef = (u: unknown): UserRef | null => {
+export const userRef = (u: unknown): UserRef | null => {
   if (!u || typeof u !== 'object' || !('email' in u)) return null;
   const v = u as { _id: Types.ObjectId; name: string; email: string };
   return { id: String(v._id), name: v.name, email: v.email };
 };
-const itemRef = (i: unknown) => {
+export const itemRef = (i: unknown) => {
   if (i && typeof i === 'object' && 'title' in i) {
     const v = i as { _id: Types.ObjectId; title: string };
     return { id: String(v._id), title: v.title };
@@ -68,7 +68,7 @@ export function toAdminPayment(p: PaymentDoc): AdminPayment {
   };
 }
 
-function toAdminOrder(o: OrderDoc): AdminOrder {
+export function toAdminOrder(o: OrderDoc): AdminOrder {
   const pay = o.payment as unknown as { _id: Types.ObjectId; status?: string } | null;
   return {
     id: String(o._id),
@@ -87,7 +87,7 @@ function toAdminOrder(o: OrderDoc): AdminOrder {
   };
 }
 
-const populatePayment = (q: ReturnType<typeof Payment.find> | ReturnType<typeof Payment.findById>) =>
+export const populatePayment = (q: ReturnType<typeof Payment.find> | ReturnType<typeof Payment.findById>) =>
   q.populate('user', 'name email').populate('item', 'title').populate('reviewedBy', 'username');
 
 // ---- Dashboard -----------------------------------------------------------------
@@ -146,7 +146,9 @@ salesRouter.get(
 
 // ---- Payments ------------------------------------------------------------------
 
-async function paymentFilter(q: ListQuery) {
+type Filters = Pick<ListQuery, 'q' | 'status' | 'itemType'>;
+
+export async function paymentFilter(q: Filters) {
   const filter: Record<string, unknown> = {};
   if (q.status) filter.status = q.status;
   if (q.itemType) filter.itemType = q.itemType;
@@ -227,24 +229,29 @@ salesRouter.post(
 
 // ---- Orders (hard copies) -------------------------------------------------------------
 
+export async function orderFilter(q: Filters) {
+  const filter: Record<string, unknown> = {};
+  if (q.status) filter.status = q.status;
+  if (q.q) {
+    const re = new RegExp(escapeRegex(q.q), 'i');
+    const users = await User.find({ $or: [{ name: re }, { email: re }] }, '_id').limit(200);
+    filter.$or = [
+      { orderNumber: re },
+      { trackingNumber: re },
+      { 'shippingAddress.fullName': re },
+      { 'shippingAddress.phone': re },
+      { user: { $in: users.map((u) => u._id) } },
+    ];
+  }
+  return filter;
+}
+
 salesRouter.get(
   '/orders',
   validate({ query: listQuerySchema }),
   asyncHandler(async (req, res) => {
     const q = req.query as unknown as ListQuery;
-    const filter: Record<string, unknown> = {};
-    if (q.status) filter.status = q.status;
-    if (q.q) {
-      const re = new RegExp(escapeRegex(q.q), 'i');
-      const users = await User.find({ $or: [{ name: re }, { email: re }] }, '_id').limit(200);
-      filter.$or = [
-        { orderNumber: re },
-        { trackingNumber: re },
-        { 'shippingAddress.fullName': re },
-        { 'shippingAddress.phone': re },
-        { user: { $in: users.map((u) => u._id) } },
-      ];
-    }
+    const filter = await orderFilter(q);
     const [items, total] = await Promise.all([
       Order.find(filter)
         .sort({ createdAt: -1 })

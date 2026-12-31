@@ -21,10 +21,10 @@ export function TopicPicker({ value, onChange, sections = TOPIC_SECTIONS }: { va
   const shown = sections.map((s) => ({ section: s, tree: topicTree(data, s) })).filter((s) => s.tree.length);
   if (!shown.length) return <div className="small text-muted">There are no topics yet. Add them under "Darshan &amp; Health topics".</div>;
   return (
-    <div className="border rounded p-2 bg-white" style={{ maxHeight: 220, overflowY: 'auto' }} role="group" aria-label="Topics">
+    <div className="pick-tree" role="group" aria-label="Topics">
       {shown.map(({ section, tree }) => (
-        <div key={section} className="mb-2">
-          {shown.length > 1 && <div className="small text-uppercase text-muted fw-semibold">{SECTION_LABEL[section]}</div>}
+        <div key={section}>
+          {shown.length > 1 && <strong>{SECTION_LABEL[section]}</strong>}
           {tree.map((t) => (
             <label key={t.id} className={`form-check mb-0${t.depth ? ' ms-4' : ''}`}>
               <input

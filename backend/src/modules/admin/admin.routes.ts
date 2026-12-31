@@ -1,9 +1,13 @@
 import { Router } from 'express';
 import { requireAdmin } from '../../middleware/auth';
 import { invalidateOnWrite } from '../../services/cache';
+import { accessRouter } from './access.routes';
+import { announcementRouter } from './announcement.routes';
 import { adminAuthRouter } from './auth/adminAuth.routes';
 import { catalogRouter } from './catalog.routes';
 import { contentRouter } from './content.routes';
+import { exportRouter } from './export.routes';
+import { insightsRouter } from './insights.routes';
 import { peopleRouter } from './people.routes';
 import { salesRouter } from './sales.routes';
 import { servicesRouter } from './services.routes';
@@ -16,6 +20,10 @@ adminRouter.use('/auth', adminAuthRouter);
 adminRouter.use(requireAdmin);
 // Admin edits must show on the site at once: clear the public-read cache on every write.
 adminRouter.use(invalidateOnWrite);
+adminRouter.use(insightsRouter); // key figures, figures of every section, search
+adminRouter.use(exportRouter); //   lists as spreadsheet files
+adminRouter.use(announcementRouter); // message on top of the website
+adminRouter.use(accessRouter); //   who can open which course or book PDF
 adminRouter.use(salesRouter); //    dashboard, payments, orders
 adminRouter.use(catalogRouter); //  books, courses, videos
 adminRouter.use(contentRouter); //  Darshan and Health topics, articles

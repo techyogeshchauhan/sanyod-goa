@@ -1317,6 +1317,51 @@ img.fit-img {
   }
 }
 
+/* ---- Announcement (written in the admin panel) --------------------------------- */
+
+.site-notice {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 0.75rem;
+  padding: 0.55rem 1rem;
+  background: var(--indigo-600);
+  color: #fff;
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+.site-notice p {
+  margin: 0;
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+.site-notice a,
+.site-notice-link {
+  margin-left: 0.35rem;
+  color: #fff;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.site-notice a:hover {
+  color: var(--saffron-100);
+}
+.site-notice button {
+  flex: none;
+  width: 1.75rem;
+  height: 1.5rem;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: #fff;
+}
+.site-notice button:hover {
+  background: rgba(255, 255, 255, 0.16);
+}
+.site-notice :focus-visible {
+  outline-color: #fff;
+}
+
 /* ---- Header ------------------------------------------------------------------ */
 
 .site-header {

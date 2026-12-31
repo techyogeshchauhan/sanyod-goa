@@ -57,7 +57,7 @@ frontend/
 │  │  └─ pages/*.page.css                 # one per page, auto-scoped (see § 6)
 │  ├─ layouts/
 │  │  ├─ PublicLayout.tsx                 # TopBar + NavBar + <Outlet/> + Footer + CopyrightBar + BackToTop
-│  │  └─ AdminLayout.tsx                  # admin sidebar/topbar
+│  │  └─ AdminLayout.tsx                  # admin sidebar, top bar on phones
 │  ├─ components/
 │  │  ├─ layout/   TopBar, NavBar, Footer, CopyrightBar, BackToTop, VisitorCount (footer line, home page band)
 │  │  ├─ common/   SectionTitle, HeroSection, IconFeatureCard, StatCounter, CtaSection,
@@ -208,7 +208,7 @@ The page component calls `useBodyClass('page-login')`. Header and footer CSS are
 
 ### 6.3 Fonts and assets
 
-- `index.html` keeps the live Google Fonts link (Lato + Montserrat). Admin adds Poppins + Paytone One.
+- `index.html` keeps the live Google Fonts link (Lato + Montserrat). The admin panel uses the same fonts as the site (D-42).
 - Images keep their live paths under `public/` (e.g. `/Courses/1769870100_109497.png`) so copied markup works; files with spaces are renamed and mapped ([06 § 8](06-ui-design-and-components.md#8-assets-inventory-copy-to-frontendpublic-or-the-storage-bucket)).
 
 ---
@@ -312,7 +312,9 @@ Dev proxy (`vite.config.ts`): `/api` → `http://localhost:4000`. No secrets in 
 
 ## 14. Admin frontend
 
-- Routes under `/admin`; separate `AdminAuthProvider`; layout with sidebar + topbar.
-- Look: the live admin uses SB Admin 2 with a red palette (`#d32f2f`) and Poppins. Release 1 reproduces that look with Bootstrap 5 components (decision D-09).
-- Screens: Dashboard (with visitors per day), Payments (queue with screenshot viewer, approve/reject), Orders, Books, Courses + Lessons (video, text, PDF; sortable), Doctors, Consultations, Events + Bookings, Users, Messages (contact / guidance / newsletter), Settings, Admins (superadmin).
+- Routes under `/admin`; separate `AdminAuthProvider`; layout with a full-height sidebar (a top bar with a menu button on small screens).
+- Look: its own indigo design on Bootstrap 5 (decision D-42), in `styles/pages/admin.page.css`. Shared parts: `ui.tsx` (titles, badges, dialogs), `form.tsx` (fields, sections, errors), `table.tsx` (lists, filters), `charts.tsx` (bars over time), `KeyFigures.tsx` (figures on top of a list; a click filters it), `nav.ts` (every section once: the sidebar, "All sections" on the dashboard and the search read it), `work.ts` (what counts as waiting work).
+- A link can hand over a filter, a search text or "open the Add dialog" in `location.state` (`LinkState` in `nav.ts`); the page reads it once with `useLinked()`.
+- Every change made in the panel refreshes the figures and counts (`setChangeHandler` in `api.ts`). Ctrl K opens the search from any page.
+- Screens: Dashboard (key figures with a chart, waiting work, all sections, visitors per day), Payments (queue with screenshot viewer, approve/reject), Orders, Books, Courses + Lessons (video, text, PDF; sortable), Doctors, Consultations, Events + Bookings, Announcement, Users, Course & PDF access, Messages (contact / guidance / newsletter), Settings, Admins (superadmin).
 - Tables with server-side pagination, filters and search; forms with the same zod schemas as the API.

@@ -88,7 +88,9 @@ There is **no doctor, author or instructor role**. Doctors are content records; 
 | Manage consultations | ✅ | ✅ |
 | CRUD events, manage bookings | ✅ | ✅ |
 | View users, activate/deactivate | ✅ | ✅ |
-| Grant / revoke entitlements manually | ✅ | ✅ |
+| Grant / revoke entitlements manually, change the last day | ✅ | ✅ |
+| Write the announcement on top of the site | ✅ | ✅ |
+| Download lists for Excel (written to the activity log) | ✅ | ✅ |
 | View contact messages, guidance requests, subscribers | ✅ | ✅ |
 | Edit site settings (contact info, UPI IDs, QR, hours, social links) | ❌ | ✅ |
 | Set the UPI ID or QR code of a course or programme | ❌ (sees the UPI ID) | ✅ |

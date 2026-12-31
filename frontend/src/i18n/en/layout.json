@@ -32,6 +32,10 @@
     "join": "Join free",
     "logout": "Logout"
   },
+  "announcement": {
+    "label": "Announcement",
+    "close": "Close this message"
+  },
   "language": {
     "label": "Language",
     "switchTo": "Read this page in {{language}}"

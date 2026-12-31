@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { getSettingsCached, type SettingsAttrs } from '../../models/Settings';
 import type { PublicSettings } from '../../shared/types/catalog';
+import { siteAnnouncement } from '../../services/announcement';
 import { browserCache } from '../../services/cache';
 import { asyncHandler } from '../../utils/asyncHandler';
 
@@ -18,6 +19,7 @@ export function toPublicSettings(s: Readonly<SettingsAttrs>): PublicSettings {
       instagram: s.socialLinks?.instagram ?? '',
       linkedin: s.socialLinks?.linkedin ?? '',
     },
+    announcement: siteAnnouncement(s),
   };
 }
 

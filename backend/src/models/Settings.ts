@@ -1,5 +1,6 @@
 import { Schema, model, type HydratedDocument, type InferSchemaType } from 'mongoose';
 import { cached } from '../services/cache';
+import { i18nField } from './i18n';
 
 const workingHourSchema = new Schema(
   { label: { type: String, trim: true }, value: { type: String, trim: true } },
@@ -39,6 +40,18 @@ const settingsSchema = new Schema(
     },
     /** Visitors counted before this site's own counter, e.g. in the old hosting's statistics. */
     visitorsBefore: { type: Number, default: 0, min: 0 },
+    /** Message on top of every page of the website (services/announcement.ts). */
+    announcement: {
+      enabled: { type: Boolean, default: false },
+      text: { type: String, trim: true, default: '' },
+      linkText: { type: String, trim: true, default: '' },
+      linkUrl: { type: String, trim: true, default: '' },
+      i18n: i18nField,
+      /** First and last day in India, "2026-12-31"; '' = no limit. */
+      startDay: { type: String, default: '' },
+      endDay: { type: String, default: '' },
+      changedAt: { type: Date },
+    },
     /** Admin notifications go to this configured address; blank disables email notifications. */
     adminNotifyEmail: { type: String, trim: true },
   },

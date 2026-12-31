@@ -1,4 +1,5 @@
 // Admin API data shapes (money in paise, dates as ISO strings).
+import type { EXPORT_KINDS, KPI_RANGES } from '../constants';
 import type { AdminRole } from './auth';
 import type {
   Address,
@@ -16,6 +17,9 @@ import type {
 import type { ArticleKind, TopicKind, TopicSection } from './content';
 import type { CourseType, LessonKind } from './course';
 import type { Translated } from '../utils/i18n';
+
+export type KpiRange = (typeof KPI_RANGES)[number];
+export type ExportKind = (typeof EXPORT_KINDS)[number];
 
 export interface DashboardStats {
   users: number;
@@ -41,6 +45,102 @@ export interface VisitorDay {
 export interface AdminVisits {
   total: number;
   days: VisitorDay[];
+}
+
+/** Sums for one stretch of time. Money in paise. Programme bookings count as sales once they are confirmed. */
+export interface KpiTotals {
+  revenue: number;
+  /** Purchases that brought money in: free access and free programmes are left out. */
+  sales: number;
+  /** null: nothing was sold. */
+  averageSale: number | null;
+  newUsers: number;
+  /** Each browser counts once a day. */
+  visits: number;
+  /** Median hours from a payment's arrival to its review; null: none was reviewed. */
+  reviewHours: number | null;
+}
+
+/** First and last day in India ("2026-12-31"), both included. */
+export interface DayRange {
+  from: string;
+  to: string;
+}
+
+export type SaleSource = ItemType | 'programme';
+
+export interface AdminKpis {
+  range: KpiRange;
+  /** Length of one entry of `periods`. */
+  unit: 'day' | 'week' | 'month';
+  days: DayRange;
+  now: KpiTotals;
+  /** The same length of time before, up to the same time of day. A figure is null when the site was not counting it yet. */
+  before: DayRange & { [K in keyof KpiTotals]: KpiTotals[K] | null };
+  /** Oldest first. */
+  periods: (DayRange & KpiTotals)[];
+  sources: { source: SaleSource; revenue: number; sales: number }[];
+  /** Best sellers of the period; a book's PDF and hard copy count together. */
+  top: { kind: 'book' | 'course' | 'programme'; id: string; title: string; revenue: number; sales: number }[];
+  allTime: { revenue: number; sales: number };
+}
+
+/** Figures for every part of the panel: the "All sections" list and the line on top of each list page. */
+export interface SectionFigures {
+  payments: { waiting: number; oldestWaiting: string | null; approved30: number; received30: number; rejected30: number };
+  orders: { toShip: number; oldestToShip: string | null; onTheWay: number; delivered: number };
+  consultations: { waiting: number; confirmed: number; total: number };
+  bookings: { waiting: number; confirmed: number; received30: number };
+  messages: { contact: number; guidance: number; received30: number };
+  books: { published: number; hidden: number; withoutPdf: number; sold30: number };
+  courses: { published: number; hidden: number; lessons: number; withoutLessons: number };
+  topics: { darshan: number; health: number; hidden: number };
+  articles: { published: number; hidden: number };
+  doctors: { published: number; hidden: number };
+  events: { upcoming: number; anytime: number; past: number; hidden: number };
+  users: { total: number; new30: number; active30: number; inactive: number };
+  access: { active: number; endingSoon: number; ended: number };
+  newsletter: { active: number; new30: number; unsubscribed: number };
+  announcement: AnnouncementState;
+}
+
+/** scheduled: starts later. ended: its last day is over. */
+export type AnnouncementState = 'off' | 'scheduled' | 'on' | 'ended';
+
+/** The message on top of every page of the website. Days are "2026-12-31" (India); '' = no limit. */
+export interface AdminAnnouncement extends Translated {
+  enabled: boolean;
+  text: string;
+  linkText: string;
+  linkUrl: string;
+  startDay: string;
+  endDay: string;
+  state: AnnouncementState;
+}
+
+/** Who can open a course or a book PDF, and until when. */
+export interface AdminAccess {
+  id: string;
+  user: UserRef | null;
+  itemType: 'book_pdf' | 'course';
+  itemTitle: string;
+  /** Given by an admin without a payment. */
+  isGift: boolean;
+  grantedAt: string;
+  /** null: no end date. */
+  expiresAt: string | null;
+}
+
+export type SearchKind = 'user' | 'payment' | 'order' | 'booking' | 'consultation' | 'message' | 'guidance' | 'book' | 'course' | 'event' | 'doctor' | 'topic' | 'article';
+
+export interface SearchHit {
+  kind: SearchKind;
+  id: string;
+  title: string;
+  detail: string;
+  /** Finds this record with the search box of its list page. */
+  find: string;
+  status?: string;
 }
 
 export interface UserRef {

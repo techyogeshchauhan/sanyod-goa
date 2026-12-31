@@ -1,155 +1,162 @@
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import type { DashboardStats } from '@shared/types/admin';
+import { SITE } from '@/config/site';
 import { useBodyClass } from '@/hooks/useBodyClass';
 import '@/styles/pages/admin.page.css';
-import { adminApi } from './api';
+import { optimizedSrc } from '@/utils/images';
+import { adminApi, setChangeHandler } from './api';
 import { useAdminAuth } from './AdminAuth';
+import { allowed, NAV, type NavItem } from './nav';
+import { SearchDialog } from './SearchDialog';
 
-const FONTS = 'https://fonts.googleapis.com/css2?family=Paytone+One&family=Poppins:wght@300;400;500;600;700&display=swap';
-
-/** Fonts + body class shared by every admin screen (login included). */
+/** Title + body class shared by every admin screen (login included). */
 export function AdminChrome() {
   useBodyClass('page-admin');
   return (
     <Helmet>
-      <title>Administrator</title>
-      <link rel="stylesheet" href={FONTS} />
+      <title>SANYOD admin</title>
     </Helmet>
   );
 }
 
-interface NavItem {
-  to: string;
-  icon: string;
-  label: string;
-  count?: (s: DashboardStats) => number;
-  superOnly?: boolean;
+/** The site's mark and name, on the indigo surfaces of the panel. */
+export function AdminBrand() {
+  return (
+    <>
+      <img src={optimizedSrc(SITE.logo)} alt="" width={52} height={26} />
+      <span>
+        {SITE.name} <small>admin</small>
+      </span>
+    </>
+  );
 }
 
-const NAV: { section: string; items: NavItem[] }[] = [
-  { section: 'Overview', items: [{ to: '/admin', icon: 'fas fa-tachometer-alt', label: 'Dashboard' }] },
-  {
-    section: 'Sales',
-    items: [
-      {
-        to: '/admin/payments',
-        icon: 'fas fa-money-check-alt',
-        label: 'Payments',
-        count: (s) => s.pendingPayments.book_pdf + s.pendingPayments.book_hardcopy + s.pendingPayments.course,
-      },
-      { to: '/admin/orders', icon: 'fas fa-truck', label: 'Book Orders', count: (s) => s.ordersByStatus.processing },
-    ],
-  },
-  {
-    section: 'Content',
-    items: [
-      { to: '/admin/books', icon: 'fas fa-book', label: 'Books' },
-      { to: '/admin/courses', icon: 'fas fa-play-circle', label: 'Courses & Videos' },
-      { to: '/admin/topics', icon: 'fas fa-om', label: 'Darshan & Health topics' },
-      { to: '/admin/articles', icon: 'fas fa-file-alt', label: 'Articles' },
-      { to: '/admin/doctors', icon: 'fas fa-user-md', label: 'Doctors' },
-      { to: '/admin/events', icon: 'fas fa-calendar-alt', label: 'Programmes' },
-    ],
-  },
-  {
-    section: 'Requests',
-    items: [
-      { to: '/admin/consultations', icon: 'fas fa-stethoscope', label: 'Consultations', count: (s) => s.pendingConsultations },
-      { to: '/admin/bookings', icon: 'fas fa-ticket-alt', label: 'Event Bookings', count: (s) => s.pendingBookings },
-      { to: '/admin/messages', icon: 'fas fa-envelope', label: 'Messages', count: (s) => s.newMessages },
-      { to: '/admin/newsletter', icon: 'fas fa-paper-plane', label: 'Newsletter' },
-    ],
-  },
-  {
-    section: 'Administration',
-    items: [
-      { to: '/admin/users', icon: 'fas fa-users', label: 'Users' },
-      { to: '/admin/settings', icon: 'fas fa-cog', label: 'Settings', superOnly: true },
-      { to: '/admin/admins', icon: 'fas fa-user-shield', label: 'Admin Accounts', superOnly: true },
-      { to: '/admin/activity', icon: 'fas fa-history', label: 'Activity Log' },
-      { to: '/admin/account', icon: 'fas fa-key', label: 'My Password' },
-    ],
-  },
-];
+const HOME: NavItem = { to: '/admin', icon: 'fas fa-chart-bar', label: 'Dashboard', about: () => '' };
 
 export function AdminLayout() {
   const { admin, logout } = useAdminAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const [open, setOpen] = useState(false);
+  const [searching, setSearching] = useState(false);
+  const qc = useQueryClient();
   const { data: stats } = useQuery({
     queryKey: ['admin', 'dashboard'],
     queryFn: () => adminApi.get<DashboardStats>('/dashboard'),
     refetchInterval: 60_000,
   });
 
-  useEffect(() => setOpen(false), [location.pathname]);
+  // Counts and key figures follow every change at once, whichever page made it.
+  useEffect(() => {
+    setChangeHandler(() => {
+      for (const key of ['dashboard', 'sections', 'kpis']) void qc.invalidateQueries({ queryKey: ['admin', key] });
+    });
+    return () => setChangeHandler(null);
+  }, [qc]);
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key.toLowerCase() !== 'k' || !(e.ctrlKey || e.metaKey) || e.altKey || e.shiftKey) return;
+      e.preventDefault();
+      // Not on top of another dialog: what is typed there would be lost.
+      if (!document.querySelector('.modal, .swal2-container')) setSearching(true);
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, []);
+
+  useEffect(() => setOpen(false), [location]);
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false);
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [open]);
 
   return (
     <>
       <AdminChrome />
-      <div className="admin-topbar">
-        <div className="d-flex align-items-center gap-2">
-          <button
-            className="menu-toggle d-lg-none"
-            type="button"
-            aria-label="Menu"
-            aria-expanded={open}
-            onClick={() => setOpen((o) => !o)}
-          >
-            <i className="fas fa-bars"></i>
-          </button>
-          <Link to="/admin" className="pppht">
-            SANYOD Admin
-          </Link>
-        </div>
-        <div className="admin-user d-flex align-items-center gap-3">
-          <a href="/" target="_blank" rel="noopener" className="d-none d-sm-inline">
-            <i className="fas fa-external-link-alt"></i> View site
-          </a>
-          <span className="d-none d-md-inline text-muted">
-            <i className="fas fa-user-circle"></i> {admin?.name || admin?.username}
-          </span>
-          <button
-            type="button"
-            className="btn btn-sm btn-outline-danger"
-            onClick={async () => {
-              await logout();
-              navigate('/admin/login', { replace: true });
-            }}
-          >
-            <i className="fas fa-sign-out-alt"></i> Logout
-          </button>
-        </div>
-      </div>
+      <a href="#page-wrapper" className="admin-skip">
+        Skip to content
+      </a>
       <div className="admin-shell">
-        <nav className={`admin-sidebar${open ? ' open' : ''}`} aria-label="Admin">
-          {NAV.map((group) => (
-            <div key={group.section}>
-              <div className="nav-section">{group.section}</div>
-              {group.items
-                .filter((i) => !i.superOnly || admin?.role === 'superadmin')
-                .map((item) => {
-                  const n = stats && item.count ? item.count(stats) : 0;
-                  return (
-                    <NavLink key={item.to} to={item.to} end={item.to === '/admin'} className={({ isActive }) => (isActive ? 'active' : '')}>
-                      <i className={item.icon}></i>
-                      {item.label}
-                      {n > 0 && <span className="count">{n}</span>}
-                    </NavLink>
-                  );
-                })}
+        <header className="admin-topbar">
+          <button className="menu-toggle" type="button" aria-label="Menu" aria-expanded={open} aria-controls="admin-sidebar" onClick={() => setOpen((o) => !o)}>
+            <i className={`fas ${open ? 'fa-times' : 'fa-bars'}`} aria-hidden="true"></i>
+          </button>
+          <Link to="/admin" className="admin-brand">
+            <AdminBrand />
+          </Link>
+          <button className="menu-toggle ms-auto" type="button" aria-label="Search the panel" onClick={() => setSearching(true)}>
+            <i className="fas fa-search" aria-hidden="true"></i>
+          </button>
+        </header>
+
+        <aside className={`admin-sidebar${open ? ' open' : ''}`} id="admin-sidebar">
+          <Link to="/admin" className="admin-brand">
+            <AdminBrand />
+          </Link>
+          <button type="button" className="finder-open" onClick={() => setSearching(true)}>
+            <i className="fas fa-search" aria-hidden="true"></i>
+            Search
+            <kbd>Ctrl K</kbd>
+          </button>
+          <nav aria-label="Admin">
+            {[{ section: '', items: [HOME] }, ...NAV].map((group) => (
+              <div key={group.section} className="nav-group">
+                {group.section && <h2>{group.section}</h2>}
+                {group.items
+                  .filter((i) => allowed(i, admin?.role === 'superadmin'))
+                  .map((item) => {
+                    const n = stats && item.count ? item.count(stats) : 0;
+                    return (
+                      <NavLink key={item.to} to={item.to} end={item.to === '/admin'}>
+                        <i className={item.icon} aria-hidden="true"></i>
+                        {item.label}
+                        {n > 0 && (
+                          <span className="count">
+                            {n}
+                            <span className="visually-hidden"> waiting</span>
+                          </span>
+                        )}
+                      </NavLink>
+                    );
+                  })}
+              </div>
+            ))}
+          </nav>
+          <div className="admin-account">
+            <p>
+              <strong>{admin?.name || admin?.username}</strong>
+              {admin?.role === 'superadmin' ? 'Super admin' : 'Admin'}
+            </p>
+            <div>
+              <NavLink to="/admin/account">My Password</NavLink>
+              <a href="/" target="_blank" rel="noopener">
+                View site
+              </a>
+              <button
+                type="button"
+                onClick={async () => {
+                  await logout();
+                  navigate('/admin/login', { replace: true });
+                }}
+              >
+                Logout
+              </button>
             </div>
-          ))}
-        </nav>
-        {open && <div className="admin-backdrop d-lg-none" aria-hidden="true" onClick={() => setOpen(false)} />}
-        <main id="page-wrapper">
-          <Outlet />
+          </div>
+        </aside>
+        {open && <div className="admin-backdrop" aria-hidden="true" onClick={() => setOpen(false)} />}
+
+        <main id="page-wrapper" tabIndex={-1}>
+          {/* A link that hands something over starts the page afresh, even from the same page. */}
+          <Outlet key={location.state ? location.key : location.pathname} />
         </main>
       </div>
+      {searching && <SearchDialog onClose={() => setSearching(false)} />}
     </>
   );
 }

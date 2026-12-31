@@ -5,39 +5,24 @@ import { COURSE_TYPES, LESSON_KINDS } from '@shared/constants';
 import type { AdminCourse, AdminVideo } from '@shared/types/admin';
 import type { CourseType, LessonKind } from '@shared/types/course';
 import { LESSON_ICON } from '@/components/courses/LessonList';
-import { duration, rupees } from '@/utils/format';
+import { duration } from '@/utils/format';
 import { adminApi, toFormData } from '../api';
 import { BookPicker } from '../BookPicker';
-import { LangMark, LangTabs, useLangTexts } from '../LangTexts';
+import { Check, Field, fieldErrors, FormActions, FormErrors, FormSection, ImageInput, rupeesInput } from '../form';
+import { LangTabs, useLangTexts } from '../LangTexts';
 import { RichTextInput } from '../RichTextInput';
+import { KeyFigures } from '../KeyFigures';
+import { DataTable, ListPanel, SearchBox, StatusFilter, useAdminList, useEditing, type Column } from '../table';
 import { TopicPicker } from '../TopicPicker';
+import { AdminModal, confirmAction, DeleteButton, errorMessage, Loading, money, PageTitle, QueryError, StatusBadge, toast } from '../ui';
 import { UpiFields, useUpiFields } from '../UpiFields';
-import {
-  AdminModal,
-  confirmAction,
-  EmptyRow,
-  errorMessage,
-  fieldErrors,
-  FilterSelect,
-  FormErrors,
-  ImageInput,
-  Loading,
-  PageTitle,
-  Pagination,
-  QueryError,
-  rupeesInput,
-  SearchBox,
-  StatusBadge,
-  toast,
-  useAdminList,
-} from '../ui';
 
 const TYPE_LABEL: Record<CourseType, string> = { video: 'Video course', book: 'Book-based course', content: 'Content-based course (texts and PDFs)' };
 const KIND_LABEL: Record<LessonKind, string> = { video: 'Video', text: 'Text', pdf: 'PDF' };
 
 export default function CoursesPage() {
   const list = useAdminList<AdminCourse>('courses', '/courses');
-  const [editing, setEditing] = useState<AdminCourse | 'new' | null>(null);
+  const [editing, setEditing] = useEditing<AdminCourse>();
   const qc = useQueryClient();
 
   async function remove(c: AdminCourse) {
@@ -51,76 +36,82 @@ export default function CoursesPage() {
     }
   }
 
+  const columns: Column<AdminCourse>[] = [
+    { head: 'Image', kind: 'thumb', cell: (c) => <img src={c.image} alt="" className="admin-thumb" /> },
+    {
+      head: 'Title',
+      kind: 'lead',
+      cell: (c) => (
+        <>
+          <strong>{c.title}</strong>
+          {c.type !== 'video' && <small>{TYPE_LABEL[c.type].split(' (')[0]}</small>}
+          <small>
+            /courses/{c.slug}
+            {c.legacyId ? ` (old id ${c.legacyId})` : ''}
+          </small>
+          {c.upiId && <small>Pays to {c.upiId}</small>}
+        </>
+      ),
+    },
+    {
+      head: 'Price',
+      kind: 'num',
+      cell: (c) => (
+        <>
+          {money(c.price)}
+          <small>{c.discountPercent}% off shown</small>
+        </>
+      ),
+    },
+    { head: 'Lessons', kind: 'num', cell: (c) => c.videoCount },
+    { head: 'Students', kind: 'num', cell: (c) => c.students },
+    { head: 'Popular #', kind: 'num', cell: (c) => c.popularRank ?? '—' },
+    { head: 'Status', cell: (c) => <StatusBadge status={c.isPublished ? 'published' : 'draft'} /> },
+    {
+      head: 'Actions',
+      kind: 'actions',
+      cell: (c) => (
+        <>
+          <Link to={`/admin/courses/${c.id}/videos`} className="btn btn-sm btn-row">
+            Lessons
+          </Link>
+          <button className="btn btn-sm btn-row" onClick={() => setEditing(c)}>
+            Edit
+          </button>
+          <DeleteButton name={c.title} onClick={() => void remove(c)} />
+        </>
+      ),
+    },
+  ];
+
   return (
     <>
-      <PageTitle title="Courses" icon="fas fa-play-circle">
+      <PageTitle title="Courses">
         <button className="btn btn-admin" onClick={() => setEditing('new')}>
-          <i className="fas fa-plus"></i> Add Course
+          Add course
         </button>
       </PageTitle>
-      <div className="admin-panel">
-        <div className="d-flex flex-wrap gap-2 mb-3">
-          <SearchBox value={list.q} onChange={list.setQ} placeholder="Course title…" />
-          <FilterSelect value={list.status} onChange={list.setStatus} options={['published', 'draft']} all="All" />
-        </div>
-        {list.isError && <QueryError error={list.error} onRetry={() => void list.refetch()} />}
-        {list.isLoading ? (
-          <Loading />
-        ) : (
-          <div className="table-responsive">
-            <table className="table table-hover admin-table">
-              <thead>
-                <tr>
-                  <th></th>
-                  <th>Title</th>
-                  <th>Price</th>
-                  <th>Lessons</th>
-                  <th>Students</th>
-                  <th>Popular #</th>
-                  <th>Status</th>
-                  <th></th>
-                </tr>
-              </thead>
-              <tbody>
-                {list.data?.data.map((c) => (
-                  <tr key={c.id}>
-                    <td><img src={c.image} alt="" className="admin-thumb" /></td>
-                    <td>
-                      <strong>{c.title}</strong>
-                      {c.type !== 'video' && <span className="badge bg-secondary ms-2">{TYPE_LABEL[c.type].split(' (')[0]}</span>}
-                      <div className="small text-muted">/courses/{c.slug}{c.legacyId ? ` · old id ${c.legacyId}` : ''}</div>
-                      {c.upiId && <div className="small text-muted">Pays to {c.upiId}</div>}
-                    </td>
-                    <td>
-                      {rupees(c.price)}
-                      <div className="small text-muted">{c.discountPercent}% off shown</div>
-                    </td>
-                    <td>{c.videoCount}</td>
-                    <td>{c.students}</td>
-                    <td>{c.popularRank ?? '—'}</td>
-                    <td><StatusBadge status={c.isPublished ? 'published' : 'draft'} /></td>
-                    <td className="text-end text-nowrap">
-                      <Link to={`/admin/courses/${c.id}/videos`} className="btn btn-sm btn-outline-primary me-1">
-                        <i className="fas fa-list-ol"></i> Lessons
-                      </Link>
-                      <button className="btn btn-sm btn-admin me-1" onClick={() => setEditing(c)}>Edit</button>
-                      <button className="btn btn-sm btn-outline-danger" onClick={() => remove(c)} title="Delete">
-                        <i className="fas fa-trash"></i>
-                      </button>
-                    </td>
-                  </tr>
-                ))}
-                {list.data?.data.length === 0 && <EmptyRow cols={8} text="No courses yet." />}
-              </tbody>
-            </table>
-          </div>
-        )}
-        {list.data && <Pagination page={list.page} pageSize={list.pageSize} total={list.data.total} onPage={list.setPage} />}
-      </div>
+      <KeyFigures
+        of={({ courses: c, access: a }) => [
+          { label: 'on the site', value: c.published, status: 'published' },
+          { label: c.hidden === 1 ? 'draft' : 'drafts', value: c.hidden, status: 'draft' },
+          { label: c.lessons === 1 ? 'lesson' : 'lessons', value: c.lessons },
+          { label: 'on the site without lessons', value: c.withoutLessons, bad: c.withoutLessons > 0 },
+          { label: 'customers’ access ends within 30 days', value: a.endingSoon, to: '/admin/access', state: { status: 'ending' } },
+        ]}
+        list={list}
+      />
+      <ListPanel list={list} columns={columns} empty="No courses found.">
+        <SearchBox value={list.q} onChange={list.setQ} placeholder="Course title" />
+        <StatusFilter value={list.status} onChange={list.setStatus} options={['published', 'draft']} />
+      </ListPanel>
       {editing && <CourseForm course={editing === 'new' ? null : editing} onClose={() => setEditing(null)} />}
     </>
   );
 }
+
+/** Fields that show their error next to the input; any other error is listed above the form. */
+const COURSE_INLINE = ['title', 'slug', 'type', 'bookIds', 'topicIds', 'price', 'discountPercent', 'level', 'popularRank', 'image', 'sortOrder', 'upiId', 'qrImage'];
 
 function CourseForm({ course, onClose }: { course: AdminCourse | null; onClose: () => void }) {
   const qc = useQueryClient();
@@ -143,7 +134,6 @@ function CourseForm({ course, onClose }: { course: AdminCourse | null; onClose: 
   const [busy, setBusy] = useState(false);
   const set = (k: keyof typeof v) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) =>
     setV((s) => ({ ...s, [k]: e.target.type === 'checkbox' ? (e.target as HTMLInputElement).checked : e.target.value }));
-  const err = (k: string) => errors[k] && <div className="invalid-feedback d-block">{errors[k]}</div>;
 
   async function save() {
     if (!(await upi.confirm(tx.title))) return;
@@ -166,94 +156,69 @@ function CourseForm({ course, onClose }: { course: AdminCourse | null; onClose: 
 
   return (
     <AdminModal
-      title={course ? `Edit: ${course.title}` : 'Add Course'}
+      title={course ? `Edit: ${course.title}` : 'Add course'}
       onClose={onClose}
       size="xl"
-      footer={
-        <>
-          <button className="btn btn-secondary" onClick={onClose}>Cancel</button>
-          <button className="btn btn-admin" disabled={busy} onClick={save}>{busy ? <span className="spinner-border spinner-border-sm"></span> : 'Save'}</button>
-        </>
-      }
+      footer={<FormActions save="Save course" busy={busy} onCancel={onClose} onSave={save} />}
     >
-      <FormErrors errors={errors} shown={['title', 'slug', 'type', 'bookIds', 'topicIds', 'price', 'discountPercent', 'level', 'popularRank', 'image', 'sortOrder', 'upiId', 'qrImage']} labels={{ description: 'Description' }} />
       <LangTabs texts={tx} />
-      <div className="row g-3">
-        <div className="col-md-8">
-          <label className="form-label fw-semibold">Title * <LangMark /></label>
+      <FormErrors errors={errors} shown={COURSE_INLINE} labels={{ description: 'Description' }} />
+      <FormSection title="The course">
+        <Field className="col-md-8" label="Title" required bilingual error={errors.title}>
           <input className="form-control" {...tx.input('title')} />
-          {err('title')}
-        </div>
-        <div className="col-md-4">
-          <label className="form-label fw-semibold">URL slug</label>
-          <input className="form-control" value={v.slug} onChange={set('slug')} placeholder="auto from title" />
-          {err('slug')}
-        </div>
-        <div className="col-12">
-          <label className="form-label fw-semibold">Description <LangMark /></label>
-          <textarea className="form-control" rows={8} {...tx.input('description')} />
-        </div>
-        <div className="col-md-3">
-          <label className="form-label fw-semibold">Price (₹) *</label>
-          <input className="form-control" inputMode="decimal" value={v.price} onChange={set('price')} />
-          {err('price')}
-        </div>
-        <div className="col-md-3">
-          <label className="form-label fw-semibold">Discount shown (%)</label>
-          <input className="form-control" inputMode="numeric" value={v.discountPercent} onChange={set('discountPercent')} />
-          <div className="form-text">The struck-through price is calculated from it.</div>
-          {err('discountPercent')}
-        </div>
-        <div className="col-md-3">
-          <label className="form-label fw-semibold">Level <LangMark /></label>
+        </Field>
+        <Field className="col-md-4" label="Level" bilingual error={errors.level}>
           <input className="form-control" {...tx.input('level')} />
-          {err('level')}
-        </div>
-        <div className="col-md-3">
-          <label className="form-label fw-semibold">Home "Most Popular" position</label>
-          <input className="form-control" inputMode="numeric" value={v.popularRank} onChange={set('popularRank')} placeholder="empty = not listed" />
-          {err('popularRank')}
-        </div>
-        <div className="col-md-6">
-          <ImageInput label="Course image" required={!course} current={course?.image} file={image} onFile={setImage} />
-          {err('image')}
-        </div>
-        <div className="col-md-2">
-          <label className="form-label fw-semibold">Sort order</label>
-          <input className="form-control" inputMode="numeric" value={v.sortOrder} onChange={set('sortOrder')} />
-          {err('sortOrder')}
-        </div>
-        <div className="col-md-4 d-flex flex-column justify-content-end gap-2">
-          <div className="form-check">
-            <input className="form-check-input" type="checkbox" id="cpub" checked={v.isPublished} onChange={set('isPublished')} />
-            <label className="form-check-label" htmlFor="cpub">Published</label>
-          </div>
-          <div className="form-check">
-            <input className="form-check-input" type="checkbox" id="cert" checked={v.hasCertificate} onChange={set('hasCertificate')} />
-            <label className="form-check-label" htmlFor="cert">Shows "Certificate"</label>
-          </div>
-        </div>
-        <div className="col-12">
-          <label className="form-label fw-semibold" htmlFor="ctype">Type of course</label>
-          <select className="form-select" id="ctype" value={v.type} onChange={set('type')}>
-            {COURSE_TYPES.map((t) => <option key={t} value={t}>{TYPE_LABEL[t]}</option>)}
+        </Field>
+        <Field className="col-12" label="Description" bilingual>
+          <textarea className="form-control" rows={7} {...tx.input('description')} />
+        </Field>
+        <Field
+          className="col-12"
+          label="Type of course"
+          hint="Visitors can filter the Courses page by type. Every type can have video, text and PDF lessons."
+          error={errors.type}
+        >
+          <select className="form-select" value={v.type} onChange={set('type')}>
+            {COURSE_TYPES.map((t) => (
+              <option key={t} value={t}>
+                {TYPE_LABEL[t]}
+              </option>
+            ))}
           </select>
-          <div className="form-text">Visitors can filter the Courses page by type. Every type can have video, text and PDF lessons.</div>
-          {err('type')}
-        </div>
-        <div className="col-md-6">
-          <span className="form-label fw-semibold d-block">Based on these books</span>
+        </Field>
+        <Field className="col-12" group label="Based on these books" hint="The course page shows them with their awards." error={errors.bookIds}>
           <BookPicker value={bookIds} onChange={setBookIds} />
-          <div className="form-text">The course page shows them with their awards.</div>
-          {err('bookIds')}
-        </div>
+        </Field>
         <div className="col-12">
-          <span className="form-label fw-semibold d-block">Shown on these Darshan and Health pages</span>
-          <TopicPicker value={topicIds} onChange={setTopicIds} />
-          {err('topicIds')}
+          <ImageInput label="Course image" required={!course} current={course?.image} file={image} onFile={setImage} error={errors.image} />
         </div>
-        <UpiFields upi={upi} error={err} />
-      </div>
+        <Check className="col-12" label={'Shows "Certificate"'} checked={v.hasCertificate} onChange={set('hasCertificate')} />
+      </FormSection>
+      <FormSection title="Price">
+        <Field className="col-sm-6" label="Price (₹)" required error={errors.price}>
+          <input className="form-control" inputMode="decimal" value={v.price} onChange={set('price')} />
+        </Field>
+        <Field className="col-sm-6" label="Discount shown (%)" hint="The struck-through price is calculated from it." error={errors.discountPercent}>
+          <input className="form-control" inputMode="numeric" value={v.discountPercent} onChange={set('discountPercent')} />
+        </Field>
+      </FormSection>
+      <UpiFields upi={upi} errors={errors} />
+      <FormSection title="On the website">
+        <Field className="col-12" group label="Shown on these Darshan and Health pages" error={errors.topicIds}>
+          <TopicPicker value={topicIds} onChange={setTopicIds} />
+        </Field>
+        <Field className="col-12" label="URL slug" error={errors.slug}>
+          <input className="form-control" value={v.slug} onChange={set('slug')} placeholder="auto from title" />
+        </Field>
+        <Field className="col-sm-6" label={'Home "Most Popular" position'} error={errors.popularRank}>
+          <input className="form-control" inputMode="numeric" value={v.popularRank} onChange={set('popularRank')} placeholder="empty = not listed" />
+        </Field>
+        <Field className="col-sm-6" label="Sort order" error={errors.sortOrder}>
+          <input className="form-control" inputMode="numeric" value={v.sortOrder} onChange={set('sortOrder')} />
+        </Field>
+        <Check className="col-12" label="Published" checked={v.isPublished} onChange={set('isPublished')} />
+      </FormSection>
     </AdminModal>
   );
 }
@@ -292,70 +257,72 @@ export function CourseVideosPage() {
     }
   }
 
+  const columns: Column<AdminVideo>[] = [
+    { head: '#', kind: 'num', cell: (_v, i) => i + 1 },
+    { head: 'Title', kind: 'lead', cell: (v) => v.title },
+    {
+      head: 'Content',
+      cell: (v) => (
+        <>
+          <i className={`${LESSON_ICON[v.kind]} cell-icon`} aria-hidden="true"></i>
+          {v.kind === 'video' ? (
+            <a href={`https://www.youtube.com/watch?v=${v.youtubeId}`} target="_blank" rel="noopener">
+              {v.youtubeId}
+            </a>
+          ) : (
+            KIND_LABEL[v.kind]
+          )}
+        </>
+      ),
+    },
+    { head: 'Duration', kind: 'num', cell: (v) => duration(v.durationSec) || '—' },
+    { head: 'Access', cell: (v) => <StatusBadge status={v.isFree ? 'free' : 'paid'} tone={v.isFree ? 'move' : 'idle'} /> },
+    { head: 'Status', cell: (v) => <StatusBadge status={v.isPublished ? 'published' : 'draft'} /> },
+    {
+      head: 'Actions',
+      kind: 'actions',
+      cell: (v, i) => (
+        <>
+          <button className="btn btn-sm btn-icon" disabled={i === 0} onClick={() => void move(i, -1)} title="Move up" aria-label={`Move ${v.title} up`}>
+            <i className="fas fa-arrow-up" aria-hidden="true"></i>
+          </button>
+          <button
+            className="btn btn-sm btn-icon"
+            disabled={i === (videos?.length ?? 0) - 1}
+            onClick={() => void move(i, 1)}
+            title="Move down"
+            aria-label={`Move ${v.title} down`}
+          >
+            <i className="fas fa-arrow-down" aria-hidden="true"></i>
+          </button>
+          <button className="btn btn-sm btn-row" onClick={() => setEditing(v)}>
+            Edit
+          </button>
+          <DeleteButton name={v.title} onClick={() => void remove(v)} />
+        </>
+      ),
+    },
+  ];
+
   return (
     <>
-      <PageTitle title={course ? `Lessons: ${course.title}` : 'Lessons'} icon="fas fa-list-ol">
-        <Link to="/admin/courses" className="btn btn-outline-secondary">
-          <i className="fas fa-arrow-left"></i> Courses
-        </Link>
+      <Link to="/admin/courses" className="admin-back">
+        All courses
+      </Link>
+      <PageTitle title={course ? `Lessons: ${course.title}` : 'Lessons'}>
         <button className="btn btn-admin" disabled={!course} onClick={() => setEditing('new')}>
-          <i className="fas fa-plus"></i> Add Lesson
+          Add lesson
         </button>
       </PageTitle>
-      <div className="admin-panel">
-        {courseQuery.isError && <QueryError error={courseQuery.error} onRetry={() => void courseQuery.refetch()} />}
-        {error && <QueryError error={error} onRetry={() => void refetch()} />}
-        <p className="small text-muted">
-          Paid lessons are only sent to students who bought the course. Mark a lesson <strong>Free</strong> to open it for every logged-in visitor.
-        </p>
-        {isLoading ? (
-          <Loading />
-        ) : (
-          <div className="table-responsive">
-            <table className="table table-hover admin-table">
-              <thead>
-                <tr>
-                  <th>#</th>
-                  <th>Title</th>
-                  <th>Content</th>
-                  <th>Duration</th>
-                  <th>Access</th>
-                  <th>Status</th>
-                  <th></th>
-                </tr>
-              </thead>
-              <tbody>
-                {videos?.map((v, i) => (
-                  <tr key={v.id}>
-                    <td>{i + 1}</td>
-                    <td>{v.title}</td>
-                    <td>
-                      <i className={`${LESSON_ICON[v.kind]} text-muted me-1`}></i>{' '}
-                      {v.kind === 'video' ? <a href={`https://www.youtube.com/watch?v=${v.youtubeId}`} target="_blank" rel="noopener">{v.youtubeId}</a> : KIND_LABEL[v.kind]}
-                    </td>
-                    <td>{duration(v.durationSec)}</td>
-                    <td>{v.isFree ? <span className="badge bg-success">Free</span> : <span className="badge bg-danger">Paid</span>}</td>
-                    <td><StatusBadge status={v.isPublished ? 'published' : 'draft'} /></td>
-                    <td className="text-end text-nowrap">
-                      <button className="btn btn-sm btn-outline-secondary me-1" disabled={i === 0} onClick={() => move(i, -1)} title="Move up">
-                        <i className="fas fa-arrow-up"></i>
-                      </button>
-                      <button className="btn btn-sm btn-outline-secondary me-1" disabled={i === videos.length - 1} onClick={() => move(i, 1)} title="Move down">
-                        <i className="fas fa-arrow-down"></i>
-                      </button>
-                      <button className="btn btn-sm btn-admin me-1" onClick={() => setEditing(v)}>Edit</button>
-                      <button className="btn btn-sm btn-outline-danger" onClick={() => remove(v)} title="Delete">
-                        <i className="fas fa-trash"></i>
-                      </button>
-                    </td>
-                  </tr>
-                ))}
-                {videos?.length === 0 && <EmptyRow cols={7} text="No lessons yet." />}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </div>
+      <p className="admin-lead">Paid lessons are only sent to students who bought the course. Mark a lesson as free to open it for every logged-in visitor.</p>
+      {courseQuery.isError && <QueryError error={courseQuery.error} onRetry={() => void courseQuery.refetch()} />}
+      {error && <QueryError error={error} onRetry={() => void refetch()} />}
+      {isLoading && <Loading />}
+      {videos && (
+        <section className="admin-panel is-list">
+          <DataTable rows={videos} columns={columns} empty="No lessons yet." />
+        </section>
+      )}
       {editing && <LessonForm courseId={id} lesson={editing === 'new' ? null : editing} onClose={() => setEditing(null)} />}
     </>
   );
@@ -390,75 +357,56 @@ function LessonForm({ courseId, lesson, onClose }: { courseId: string; lesson: A
       setBusy(false);
     }
   }
-  const err = (k: string) => errors[k] && <div className="invalid-feedback d-block">{errors[k]}</div>;
 
   return (
     <AdminModal
-      title={lesson ? 'Edit Lesson' : 'Add Lesson'}
+      title={lesson ? 'Edit lesson' : 'Add lesson'}
       onClose={onClose}
-      size="lg"
-      footer={
-        <>
-          <button className="btn btn-secondary" onClick={onClose}>Cancel</button>
-          <button className="btn btn-admin" disabled={busy} onClick={save}>{busy ? <span className="spinner-border spinner-border-sm"></span> : 'Save'}</button>
-        </>
-      }
+      footer={<FormActions save="Save lesson" busy={busy} onCancel={onClose} onSave={save} />}
     >
-      <FormErrors errors={errors} shown={['title', 'youtube', 'body', 'pdf', 'durationMinutes']} />
       <LangTabs texts={tx} />
+      <FormErrors errors={errors} shown={['title', 'youtube', 'body', 'pdf', 'durationMinutes']} />
       <div className="row g-3">
-        <div className="col-md-8">
-          <label className="form-label fw-semibold" htmlFor="ltitle">Title * <LangMark /></label>
-          <input className="form-control" id="ltitle" {...tx.input('title')} />
-          {err('title')}
-        </div>
-        <div className="col-md-4">
-          <label className="form-label fw-semibold" htmlFor="lkind">Kind</label>
-          <select className="form-select" id="lkind" value={kind} onChange={(e) => setKind(e.target.value as LessonKind)}>
-            {LESSON_KINDS.map((k) => <option key={k} value={k}>{KIND_LABEL[k]}</option>)}
+        <Field className="col-md-8" label="Title" required bilingual error={errors.title}>
+          <input className="form-control" {...tx.input('title')} />
+        </Field>
+        <Field className="col-md-4" label="Kind">
+          <select className="form-select" value={kind} onChange={(e) => setKind(e.target.value as LessonKind)}>
+            {LESSON_KINDS.map((k) => (
+              <option key={k} value={k}>
+                {KIND_LABEL[k]}
+              </option>
+            ))}
           </select>
-        </div>
+        </Field>
         {kind === 'video' && (
           <>
-            <div className="col-md-8">
-              <label className="form-label fw-semibold" htmlFor="lyoutube">YouTube link or video ID *</label>
-              <input className="form-control" id="lyoutube" value={youtube} onChange={(e) => setYoutube(e.target.value)} placeholder="https://youtu.be/… or the 11-character ID" />
-              {err('youtube')}
-            </div>
-            <div className="col-md-4">
-              <label className="form-label fw-semibold" htmlFor="lminutes">Duration (minutes)</label>
-              <input className="form-control" id="lminutes" inputMode="decimal" value={minutes} onChange={(e) => setMinutes(e.target.value)} />
-              {err('durationMinutes')}
-            </div>
+            <Field className="col-md-8" label="YouTube link or video ID" required error={errors.youtube}>
+              <input className="form-control" value={youtube} onChange={(e) => setYoutube(e.target.value)} placeholder="https://youtu.be/… or the 11-character ID" />
+            </Field>
+            <Field className="col-md-4" label="Duration (minutes)" error={errors.durationMinutes}>
+              <input className="form-control" inputMode="decimal" value={minutes} onChange={(e) => setMinutes(e.target.value)} />
+            </Field>
           </>
         )}
         {kind === 'text' && (
-          <div className="col-12">
-            <span className="form-label fw-semibold d-inline-block">Text * <LangMark /></span>
+          <Field className="col-12" group label="Text" required bilingual error={errors.body}>
             <RichTextInput aria-label="Text of the lesson" {...tx.input('body')} />
-            {err('body')}
-          </div>
+          </Field>
         )}
         {kind === 'pdf' && (
-          <div className="col-12">
-            <label className="form-label fw-semibold" htmlFor="lpdf">
-              PDF * {lesson?.hasPdf && <span className="text-success small">(uploaded — choose a file to replace)</span>}
-            </label>
-            <input type="file" id="lpdf" className="form-control" accept="application/pdf" onChange={(e) => setPdf(e.target.files?.[0] ?? null)} />
-            <div className="form-text">Private: only buyers can open it, unless the lesson is free. One file for both languages.</div>
-            {err('pdf')}
-          </div>
+          <Field
+            className="col-12"
+            label="PDF"
+            required
+            hint={`Private: only buyers can open it, unless the lesson is free. One file for both languages.${lesson?.hasPdf ? ' One is uploaded; choose a file to replace it.' : ''}`}
+            error={errors.pdf}
+          >
+            <input type="file" className="form-control" accept="application/pdf" onChange={(e) => setPdf(e.target.files?.[0] ?? null)} />
+          </Field>
         )}
-        <div className="col-12">
-          <div className="form-check">
-            <input className="form-check-input" type="checkbox" id="free" checked={isFree} onChange={(e) => setIsFree(e.target.checked)} />
-            <label className="form-check-label" htmlFor="free">Free preview (open for any logged-in visitor)</label>
-          </div>
-          <div className="form-check">
-            <input className="form-check-input" type="checkbox" id="vpub" checked={isPublished} onChange={(e) => setIsPublished(e.target.checked)} />
-            <label className="form-check-label" htmlFor="vpub">Published</label>
-          </div>
-        </div>
+        <Check className="col-12" label="Free preview (open for any logged-in visitor)" checked={isFree} onChange={(e) => setIsFree(e.target.checked)} />
+        <Check className="col-12" label="Published" checked={isPublished} onChange={(e) => setIsPublished(e.target.checked)} />
       </div>
     </AdminModal>
   );

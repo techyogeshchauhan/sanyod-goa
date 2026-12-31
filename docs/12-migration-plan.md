@@ -169,7 +169,7 @@ import './styles/layout/footer.css';                         // global
 | The footer `<style>` came last on live (body font Segoe UI, background colour, CSS variables) | Footer body rule written as `:root body.sanyod`; page copies of footer-defined variables are dropped |
 | Keyframes with the same name on several pages | Renamed per page by the same plugin (`pulse--page-login`) |
 | `style.css` uses `url(../img/…)` | Copy points to `/img/…` (served from `public/`) |
-| Fonts | `index.html` keeps the live Google Fonts `<link>` (Lato, Montserrat); Poppins and Paytone One for admin only |
+| Fonts | `index.html` keeps the live Google Fonts `<link>` (Lato, Montserrat) |
 | Version drift | Bootstrap **5.1.3** CSS, FA **5.15.4**, BI **1.4.1** pinned exactly (see [11 § 7](11-third-party-integrations.md#7-version-pinning-for-an-identical-ui)) |
 
 ### 5.3 JavaScript behaviour

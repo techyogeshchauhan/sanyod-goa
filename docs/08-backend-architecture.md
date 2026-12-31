@@ -63,7 +63,8 @@ backend/
 │  │  ├─ auth/  books/  courses/  payments/  orders/  library/  doctors/
 │  │  ├─ consultations/  events/  forms/  settings/  legacy/
 │  │  └─ admin/  (auth, dashboard, payments, orders, books, courses, videos, doctors,
-│  │              consultations, events, users, entitlements, messages, settings, admins)
+│  │              consultations, events, users, entitlements, messages, settings, admins,
+│  │              insights (key figures, search), access, announcement, export)
 │  ├─ middleware/
 │  │  ├─ auth.ts                # requireUser, requireAdmin, requireSuperAdmin, optionalUser
 │  │  ├─ access.ts              # requireOwner, requireEntitlement
