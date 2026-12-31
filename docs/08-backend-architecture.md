@@ -115,7 +115,7 @@ Layer rules:
 ## 5. Global middleware order (`app.ts`)
 
 1. `requestId` (UUID → `X-Request-Id`)
-2. `helmet` (CSP allowing YouTube, Google Fonts, Google Maps, jsDelivr if used)
+2. `helmet` (headers of the API's own answers; the website's pages have their own, step 11)
 3. `cors` (only `APP_URL`; credentials)
 4. `compression`
 5. `express.json({ limit: '1mb' })`, `express.urlencoded({ extended: false })`
@@ -124,7 +124,8 @@ Layer rules:
 8. `csrf` (skip for GET/HEAD/OPTIONS)
 9. `pino-http`
 10. Routes: `/api/auth`, `/api/books`, `/api/courses`, `/api/payments`, `/api/library`, `/api/orders`, `/api/doctors`, `/api/consultations`, `/api/events`, `/api/event-bookings`, `/api/contact`, `/api/guidance-requests`, `/api/newsletter`, `/api/settings`, `/api/admin/*`, legacy `*.php` redirects
-11. `notFound` → `error`
+11. The built website, if there is one (`SITE_DIR`): its files, and `index.html` for every page address, with the security headers in `shared/siteHeaders.ts`
+12. `notFound` → `error`
 
 ---
 
@@ -188,6 +189,7 @@ PORT=4000
 LISTEN_HOST=                            # empty: 127.0.0.1 in development, all addresses in production
 APP_URL=http://localhost:5173          # frontend origin (CORS, email links)
 TRUST_PROXY=1                           # behind Nginx
+SITE_DIR=                               # built website; empty: ../frontend/dist in production, none in development
 
 MONGODB_URI=mongodb://localhost:27017/sanyod
 SESSION_SECRET=change-me-long-random
@@ -256,7 +258,7 @@ See [05 § B.6](05-authentication.md#b6-security-checklist) and [12 § 9](12-mig
 - Locked video IDs never leave the server.
 - Private files are never placed under a static path.
 - Mongo injection protection (`express-mongo-sanitize`, zod types) and ObjectId validation for params.
-- `helmet` CSP; HSTS at Nginx.
+- Page security headers (CSP, `X-Frame-Options`, HSTS and others) come from `shared/siteHeaders.ts`. **A new outside host (video, audio, map, font, picture, analytics) must be added there, otherwise browsers block it.** `vite preview` sends the same headers, so try a new page with it; the dev server does not send them.
 - Dependencies scanned (`npm audit` in CI).
 
 ---

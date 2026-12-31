@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { loginSchema, type LoginInput } from '@shared/schemas/auth';
@@ -10,23 +10,35 @@ import { redirectTarget } from '@/routes/guards';
 import { applyApiError } from '@/utils/forms';
 import { PasswordInput } from '@/components/common/PasswordInput';
 
-/** User login (login.php). Returns to the page that asked for a login. */
+/**
+ * User login (login.php). Returns to the page that asked for a login. The link in the confirmation email
+ * also opens this page (#confirm=…&email=…): logging in then confirms the address.
+ */
 export default function LoginPage() {
   const { login } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const [error, setError] = useState<string | null>(null);
+  const [fromEmail] = useState(() => {
+    const link = new URLSearchParams(location.hash.replace(/^#/, ''));
+    return { token: link.get('confirm') ?? undefined, address: link.get('email') ?? '' };
+  });
   const {
     register,
     handleSubmit,
     setError: setFieldError,
     formState: { errors, isSubmitting },
-  } = useForm<LoginInput>({ resolver: zodResolver(loginSchema) });
+  } = useForm<LoginInput>({ resolver: zodResolver(loginSchema), defaultValues: { email: fromEmail.address } });
+
+  // Keep the token out of the address bar and the browser history.
+  useEffect(() => {
+    if (fromEmail.token) window.history.replaceState(window.history.state, '', location.pathname + location.search);
+  }, [fromEmail.token, location.pathname, location.search]);
 
   const onSubmit = handleSubmit(async (values) => {
     setError(null);
     try {
-      await login(values);
+      await login({ ...values, confirmToken: fromEmail.token });
       navigate(redirectTarget(location.state), { replace: true });
     } catch (err) {
       setError(applyApiError(err, setFieldError));
@@ -55,6 +67,11 @@ export default function LoginPage() {
       }
     >
       {error && <div className="alert alert-danger">{error}</div>}
+      {fromEmail.token && !error && (
+        <div className="alert alert-success" role="status">
+          One last step: log in with the password you chose to confirm your email address.
+        </div>
+      )}
       <form autoComplete="on" onSubmit={onSubmit} noValidate>
         <div className="mb-3">
           <label htmlFor="email" className="form-label">

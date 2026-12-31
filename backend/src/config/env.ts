@@ -54,6 +54,8 @@ const envSchema = z.object({
     .string()
     .optional()
     .transform((v) => path.resolve(BACKEND_DIR, v?.trim() || 'storage')),
+  /** The built website (frontend/dist), served by the API; see siteDir below for the default. */
+  SITE_DIR: z.string().optional().transform((v) => (v?.trim() ? path.resolve(BACKEND_DIR, v.trim()) : undefined)),
   /** The old PHP site folder (e.g. D:/sanyod.in); seed/migration copy book PDFs and uploads from it. */
   LEGACY_SITE_DIR: z.string().optional().transform((v) => v || undefined),
 
@@ -98,3 +100,5 @@ export const isTest = env.NODE_ENV === 'test';
  * which containers and hosting panels need.
  */
 export const listenHost = env.LISTEN_HOST ?? (isProduction ? undefined : '127.0.0.1');
+/** In production the API also serves the website, if it has been built. In development Vite does. */
+export const siteDir = env.SITE_DIR ?? (isProduction ? path.resolve(BACKEND_DIR, '../frontend/dist') : undefined);

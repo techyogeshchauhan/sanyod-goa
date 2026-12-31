@@ -5,6 +5,7 @@ import { afterAll, beforeAll, expect, it, vi } from 'vitest';
 import { env } from '../src/config/env';
 import { Payment } from '../src/models/Payment';
 import { getSettings } from '../src/models/Settings';
+import { User } from '../src/models/User';
 import { seedBooks } from '../src/scripts/seed';
 import { csrfAgent, seedUpcomingEvents, setupTestApp, teardownTestApp } from './helpers';
 
@@ -42,6 +43,7 @@ afterAll(async () => {
 async function customer(email: string) {
   const c = await csrfAgent(app);
   await c.post('/api/auth/register', { name: 'Reader One', email, password: 'secret123' }).expect(200);
+  await User.updateOne({ email }, { $set: { emailConfirmed: true } }); // the link would come from the silent mail server
   await c.post('/api/auth/login', { email, password: 'secret123' }).expect(200);
   return c;
 }

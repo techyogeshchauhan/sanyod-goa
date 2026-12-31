@@ -3,7 +3,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { Link, useParams } from 'react-router-dom';
-import { z } from 'zod';
+import { z } from '@shared/schemas/zod';
 import { PREFERRED_TIME_LABELS, PREFERRED_TIMES } from '@shared/constants';
 import { consultationSchema } from '@shared/schemas/purchases';
 import type { DoctorDetail } from '@shared/types/catalog';

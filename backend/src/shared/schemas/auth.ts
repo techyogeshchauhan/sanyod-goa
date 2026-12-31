@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from './zod';
 import {
   NAME_MAX_LENGTH,
   NAME_MIN_LENGTH,
@@ -30,6 +30,8 @@ export const registerSchema = z.object({
 export const loginSchema = z.object({
   email,
   password: z.string({ error: 'Password is required' }).min(1, 'Password is required'),
+  /** From the link in the confirmation email: this login also confirms the address. */
+  confirmToken: z.string().max(200).optional(),
 });
 
 export const forgotPasswordSchema = z.object({ email });

@@ -15,7 +15,7 @@ export default function RegisterPage() {
   const { register: registerUser } = useAuth();
   const location = useLocation();
   const [error, setError] = useState<string | null>(null);
-  const [submitted, setSubmitted] = useState(false);
+  const [nextStep, setNextStep] = useState<string | null>(null);
   const {
     register,
     handleSubmit,
@@ -26,8 +26,7 @@ export default function RegisterPage() {
   const onSubmit = handleSubmit(async (values) => {
     setError(null);
     try {
-      await registerUser(values);
-      setSubmitted(true);
+      setNextStep(await registerUser(values));
     } catch (err) {
       setError(applyApiError(err, setFieldError));
     }
@@ -49,9 +48,9 @@ export default function RegisterPage() {
       }
     >
       {error && <div className="alert alert-danger">{error}</div>}
-      {submitted ? (
+      {nextStep ? (
         <div className="alert alert-success" role="status">
-          <p className="mb-3">If this address was available, your account is ready. If you already have an account, sign in or reset your password.</p>
+          <p className="mb-3">{nextStep}</p>
           <div className="d-flex gap-2 flex-wrap">
             <Link to="/login" state={location.state} className="btn btn-primary">Sign in</Link>
             <Link to="/forgot-password" className="btn btn-light">Reset password</Link>

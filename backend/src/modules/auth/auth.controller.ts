@@ -24,7 +24,9 @@ export async function register(req: Request, res: Response) {
   await authService.register(req.body as RegisterInput);
   res.json({
     data: {
-      message: 'If this address was available, your account is ready. If you already have an account, sign in or reset your password.',
+      message: authService.emailCheckIsOn()
+        ? 'Almost done: if this address is new here, we have sent a link to it. Open the link and log in there to finish. If you cannot find the email, look in your spam folder. If you already have an account, sign in or reset your password.'
+        : 'If this address was available, your account is ready. If you already have an account, sign in or reset your password.',
     },
   });
 }

@@ -154,7 +154,9 @@ test('an expired session returns to the login page, then back', async ({ page, c
   await login(page, ADMIN_USER as string, ADMIN_PASSWORD as string);
   await page.goto('/admin/users');
   await expect(heading(page)).toHaveText(/Users/);
-  // The server forgets the session (expiry, revocation): drop the cookie.
+  // The server forgets the session (expiry, revocation): drop the cookie. Every response renews it, so wait
+  // for the running requests first.
+  await page.waitForLoadState('networkidle');
   const cookies = await context.cookies();
   await context.clearCookies();
   await context.addCookies(cookies.filter((c) => c.name !== 'sanyod.admin.sid'));

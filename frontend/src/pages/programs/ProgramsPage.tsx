@@ -3,7 +3,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import Modal from 'bootstrap/js/dist/modal';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { z } from 'zod';
+import { z } from '@shared/schemas/zod';
 import { eventBookingSchema } from '@shared/schemas/purchases';
 import type { EventCategory, EventSummary } from '@shared/types/catalog';
 import { eventsApi, settingsApi } from '@/api/catalog';

@@ -178,6 +178,8 @@ export interface StoredFile {
 | `passwordHash` | string | bcrypt; `select: false` |
 | `passwordResetTokenHash` | string | sha256 of the token; `select: false` |
 | `passwordResetExpires` | Date | now + 1 h |
+| `emailConfirmed` | boolean | `false` until the link sent at sign-up is used; missing on older accounts, which count as confirmed |
+| `emailTokenHash`, `emailTokenExpires`, `emailTokenSentAt` | string, Date, Date | sha256 of the token, now + 24 h, time of the last email; `select: false` |
 | `legacyPasswordHash`, `legacyAlgo` | string | only for migrated non-bcrypt hashes; removed after the first login ([05 § B.5](05-authentication.md#b5-migrating-existing-passwords)) |
 | `isActive` | boolean | default `true` |
 | `lastLoginAt` | Date | |
