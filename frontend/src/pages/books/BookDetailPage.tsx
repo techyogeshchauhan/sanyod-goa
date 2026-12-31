@@ -13,10 +13,14 @@ import { Seo } from '@/components/common/Seo';
 import { PageError } from '@/components/common/PageState';
 import { UpiPayBox } from '@/components/payments/UpiPayBox';
 import { FitImage, Spinner, StatusChip } from '@/components/ui';
+import { LANG } from '@/i18n/lang';
 import { say } from '@/i18n/messages';
 import { useAuth } from '@/providers/AuthProvider';
 import NotFoundPage from '@/pages/NotFoundPage';
 import { grouped, nl2lines, rupees } from '@/utils/format';
+
+/** In the language of the site and in its alphabetical order; orders keep the English name. */
+const STATES = SHIPPING_STATES.map((value) => ({ value, label: say(value) })).sort((a, b) => a.label.localeCompare(b.label, LANG));
 
 type Option = 'pdf' | 'hardbook';
 
@@ -317,9 +321,9 @@ export default function BookDetailPage() {
                         </label>
                         <select className={`form-select${invalid.has('state') ? ' is-invalid' : ''}`} id="state" name="state" value={address.state} onChange={onAddress}>
                           <option value="">{t('address.selectState')}</option>
-                          {SHIPPING_STATES.map((s) => (
-                            <option key={s} value={s}>
-                              {s}
+                          {STATES.map((s) => (
+                            <option key={s.value} value={s.value}>
+                              {s.label}
                             </option>
                           ))}
                         </select>

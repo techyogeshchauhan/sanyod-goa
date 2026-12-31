@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterAll, beforeAll, expect, it } from 'vitest';
+import { SHIPPING_STATES } from '@shared/constants';
 import { messages } from '@/i18n/hi';
 import { say, setMessages } from '@/i18n/messages';
 
@@ -51,6 +52,10 @@ it('has Hindi for every form check', () => {
   }
   expect(texts.size).toBeGreaterThan(40);
   expect([...texts].filter((t) => say(t) === t)).toEqual([]);
+});
+
+it('has Hindi for every state in the delivery address', () => {
+  expect(SHIPPING_STATES.filter((s) => say(s) === s)).toEqual([]);
 });
 
 it('keeps the numbers of a message and leaves unknown texts alone', () => {

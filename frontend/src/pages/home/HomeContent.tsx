@@ -1,49 +1,38 @@
 // Home page (index.php content, redesigned). Texts are the live page's; layout is the SANYOD design system.
 import { useEffect, useState } from 'react';
+import { Trans, useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import type { HomeCourses } from '@shared/types/course';
 import { YouTubeFacade } from '@/components/common/YouTubeFacade';
 import { CourseCard } from '@/components/courses/CourseCard';
 import { VisitorBand } from '@/components/layout/VisitorCount';
 import { FeatureCard, Section, type Tone } from '@/components/ui';
+import { useTopics } from '@/hooks/useTopics';
+import { withTexts } from '@/i18n/withTexts';
 import { optimizedSrc } from '@/utils/images';
 
-const WHY: { icon: string; title: string; text: string; tone: Tone }[] = [
-  { icon: 'fas fa-video', title: 'Recorded Sessions', text: 'Learn at your pace with vibrant video classes', tone: 'saffron' },
-  { icon: 'fas fa-rupee-sign', title: 'Affordable', text: 'Quality education that fits every budget', tone: 'gold' },
-  { icon: 'fas fa-book', title: 'Authentic Courses', text: 'Traditional knowledge taught authentically', tone: 'sage' },
-  { icon: 'fab fa-whatsapp', title: 'Community', text: 'Active WhatsApp groups for support', tone: 'sky' },
-  { icon: 'fas fa-clock', title: '1 Year Access', text: 'Learn anytime for a full year', tone: 'rose' },
-  { icon: 'fas fa-file-alt', title: 'Notes & Quizzes', text: 'Comprehensive study materials', tone: 'indigo' },
-  { icon: 'fas fa-certificate', title: 'Certification', text: 'On selected courses, upon completion', tone: 'saffron' },
-  { icon: 'fas fa-comments', title: 'Live Q&A', text: 'Interactive sessions with experts', tone: 'sage' },
+const WHY: { icon: string; tone: Tone }[] = [
+  { icon: 'fas fa-video', tone: 'saffron' },
+  { icon: 'fas fa-rupee-sign', tone: 'gold' },
+  { icon: 'fas fa-book', tone: 'sage' },
+  { icon: 'fab fa-whatsapp', tone: 'sky' },
+  { icon: 'fas fa-clock', tone: 'rose' },
+  { icon: 'fas fa-file-alt', tone: 'indigo' },
+  { icon: 'fas fa-certificate', tone: 'saffron' },
+  { icon: 'fas fa-comments', tone: 'sage' },
 ];
 
-const QUICK: { to: string; icon: string; title: string; text: string; cta: string; tone: Tone }[] = [
-  { to: '/programs', icon: 'fas fa-chalkboard-teacher', title: 'Programmes', text: 'Specialized learning programs and courses', cta: 'View details', tone: 'indigo' },
-  { to: '/personality-test', icon: 'fas fa-brain', title: 'Personality Test', text: 'Discover your personality type and traits', cta: 'Take the test', tone: 'rose' },
-  { to: '/books', icon: 'fas fa-book', title: 'Books', text: 'Spiritual and educational books collection', cta: 'Explore books', tone: 'gold' },
-  { to: '/courses', icon: 'fas fa-graduation-cap', title: 'Courses', text: 'Comprehensive learning courses', cta: 'Browse courses', tone: 'saffron' },
-  { to: '/spirituality/indian-knowledge', icon: 'fas fa-spa', title: 'Spirituality', text: 'Spiritual guidance and practices', cta: 'Explore spirituality', tone: 'sage' },
-  { to: '/health', icon: 'fas fa-heart', title: 'Health', text: 'Support our spiritual mission', cta: 'View details', tone: 'rose' },
-  { to: '/contact', icon: 'fas fa-phone-alt', title: 'Contact', text: 'Get in touch with us', cta: 'Contact us', tone: 'sky' },
+const QUICK: { to: string; icon: string; tone: Tone }[] = [
+  { to: '/programs', icon: 'fas fa-chalkboard-teacher', tone: 'indigo' },
+  { to: '/personality-test', icon: 'fas fa-brain', tone: 'rose' },
+  { to: '/books', icon: 'fas fa-book', tone: 'gold' },
+  { to: '/courses', icon: 'fas fa-graduation-cap', tone: 'saffron' },
+  { to: '/spirituality/indian-knowledge', icon: 'fas fa-spa', tone: 'sage' },
+  { to: '/health', icon: 'fas fa-heart', tone: 'rose' },
+  { to: '/contact', icon: 'fas fa-phone-alt', tone: 'sky' },
 ];
 
-const STUDY = [
-  { n: '01', title: 'Understand Rituals Deeply', text: 'Explanations help grasp profound reasons behind Hindu rituals and traditions.' },
-  { n: '02', title: 'Decode Mythology', text: 'Vibrant illustrations uncover hidden meanings in ancient stories.' },
-  { n: '03', title: 'Identify Misinterpretations', text: 'Learning helps recognize distorted interpretations easily.' },
-  { n: '04', title: 'Practical Application', text: 'Examples show how to apply wisdom in daily life.' },
-];
-
-const MASTERCLASSES = [
-  { icon: 'fas fa-language', title: 'संस्कृत परिचय', text: 'Introduction to Sanskrit language' },
-  { icon: 'fas fa-book-open', title: 'गीता प्रथम अध्याय', text: 'Vibrant discussion of Bhagavad Gita' },
-  { icon: 'fas fa-spa', title: 'योग सूत्र संवाद', text: 'Exploration of Yoga Sutras' },
-];
-
-const SEEKERS = ['Housewives', 'Students', 'Professionals', 'Seekers'];
-const COUNTRIES = ['American', 'Nepali', 'UAE', 'English', 'Australian'];
+const MASTERCLASSES = [{ icon: 'fas fa-language' }, { icon: 'fas fa-book-open' }, { icon: 'fas fa-spa' }];
 
 /** One word at a time, cross-fading (replaces the live typing effect). */
 function RotatingWord({ words, interval = 2200 }: { words: string[]; interval?: number }) {
@@ -60,9 +49,16 @@ function RotatingWord({ words, interval = 2200 }: { words: string[]; interval?: 
 }
 
 export default function HomeContent({ courses, loggedIn }: { courses?: HomeCourses; loggedIn: boolean }) {
+  const { t } = useTranslation('home');
+  const { data: darshan } = useTopics('darshan');
   // Certificates are set per course in the admin panel; without any, the site doesn't promise one.
   const certificates = [...(courses?.newArrivals ?? []), ...(courses?.popular ?? [])].some((c) => c.hasCertificate);
-  const why = WHY.filter((f) => certificates || f.title !== 'Certification');
+  const why = withTexts(WHY, t('why.items', { returnObjects: true })).filter((f) => certificates || f.icon !== 'fas fa-certificate');
+  // As in the menu, Darshan appears once its first topic is published.
+  const quick = [
+    ...(darshan?.length ? [{ to: '/darshan', icon: 'fas fa-om', tone: 'saffron' as const, ...t('quick.darshan', { returnObjects: true }) }] : []),
+    ...withTexts(QUICK, t('quick.items', { returnObjects: true })),
+  ];
   return (
     <>
       {/* Hero */}
@@ -72,27 +68,27 @@ export default function HomeContent({ courses, loggedIn }: { courses?: HomeCours
             <div className="col-md-7">
               <div className="eyebrow-deva">सांख्य · योग · दर्शन</div>
               <h1 className="display-title">
-                Learn Sanskrit &amp; Indian Wisdom <span className="accent">online, in Hindi</span>
+                <Trans t={t} i18nKey="hero.title" components={{ a: <span className="accent" /> }} />
               </h1>
               <p className="lead mt-3">
-                Master ancient knowledge through expert-led video classes.
+                {t('hero.lead')}
               </p>
               <div className="hero-actions">
                 <Link to="/courses" className="btn btn-primary btn-lg">
-                  <i className="fas fa-search"></i> Find your course
+                  <i className="fas fa-search"></i> {t('hero.find')}
                 </Link>
                 <a href="#introduction" className="btn btn-light btn-lg">
-                  <i className="fas fa-play-circle text-saffron"></i> Watch introduction
+                  <i className="fas fa-play-circle text-saffron"></i> {t('hero.watch')}
                 </a>
               </div>
               <p className="text-muted small mt-4 mb-0">
                 <i className="fas fa-users me-2 text-saffron"></i>
-                Courses for <RotatingWord words={SEEKERS} />
+                <Trans t={t} i18nKey="hero.for" components={{ w: <RotatingWord words={t('hero.seekers', { returnObjects: true })} /> }} />
               </p>
             </div>
             <div className="col-md-5">
               <div className="hero-visual">
-                <img src={optimizedSrc('/images/SanYod.jpg')} alt="Sadhaka Jamwant, founder of SANYOD" width={853} height={1280} fetchPriority="high" />
+                <img src={optimizedSrc('/images/SanYod.jpg')} alt={t('hero.imageAlt')} width={853} height={1280} fetchPriority="high" />
               </div>
             </div>
           </div>
@@ -100,15 +96,15 @@ export default function HomeContent({ courses, loggedIn }: { courses?: HomeCours
       </section>
 
       {/* Introduction video */}
-      <Section id="introduction" eyebrow="Introduction" title="Experience wisdom in colour" lead="Watch our introduction to understand the depth and beauty of Sanskrit learning.">
+      <Section id="introduction" eyebrow={t('intro.eyebrow')} title={t('intro.title')} lead={t('intro.lead')}>
         <div className="row justify-content-center">
           <div className="col-lg-10 reveal">
             <div className="ratio ratio-16x9 rounded-xl overflow-hidden shadow-soft">
-              <YouTubeFacade id="ey3lX6OpVps" title="SANYOD introduction" />
+              <YouTubeFacade id="ey3lX6OpVps" title={t('intro.video')} />
             </div>
             <div className="text-center mt-4">
               <Link to="/courses" className="btn btn-ink">
-                <i className="fas fa-gem"></i> Start your journey
+                <i className="fas fa-gem"></i> {t('intro.start')}
               </Link>
             </div>
           </div>
@@ -116,7 +112,7 @@ export default function HomeContent({ courses, loggedIn }: { courses?: HomeCours
       </Section>
 
       {/* Why SANYOD */}
-      <Section tone="alt" eyebrow="Why SANYOD" title="Everything you need to learn with joy" lead="Discover the advantages of learning with us.">
+      <Section tone="alt" eyebrow={t('why.eyebrow')} title={t('why.title')} lead={t('why.lead')}>
         <div className="row g-3 g-sm-4 grid-compact justify-content-center">
           {why.map((f) => (
             <div className="col-6 col-lg-3" key={f.title}>
@@ -127,18 +123,18 @@ export default function HomeContent({ courses, loggedIn }: { courses?: HomeCours
       </Section>
 
       {/* Courses from the API */}
-      <Section eyebrow="Courses" title="Explore our courses" lead="Thoughtfully designed for every level, from first steps to deep study.">
+      <Section eyebrow={t('courses.eyebrow')} title={t('courses.title')} lead={t('courses.lead')}>
         {courses && courses.newArrivals.length > 0 && (
           <>
             <h3 className="h4 mb-4 reveal">
-              <i className="fas fa-seedling text-sage me-2"></i>New arrivals
+              <i className="fas fa-seedling text-sage me-2"></i>{t('courses.new')}
             </h3>
             <div className="row g-4 mb-4">
               {courses.newArrivals.map((c) => (
                 <div className="col-md-6 col-lg-4" key={c.id}>
-                  <CourseCard course={c} tag={<span className="chip solid">NEW</span>}>
+                  <CourseCard course={c} tag={<span className="chip solid">{t('courses.newTag')}</span>}>
                     <Link to={`/courses/${c.slug}`} className="btn btn-primary btn-sm">
-                      {c.videoCount > 0 ? 'Enroll now' : 'View details'}
+                      {c.videoCount > 0 ? t('courses.enroll') : t('courses.details')}
                     </Link>
                   </CourseCard>
                 </div>
@@ -149,14 +145,14 @@ export default function HomeContent({ courses, loggedIn }: { courses?: HomeCours
         {courses && courses.popular.length > 0 && (
           <>
             <h3 className="h4 mb-4 reveal">
-              <i className="fas fa-fire text-saffron me-2"></i>Most popular
+              <i className="fas fa-fire text-saffron me-2"></i>{t('courses.popular')}
             </h3>
             <div className="row g-4">
               {courses.popular.map((c) => (
                 <div className="col-md-6 col-lg-4" key={c.id}>
-                  <CourseCard course={c} tag={<span className="chip">POPULAR</span>}>
+                  <CourseCard course={c} tag={<span className="chip">{t('courses.popularTag')}</span>}>
                     <Link to={`/courses/${c.slug}`} className="btn btn-primary btn-sm">
-                      {c.videoCount > 0 ? 'Enroll now' : 'View details'}
+                      {c.videoCount > 0 ? t('courses.enroll') : t('courses.details')}
                     </Link>
                   </CourseCard>
                 </div>
@@ -166,15 +162,15 @@ export default function HomeContent({ courses, loggedIn }: { courses?: HomeCours
         )}
         <div className="text-center mt-4">
           <Link to={loggedIn ? '/courses' : '/login'} className="btn btn-outline-primary">
-            {loggedIn ? 'View all courses' : 'Log in to view all courses'} <i className="fas fa-arrow-right"></i>
+            {loggedIn ? t('courses.all') : t('courses.allLogin')} <i className="fas fa-arrow-right"></i>
           </Link>
         </div>
       </Section>
 
       {/* Quick access */}
-      <Section tone="alt" eyebrow="Quick access" title="Where would you like to go?" lead="Direct access to all our important sections.">
+      <Section tone="alt" eyebrow={t('quick.eyebrow')} title={t('quick.title')} lead={t('quick.lead')}>
         <div className="row g-3 g-sm-4 justify-content-center grid-compact">
-          {QUICK.map((q) => (
+          {quick.map((q) => (
             <div className="col-6 col-lg-3" key={q.to}>
               <Link to={q.to} className="card-soft hover reveal text-decoration-none">
                 <span className={`icon-badge ${q.tone === 'saffron' ? '' : q.tone}`}>
@@ -192,12 +188,12 @@ export default function HomeContent({ courses, loggedIn }: { courses?: HomeCours
       </Section>
 
       {/* Why study */}
-      <Section eyebrow="Why study in SANYOD" title="Learning that makes ancient wisdom come alive">
+      <Section eyebrow={t('study.eyebrow')} title={t('study.title')}>
         <div className="row g-4">
-          {STUDY.map((s) => (
-            <div className="col-md-6" key={s.n}>
+          {t('study.items', { returnObjects: true }).map((s, i) => (
+            <div className="col-md-6" key={s.title}>
               <div className="card-soft reveal d-flex gap-3">
-                <span className="step-num">{s.n}</span>
+                <span className="step-num">{String(i + 1).padStart(2, '0')}</span>
                 <div>
                   <h3 className="h4">{s.title}</h3>
                   <p className="text-muted mb-0">{s.text}</p>
@@ -209,12 +205,12 @@ export default function HomeContent({ courses, loggedIn }: { courses?: HomeCours
       </Section>
 
       {/* Free masterclasses */}
-      <Section tone="alt" eyebrow="Free masterclasses" title="Experience our teaching for free">
+      <Section tone="alt" eyebrow={t('free.eyebrow')} title={t('free.title')}>
         <div className="row g-4 justify-content-center">
-          {MASTERCLASSES.map((m) => (
+          {withTexts(MASTERCLASSES, t('free.items', { returnObjects: true })).map((m) => (
             <div className="col-md-4" key={m.title}>
               <div className="card-soft hover reveal text-center">
-                <span className="chip sage mb-3">FREE</span>
+                <span className="chip sage mb-3">{t('free.tag')}</span>
                 <div>
                   <span className="icon-badge lg">
                     <i className={m.icon}></i>
@@ -223,7 +219,7 @@ export default function HomeContent({ courses, loggedIn }: { courses?: HomeCours
                 <h3 className="h4 deva">{m.title}</h3>
                 <p className="text-muted">{m.text}</p>
                 <Link to="/courses" className="btn btn-outline-primary btn-sm">
-                  Join free class
+                  {t('free.join')}
                 </Link>
               </div>
             </div>
@@ -243,7 +239,7 @@ export default function HomeContent({ courses, loggedIn }: { courses?: HomeCours
               </video>
             </div>
             <p className="text-center h3 mt-4 mb-0">
-              <RotatingWord words={COUNTRIES} interval={2000} /> students learn with SANYOD.
+              <Trans t={t} i18nKey="closing" components={{ w: <RotatingWord words={t('countries', { returnObjects: true })} interval={2000} /> }} />
             </p>
           </div>
         </div>

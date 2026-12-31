@@ -30,5 +30,67 @@
   "experience_other": "{{count}} years experience",
   "fee": "Fee",
   "viewProfile": "View profile",
-  "note": "The information on this page is for general education. It is not a substitute for advice, diagnosis or treatment from a qualified doctor. In an emergency, call 112 or go to the nearest hospital."
+  "note": "The information on this page is for general education. It is not a substitute for advice, diagnosis or treatment from a qualified doctor. In an emergency, call 112 or go to the nearest hospital.",
+  "times": {
+    "morning": "Morning (9 AM - 12 PM)",
+    "afternoon": "Afternoon (12 PM - 4 PM)",
+    "evening": "Evening (4 PM - 8 PM)",
+    "any": "Any time"
+  },
+  "profile": {
+    "about": "About Dr. {{name}}",
+    "fee": "{{fee}} consultation fee",
+    "fillIn": "Fill in the form to consult with Dr. {{name}}.",
+    "onlineText": "Book a virtual consultation with Dr. {{name}} from the comfort of your home. After booking, the doctor will contact you by email or phone to confirm the consultation details.",
+    "metaDescription": "Profile of Dr. {{name}} and online consultation booking.",
+    "points": {
+      "confirm": "The doctor confirms the time by email or phone",
+      "online": "Online (video / phone) consultation",
+      "response": "Response within 24 hours"
+    },
+    "confidential": "Your information is secure and confidential.",
+    "onlineTitle": "About online consultation",
+    "bookTitle": "Book a consultation",
+    "feeTitle": "Consultation fee",
+    "consult": "Consult doctor",
+    "cv": "Download CV",
+    "verified": "Verified",
+    "bookNow": "Book now"
+  },
+  "form": {
+    "consent": "I confirm that all information provided is accurate and I consent to teleconsultation",
+    "symptomsHint": "Describe your symptoms in detail (onset, duration, severity, etc.)",
+    "symptomsHelp": "Please be as detailed as possible about your symptoms.",
+    "issueHint": "e.g., Headache, Fever, Diabetes, etc.",
+    "notesHint": "Existing conditions, medications...",
+    "phoneHint": "10-digit phone number",
+    "nameHint": "Enter your full name",
+    "emailHint": "Enter your email",
+    "time": "Preferred consultation time *",
+    "ageHint": "Enter your age",
+    "notes": "Additional notes (optional)",
+    "submit": "Submit Consultation Request",
+    "issue": "Medical issue / concern *",
+    "timeHint": "Select preferred time",
+    "date": "Appointment date *",
+    "phone": "Phone number *",
+    "submitting": "Submitting...",
+    "name": "Full name *",
+    "symptoms": "Symptoms *",
+    "email": "Email *",
+    "age": "Age *"
+  },
+  "test": {
+    "name": "Personality Test",
+    "title": "Know your nature",
+    "lead": "Answer a few questions and discover your nature (Vata, Pitta, Kapha) and your qualities (Sattva, Rajas, Tamas).",
+    "private": "This self-assessment runs in your browser; your answers are not stored.",
+    "guidance": "Get personal guidance",
+    "choose": "Test",
+    "karma": "Karma Situation",
+    "courses": "Explore courses",
+    "physical": "Physical Test",
+    "emotions": "Emotions Test",
+    "result": "Result"
+  }
 }

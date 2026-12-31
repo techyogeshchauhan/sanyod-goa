@@ -26,5 +26,6 @@
     "eyebrow": "Something went wrong",
     "newEyebrow": "Update available"
   },
-  "reload": "Reload"
+  "reload": "Reload",
+  "backToTop": "Back to top"
 }

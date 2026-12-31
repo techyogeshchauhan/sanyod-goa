@@ -1,0 +1,123 @@
+{
+  "contact": {
+    "lead": "Questions about a course, a book order, a retreat or personal guidance? Write to us and we will reply within one working day.",
+    "required": "All fields except phone and topic are required.",
+    "none": "Contact details have not been added yet. Please use the form to write to us.",
+    "title": "We'd love to hear from you",
+    "map": "SANYOD on the map",
+    "eyebrow": "Contact us",
+    "send": "Send your message",
+    "hours": "Opening hours",
+    "crumb": "Contact",
+    "visit": "Visit",
+    "email": "Email",
+    "call": "Call"
+  },
+  "form": {
+    "topicHint": "Course, book, retreat…",
+    "messageHint": "How can we help you?",
+    "submit": "Send message",
+    "optional": "(optional)",
+    "name": "Your name",
+    "subject": "Subject",
+    "message": "Message",
+    "email": "Email",
+    "phone": "Phone",
+    "topic": "Topic"
+  },
+  "peace": {
+    "pillars": {
+      "items": [
+        {
+          "title": "Dialogue & Mediation",
+          "text": "Facilitating constructive conversations between conflicting parties to build understanding and find common ground through impartial mediation processes."
+        },
+        {
+          "title": "Community Engagement",
+          "text": "Empowering local communities to participate in peace processes and develop sustainable solutions to conflicts that affect their daily lives."
+        },
+        {
+          "title": "Peace Education",
+          "text": "Implementing educational programs that teach conflict resolution skills, cultural understanding, and the value of diversity from an early age."
+        }
+      ],
+      "lead": "These foundational approaches guide our work in creating sustainable peace and fostering global collaboration.",
+      "title": "Our peacebuilding pillars",
+      "eyebrow": "Our approach"
+    },
+    "initiatives": {
+      "items": [
+        {
+          "title": "Youth Peace Network",
+          "text": "Connecting young leaders from conflict regions to develop cross-cultural understanding and collaborative peace projects."
+        },
+        {
+          "title": "Conflict Resolution Training",
+          "text": "Providing specialized training in mediation and negotiation techniques to community leaders and officials in high-tension areas."
+        },
+        {
+          "title": "Peace Dialogues",
+          "text": "Organizing structured dialogues that bring together diverse voices to address root causes of conflict and build shared visions for peace."
+        }
+      ],
+      "lead": "Our programs and projects that actively promote peacebuilding and international collaboration across the world.",
+      "title": "Global initiatives",
+      "eyebrow": "Initiatives"
+    },
+    "crumb": "Peace Building",
+    "cta": {
+      "lead": "Your involvement can make a difference in building a more peaceful and collaborative world for future generations.",
+      "title": "Join the global peace movement",
+      "chapter": "Start a local chapter",
+      "donate": "Donate to our cause",
+      "volunteer": "Become a volunteer"
+    },
+    "lead": "Promoting dialogue, mediation, and conflict resolution to foster lasting peace and cooperation worldwide.",
+    "partners": {
+      "lead": "Collaborating with organizations worldwide to amplify our impact and create sustainable peace.",
+      "title": "Our partners",
+      "eyebrow": "Partners"
+    },
+    "title": "Peace Building and Global Collaboration",
+    "join": "Become a peacebuilder"
+  },
+  "about": {
+    "blocks": [
+      {
+        "title": "SanYod",
+        "text": "**San - Sankhya (सांख्य), Yo - Yog (योग), d - Darshan (दर्शन)**\n\nSadhak Jamwant is a dedicated student of Sankhya Yog Darshan and a guide to all-round growth in life. The journey began with the ancient Indian philosophies of Sankhya and Yog, which offer a distinctive way to understand life in terms of scientific, spiritual, physical and mental health.\n\nThis effort, SanYod, aims to bring these philosophical principles together with a modern way of life and so to strengthen your overall well-being."
+      },
+      {
+        "title": "Sankhya and Yog philosophy",
+        "text": "The philosophy of the Indian sages is regarded as the oldest in the world, and within it the oldest and earliest is Sankhya Yog Darshan.\n\nSankhya, which explains the duality of Prakriti (nature) and Purusha (consciousness), gives us the vision to know the basic truth of life. It teaches that our world is made of the five great elements: earth (prithvi), water (aap), fire (tej), air (vayu) and space (kha)."
+      },
+      {
+        "title": "The vision of SanYod",
+        "text": "SanYod stands for the belief that ancient philosophy and modern science together can make life whole.\n\nIt offers you online courses based on the principles of Sankhya and Yog, spiritual retreats, books and psychological counselling.\n\n> Whether you are looking for a balanced understanding of science, freedom from stress, emotional balance, physical health or spiritual awareness, SanYod will be with you as a guide."
+      },
+      {
+        "title": "Why the five elements and the inner instrument matter",
+        "text": "🌎 **The five great elements (Panchamahabhuta):** these five are the basis of our body, our mind and our surroundings. Earth, for example, gives stability and structure, water flow and nourishment, fire energy and change, air movement and breath, and space stands for consciousness and expansion.\n\n🧠 **The inner instrument (Antahkaran):** our mind (manas), intellect (buddhi), memory (chitta) and ego (ahankar) together run our inner world. According to Sankhya, understanding and balancing the inner instrument is the key to self-awareness and peace."
+      },
+      {
+        "title": "Through SanYod",
+        "text": "Through SanYod I offer guidance in the following areas:\n\n- **Online courses:** a syllabus based on the principles of Sankhya and Yog\n- **Retreats:** retreats in nature, based on Ayurveda and Yog\n- **Psychological counselling:** the principles of Sankhya and Yog combined with psychology"
+      },
+      {
+        "title": "Connect with yourself",
+        "text": "The aim is to show you a path on which you can bring your body, mind and soul into balance.\n\nSanYod is not just a website but a way of life, one that inspires you to become one with nature, with yourself and with the universe.\n\nCome, let us walk this scientific and spiritual path of Sankhya and Yog together and find wholeness in every part of life.\n\n**— Sadhak Jamwant** · [jamwantsingh05@gmail.com](mailto:jamwantsingh05@gmail.com)"
+      }
+    ],
+    "lead": "SANYOD brings the Sankhya and Yoga darshan to everyday life through courses, retreats, books and personal guidance, led by Sadhaka Jamwant.",
+    "cta": {
+      "lead": "Explore courses, books and personal guidance rooted in Sankhya and Yoga.",
+      "title": "Begin your journey with SANYOD",
+      "deva": "आइए, साथ चलें",
+      "courses": "Explore courses",
+      "contact": "Contact us"
+    },
+    "title": "Ancient philosophy for a balanced modern life",
+    "eyebrow": "About SANYOD",
+    "crumb": "About"
+  }
+}

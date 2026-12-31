@@ -1846,15 +1846,6 @@ img.fit-img {
 }
 
 /* Quote inside long-form content */
-.about-quote {
-  border-left: 3px solid var(--saffron);
-  background: var(--saffron-50);
-  border-radius: 0 var(--r) var(--r) 0;
-  padding: 1rem 1.25rem;
-  margin: 1.25rem 0 0;
-  color: var(--ink);
-  font-style: italic;
-}
 
 /* Highlighted pricing plan */
 .plan-featured {

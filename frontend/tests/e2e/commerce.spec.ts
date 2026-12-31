@@ -170,7 +170,6 @@ test('consultation request and event booking', async ({ page }) => {
 
 test('personality test gives a result', async ({ page }) => {
   await page.goto('/personality-test');
-  await page.locator('#englishBtn').click();
   for (let i = 0; i < 40; i++) {
     await page.locator('.question-container.active .option-item').first().click();
     if (await page.locator('#submitBtn').isVisible()) break;

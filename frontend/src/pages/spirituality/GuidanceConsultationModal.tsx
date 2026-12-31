@@ -2,10 +2,12 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useForm } from 'react-hook-form';
-import type { PREFERRED_MENTORS } from '@shared/constants';
+import { useTranslation } from 'react-i18next';
+import { PREFERRED_MENTORS } from '@shared/constants';
 import { guidanceRequestSchema, type GuidanceRequestFormValues, type GuidanceRequestInput, type SessionPlan } from '@shared/schemas/forms';
 import { formsApi } from '@/api/forms';
 import { FieldError } from '@/components/common/FieldError';
+import { say } from '@/i18n/messages';
 import { applyApiError } from '@/utils/forms';
 
 export interface BookingRequest {
@@ -13,14 +15,10 @@ export interface BookingRequest {
   plan?: SessionPlan;
 }
 
-const PLAN_LABEL: Record<SessionPlan, string> = {
-  'one-on-one': 'One-on-One Video Sessions',
-  monthly: 'Monthly Mentorship',
-  group: 'Group Guidance',
-};
-
 /** "Book your free consultation" dialog: saved as a guidance request and emailed to the admin. */
 export function GuidanceConsultationModal({ request, onClose }: { request: BookingRequest; onClose: () => void }) {
+  const { t } = useTranslation('spirituality');
+  const { t: tc } = useTranslation();
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState<string | null>(null);
   const {
@@ -47,7 +45,7 @@ export function GuidanceConsultationModal({ request, onClose }: { request: Booki
     setError(null);
     try {
       const { message } = await formsApi.guidanceRequest(values);
-      setDone(message);
+      setDone(say(message));
     } catch (err) {
       setError(applyApiError(err, setFieldError));
     }
@@ -66,9 +64,9 @@ export function GuidanceConsultationModal({ request, onClose }: { request: Booki
         <div className="modal-content">
           <div className="modal-header">
             <h5 className="modal-title" id="consultation-title">
-              Book your free consultation
+              {t('dialog.title')}
             </h5>
-            <button type="button" className="btn-close close-modal" aria-label="Close" onClick={onClose}></button>
+            <button type="button" className="btn-close close-modal" aria-label={tc('close')} onClick={onClose}></button>
           </div>
           <div className="modal-body">
             {done ? (
@@ -76,56 +74,57 @@ export function GuidanceConsultationModal({ request, onClose }: { request: Booki
                 <span className="icon-badge sage lg">
                   <i className="fas fa-check"></i>
                 </span>
-                <h3 className="h4">Request received</h3>
+                <h3 className="h4">{t('dialog.received')}</h3>
                 <p className="text-muted">{done}</p>
                 <button type="button" className="btn btn-primary" onClick={onClose}>
-                  Close
+                  {tc('close')}
                 </button>
               </div>
             ) : (
               <form id="consultation-form" onSubmit={onSubmit} noValidate>
                 {request.plan && (
                   <div className="alert alert-light py-2 small">
-                    Plan: <strong>{PLAN_LABEL[request.plan]}</strong>
+                    {t('dialog.plan')} <strong>{t(`dialog.plans.${request.plan}`)}</strong>
                   </div>
                 )}
                 {error && <div className="alert alert-danger">{error}</div>}
                 <input type="text" tabIndex={-1} autoComplete="off" className="d-none" aria-hidden="true" {...register('website')} />
                 <div className="mb-3">
                   <label className="form-label" htmlFor="gc-name">
-                    Your name
+                    {t('dialog.name')}
                   </label>
                   <input id="gc-name" type="text" className="form-control" autoComplete="name" {...register('name')} />
                   <FieldError message={errors.name?.message} />
                 </div>
                 <div className="mb-3">
                   <label className="form-label" htmlFor="gc-email">
-                    Email address
+                    {t('dialog.email')}
                   </label>
                   <input id="gc-email" type="email" className="form-control" autoComplete="email" {...register('email')} />
                   <FieldError message={errors.email?.message} />
                 </div>
                 <div className="mb-3">
                   <label className="form-label" htmlFor="gc-mentor">
-                    Preferred mentor
+                    {t('dialog.mentor')}
                   </label>
                   <select id="gc-mentor" className="form-select" {...register('preferredMentor')}>
-                    <option value="">Select a mentor</option>
-                    <option value="swami">Swami Devanand (Vedanta &amp; Meditation)</option>
-                    <option value="priya">Dr. Priya Sharma (Yoga &amp; Ayurveda)</option>
-                    <option value="rajan">Acharya Rajan (Scripture &amp; Rituals)</option>
-                    <option value="any">Any available mentor</option>
+                    <option value="">{t('dialog.selectMentor')}</option>
+                    {PREFERRED_MENTORS.map((mentor) => (
+                      <option key={mentor} value={mentor}>
+                        {t(`dialog.mentors.${mentor}`)}
+                      </option>
+                    ))}
                   </select>
                   <FieldError message={errors.preferredMentor?.message} />
                 </div>
                 <div className="mb-4">
                   <label className="form-label" htmlFor="gc-goals">
-                    Your spiritual goals <span className="text-muted fw-normal">(optional)</span>
+                    {t('dialog.goals')} <span className="text-muted fw-normal">{t('dialog.optional')}</span>
                   </label>
-                  <textarea id="gc-goals" className="form-control" rows={3} placeholder="Briefly describe what you are looking for…" {...register('goals')}></textarea>
+                  <textarea id="gc-goals" className="form-control" rows={3} placeholder={t('dialog.goalsHint')} {...register('goals')}></textarea>
                 </div>
                 <button type="submit" className="btn btn-primary w-100" disabled={isSubmitting}>
-                  {isSubmitting ? <i className="fas fa-spinner fa-spin"></i> : 'Submit request'}
+                  {isSubmitting ? <i className="fas fa-spinner fa-spin"></i> : t('dialog.submit')}
                 </button>
               </form>
             )}
