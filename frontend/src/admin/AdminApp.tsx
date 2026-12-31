@@ -1,7 +1,9 @@
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { AdminAuthProvider, RequireAdmin } from './AdminAuth';
 import { AdminLayout } from './AdminLayout';
+import AccessPage from './pages/AccessPage';
 import AdminLoginPage from './pages/AdminLoginPage';
+import AnnouncementPage from './pages/AnnouncementPage';
 import BooksPage from './pages/BooksPage';
 import CoursesPage, { CourseVideosPage } from './pages/CoursesPage';
 import DashboardPage from './pages/DashboardPage';
@@ -48,6 +50,8 @@ export default function AdminApp() {
           <Route path="bookings" element={<BookingsPage />} />
           <Route path="users" element={<UsersPage />} />
           <Route path="users/:id" element={<UserDetailPage />} />
+          <Route path="access" element={<AccessPage />} />
+          <Route path="announcement" element={<AnnouncementPage />} />
           <Route path="messages" element={<MessagesPage />} />
           <Route path="newsletter" element={<NewsletterPage />} />
           <Route path="settings" element={<SettingsPage />} />

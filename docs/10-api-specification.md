@@ -129,7 +129,7 @@ All three: rate-limited, spam check (honeypot field / Turnstile), admin email no
 
 | Method | Path | Auth | Response |
 | --- | --- | --- | --- |
-| GET | `/settings/public` | Public | `{ phone, email, address, workingHours, socialLinks }`. No UPI IDs: each book, course and programme returns its own `payTo: { upiId, qrImage }` (books: `payTo.pdf` and `payTo.hardcopy`) |
+| GET | `/settings/public` | Public | `{ phone, email, address, workingHours, socialLinks, announcement }`. `announcement` is the message shown on top of every page, `{ id, text, linkText, linkUrl }` in the language of the request, or null when none is shown today; `id` changes with every saved change, so a closed message comes back. No UPI IDs: each book, course and programme returns its own `payTo: { upiId, qrImage }` (books: `payTo.pdf` and `payTo.hardcopy`) |
 | GET | `/visits` | Public | `{ total, since }`: visitors so far; `since` is the first day counted, or null if a starting figure is set ([D-38](14-open-questions-and-decisions.md#3-decisions-log)) |
 | POST | `/visits` | Public | Same answer. Counts this browser if its cookie `sanyod.visit` has no date or an earlier day's. Bots get the number without being counted. Limit: 100 new visits per hour and IP address |
 
@@ -141,6 +141,9 @@ All three: rate-limited, spam check (honeypot field / Turnstile), admin email no
 | --- | --- |
 | Auth | `POST /admin/auth/login { username, password, remember }` · `POST /admin/auth/logout` · `GET /admin/auth/me` |
 | Dashboard | `GET /admin/dashboard` → counts (users, pending payments by type, orders by status, consultations, bookings, revenue this month) |
+| Key figures | `GET /admin/kpis?range=7d\|30d\|90d\|12m` → revenue, sales, average sale, registrations, visits and review time, each with the period before and a series for the chart; revenue by source; best sellers ([D-44](14-open-questions-and-decisions.md#3-decisions-log)). `GET /admin/sections` → a few figures for every section of the panel. Both are kept for 15 seconds; an admin's own change clears them |
+| Search | `GET /admin/search?q=` (2 letters or more) → up to a few hits per kind: users, payments, orders, bookings, consultations, books, courses, programmes, doctors, topics, articles |
+| Downloads | `GET /admin/export/:kind` (`payments`, `orders`, `bookings`, `consultations`, `users`), with the filters of the list and `from`, `to` (days in India, both included) → CSV. Consultations leave out the symptoms and notes. Every download is written to the audit log |
 | Visitors | `GET /admin/visits?days=30` (7 to 366) → `{ total, days: [{ day, visitors, newVisitors }] }`, oldest day first, days without visitors included |
 | Payments | `GET /admin/payments?status=&itemType=&q=` · `GET /admin/payments/:id` · `GET /admin/payments/:id/screenshot` (stream) · `POST /admin/payments/:id/approve` (creates entitlement / confirms booking / sets order processing, emails the user) · `POST /admin/payments/:id/reject { reason }` |
 | Orders | `GET /admin/orders?status=` · `PATCH /admin/orders/:id { status, trackingNumber?, courier? }` |
@@ -153,8 +156,9 @@ All three: rate-limited, spam check (honeypot field / Turnstile), admin email no
 | Consultations | `GET /admin/consultations?status=` · `PATCH /admin/consultations/:id { status, adminNotes }` |
 | Events | `GET/POST /admin/events` · `PATCH/DELETE /admin/events/:id` (multipart `image`; `details`, `topicIds`, `joinUrl`) · `GET /admin/event-bookings?eventId=` · `PATCH /admin/event-bookings/:id { status, notify? }` |
 | Users | `GET /admin/users?q=` · `GET /admin/users/:id` (purchases, orders) · `PATCH /admin/users/:id { isActive }` |
-| Entitlements | `POST /admin/entitlements { userId, itemType, itemId }` (manual grant) · `DELETE /admin/entitlements/:id` |
+| Entitlements | `GET /admin/entitlements?status=active\|ending\|ended&itemType=&q=` · `PATCH /admin/entitlements/:id { lastDay }` (a day in India, or null for no end date) · `POST /admin/entitlements { userId, itemType, itemId }` (manual grant) · `DELETE /admin/entitlements/:id` |
 | Messages | `GET /admin/contact-messages` · `GET /admin/guidance-requests` · `GET /admin/newsletter-subscribers` (CSV export) · `PATCH …/:id { status }` |
+| Announcement | `GET/PUT /admin/announcement { enabled, text, linkText, linkUrl, i18n, startDay, endDay }` (every admin) |
 | Settings | `GET/PUT /admin/settings` (contact info, `upiIdBooks`, `upiIdDefault`, optional QR images, working hours, social links, `visitorsBefore`). `PUT` is super admin only. The course and programme forms accept `upiId`, `qrImage` and `removeQrImage`; a change by an ordinary admin gets 403 |
 | Admins | `GET/POST /admin/admins` · `PATCH /admin/admins/:id` (superadmin only) |
 

@@ -5,36 +5,22 @@ import type { AdminConsultation, AdminDoctor } from '@shared/types/admin';
 import type { ConsultationStatus, DoctorCategory } from '@shared/types/catalog';
 import type { Lang } from '@shared/utils/i18n';
 import { DoctorPhoto } from '@/components/common/DoctorPhoto';
-import { dateTime, longDate, rupees } from '@/utils/format';
+import { dateTime, longDate } from '@/utils/format';
 import { adminApi, toFormData } from '../api';
+import { Check, Field, fieldErrors, FormActions, FormErrors, FormSection, ImageInput, rupeesInput } from '../form';
+import { LangTabs, useLangTexts } from '../LangTexts';
+import { DownloadList } from '../DownloadList';
+import { KeyFigures } from '../KeyFigures';
+import { FilterSelect, ListPanel, SearchBox, StatusFilter, useAdminList, useEditing, useLinkedStatus, type Column } from '../table';
 import { TopicPicker } from '../TopicPicker';
-import { LangMark, LangTabs, useLangTexts } from '../LangTexts';
-import {
-  AdminModal,
-  confirmAction,
-  EmptyRow,
-  errorMessage,
-  fieldErrors,
-  FilterSelect,
-  FormErrors,
-  ImageInput,
-  Loading,
-  PageTitle,
-  Pagination,
-  QueryError,
-  rupeesInput,
-  SearchBox,
-  StatusBadge,
-  toast,
-  useAdminList,
-} from '../ui';
+import { AdminModal, capitalize, confirmAction, DeleteButton, errorMessage, Facts, money, PageTitle, StatusBadge, toast } from '../ui';
 
 const CATEGORY_LABEL: Record<DoctorCategory, string> = { physical: 'Physical Health', mental: 'Mental Health', chronical: 'Chronic Disease' };
 
 export function DoctorsPage() {
   const [category, setCategory] = useState('');
   const list = useAdminList<AdminDoctor>('doctors', '/doctors', { category: category || undefined });
-  const [editing, setEditing] = useState<AdminDoctor | 'new' | null>(null);
+  const [editing, setEditing] = useEditing<AdminDoctor>();
   const qc = useQueryClient();
 
   async function remove(d: AdminDoctor) {
@@ -48,76 +34,66 @@ export function DoctorsPage() {
     }
   }
 
+  const columns: Column<AdminDoctor>[] = [
+    {
+      head: 'Photo',
+      kind: 'thumb',
+      cell: (d) => (
+        <span className="admin-thumb">
+          <DoctorPhoto src={d.photo} alt="" />
+        </span>
+      ),
+    },
+    {
+      head: 'Name',
+      kind: 'lead',
+      cell: (d) => (
+        <>
+          <strong>Dr. {d.name}</strong>
+          <small>
+            {[d.experienceYears != null && `${d.experienceYears} years`, d.legacyIds.length > 0 && `old ids ${d.legacyIds.join(', ')}`].filter(Boolean).join(', ')}
+          </small>
+        </>
+      ),
+    },
+    { head: 'Categories', cell: (d) => d.categories.map((c) => CATEGORY_LABEL[c.category]).join(', ') || '—' },
+    { head: 'Qualification', cell: (d) => d.qualification || '—' },
+    { head: 'Fee', kind: 'num', cell: (d) => money(d.fee) },
+    { head: 'CV', cell: (d) => (d.hasCv ? 'Uploaded' : '—') },
+    { head: 'Status', cell: (d) => <StatusBadge status={d.isActive ? 'active' : 'inactive'} /> },
+    {
+      head: 'Actions',
+      kind: 'actions',
+      cell: (d) => (
+        <>
+          <button className="btn btn-sm btn-row" onClick={() => setEditing(d)}>
+            Edit
+          </button>
+          <DeleteButton name={`Dr. ${d.name}`} onClick={() => void remove(d)} />
+        </>
+      ),
+    },
+  ];
+
   return (
     <>
-      <PageTitle title="Doctors" icon="fas fa-user-md">
+      <PageTitle title="Doctors">
         <button className="btn btn-admin" onClick={() => setEditing('new')}>
-          <i className="fas fa-plus"></i> Add Doctor
+          Add doctor
         </button>
       </PageTitle>
-      <div className="admin-panel">
-        <div className="d-flex flex-wrap gap-2 mb-3">
-          <SearchBox value={list.q} onChange={list.setQ} placeholder="Name, qualification, disease…" />
-          <FilterSelect
-            value={category}
-            onChange={(v) => {
-              setCategory(v);
-              list.setPage(1);
-            }}
-            options={DOCTOR_CATEGORIES.map((c) => ({ value: c, label: CATEGORY_LABEL[c] }))}
-            all="All categories"
-          />
-        </div>
-        {list.isError && <QueryError error={list.error} onRetry={() => void list.refetch()} />}
-        {list.isLoading ? (
-          <Loading />
-        ) : (
-          <div className="table-responsive">
-            <table className="table table-hover admin-table">
-              <thead>
-                <tr>
-                  <th></th>
-                  <th>Name</th>
-                  <th>Categories</th>
-                  <th>Qualification</th>
-                  <th>Fee</th>
-                  <th>CV</th>
-                  <th>Status</th>
-                  <th></th>
-                </tr>
-              </thead>
-              <tbody>
-                {list.data?.data.map((d) => (
-                  <tr key={d.id}>
-                    <td style={{ width: 60 }}>
-                      <span className="d-block admin-thumb overflow-hidden">
-                        <DoctorPhoto src={d.photo} alt="" />
-                      </span>
-                    </td>
-                    <td>
-                      <strong>Dr. {d.name}</strong>
-                      <div className="small text-muted">{d.experienceYears != null ? `${d.experienceYears} yrs` : ''}{d.legacyIds.length ? ` · old ids ${d.legacyIds.join(', ')}` : ''}</div>
-                    </td>
-                    <td className="small">{d.categories.map((c) => CATEGORY_LABEL[c.category]).join(', ')}</td>
-                    <td>{d.qualification}</td>
-                    <td>{rupees(d.fee, false)}</td>
-                    <td>{d.hasCv ? <i className="fas fa-check text-success"></i> : '—'}</td>
-                    <td><StatusBadge status={d.isActive ? 'active' : 'inactive'} /></td>
-                    <td className="text-end text-nowrap">
-                      <button className="btn btn-sm btn-admin me-1" onClick={() => setEditing(d)}>Edit</button>
-                      <button className="btn btn-sm btn-outline-danger" onClick={() => remove(d)} title="Delete">
-                        <i className="fas fa-trash"></i>
-                      </button>
-                    </td>
-                  </tr>
-                ))}
-                {list.data?.data.length === 0 && <EmptyRow cols={8} text="No doctors yet." />}
-              </tbody>
-            </table>
-          </div>
-        )}
-        {list.data && <Pagination page={list.page} pageSize={list.pageSize} total={list.data.total} onPage={list.setPage} />}
-      </div>
+      <ListPanel list={list} columns={columns} empty="No doctors found.">
+        <SearchBox value={list.q} onChange={list.setQ} placeholder="Name, qualification or disease" />
+        <FilterSelect
+          value={category}
+          onChange={(v) => {
+            setCategory(v);
+            list.setPage(1);
+          }}
+          options={DOCTOR_CATEGORIES.map((c) => ({ value: c, label: CATEGORY_LABEL[c] }))}
+          all="All categories"
+        />
+      </ListPanel>
       {editing && <DoctorForm doctor={editing === 'new' ? null : editing} onClose={() => setEditing(null)} />}
     </>
   );
@@ -155,7 +131,6 @@ function DoctorForm({ doctor, onClose }: { doctor: AdminDoctor | null; onClose: 
   const [busy, setBusy] = useState(false);
   const set = (k: keyof typeof v) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
     setV((s) => ({ ...s, [k]: e.target.type === 'checkbox' ? (e.target as HTMLInputElement).checked : e.target.value }));
-  const err = (k: string) => errors[k] && <div className="invalid-feedback d-block">{errors[k]}</div>;
 
   async function save() {
     setBusy(true);
@@ -179,174 +154,136 @@ function DoctorForm({ doctor, onClose }: { doctor: AdminDoctor | null; onClose: 
 
   return (
     <AdminModal
-      title={doctor ? `Edit: Dr. ${doctor.name}` : 'Add Doctor'}
+      title={doctor ? `Edit: Dr. ${doctor.name}` : 'Add doctor'}
       onClose={onClose}
       size="xl"
-      footer={
-        <>
-          <button className="btn btn-secondary" onClick={onClose}>Cancel</button>
-          <button className="btn btn-admin" disabled={busy} onClick={save}>Save</button>
-        </>
-      }
+      footer={<FormActions save="Save doctor" busy={busy} onCancel={onClose} onSave={save} />}
     >
-      <FormErrors errors={errors} shown={DOCTOR_INLINE} labels={{ bio: 'About the doctor', slug: 'URL slug' }} />
       <LangTabs texts={tabs} />
-      <div className="row g-3">
-        <div className="col-md-5">
-          <label className="form-label fw-semibold">Name * <span className="text-muted fw-normal small">(without "Dr.")</span> <LangMark /></label>
+      <FormErrors errors={errors} shown={DOCTOR_INLINE} labels={{ bio: 'About the doctor', slug: 'URL slug' }} />
+      <FormSection title="The doctor">
+        <Field className="col-md-6" label="Name" required bilingual hint={'Without "Dr."'} error={errors.name}>
           <input className="form-control" {...tx.input('name')} />
-          {err('name')}
-        </div>
-        <div className="col-md-3">
-          <label className="form-label fw-semibold">Qualification <LangMark /></label>
+        </Field>
+        <Field className="col-md-6" label="Qualification" bilingual error={errors.qualification}>
           <input className="form-control" {...tx.input('qualification', 'BNYS, BHMS…')} />
-          {err('qualification')}
-        </div>
-        <div className="col-md-2">
-          <label className="form-label fw-semibold">Experience (yrs)</label>
+        </Field>
+        <Field className="col-sm-6" label="Experience (years)" error={errors.experienceYears}>
           <input className="form-control" inputMode="numeric" value={v.experienceYears} onChange={set('experienceYears')} />
-          {err('experienceYears')}
-        </div>
-        <div className="col-md-2">
-          <label className="form-label fw-semibold">Fee (₹) *</label>
+        </Field>
+        <Field className="col-sm-6" label="Fee (₹)" required error={errors.fee}>
           <input className="form-control" inputMode="decimal" value={v.fee} onChange={set('fee')} />
-          {err('fee')}
-        </div>
-        <div className="col-12">
-          <label className="form-label fw-semibold">Categories and diseases treated * <LangMark /></label>
-          {err('categories')}
+        </Field>
+        <Field className="col-12" label="About the doctor" bilingual>
+          <textarea className="form-control" rows={4} {...tx.input('bio')} />
+        </Field>
+      </FormSection>
+      <FormSection title="What they treat">
+        <Field className="col-12" group label="Categories and diseases treated" required bilingual error={errors.categories}>
           {DOCTOR_CATEGORIES.map((c) => (
-            <div key={c} className="border rounded p-2 mb-2">
-              <div className="form-check">
-                <input
-                  className="form-check-input"
-                  type="checkbox"
-                  id={`cat-${c}`}
-                  checked={cats.includes(c)}
-                  onChange={(e) => setCats((s) => (e.target.checked ? [...s, c] : s.filter((x) => x !== c)))}
-                />
-                <label className="form-check-label fw-semibold" htmlFor={`cat-${c}`}>{CATEGORY_LABEL[c]}</label>
-              </div>
+            <div key={c} className="pick-box">
+              <Check label={CATEGORY_LABEL[c]} checked={cats.includes(c)} onChange={(e) => setCats((s) => (e.target.checked ? [...s, c] : s.filter((x) => x !== c)))} />
               {cats.includes(c) && (
                 <textarea
-                  className="form-control mt-2"
+                  className="form-control"
                   rows={2}
+                  aria-label={`${CATEGORY_LABEL[c]}: diseases treated`}
                   {...diseases.input(c, "Diseases shown on the doctor's card in this category")}
                 />
               )}
             </div>
           ))}
-        </div>
-        <div className="col-12">
-          <label className="form-label fw-semibold">About the doctor <LangMark /></label>
-          <textarea className="form-control" rows={4} {...tx.input('bio')} />
-        </div>
-        <div className="col-12">
-          <span className="form-label fw-semibold d-block">Shown on these Health pages</span>
+        </Field>
+        <Field className="col-12" group label="Shown on these Health pages" error={errors.topicIds}>
           <TopicPicker value={topicIds} onChange={setTopicIds} sections={['health']} />
-          {err('topicIds')}
+        </Field>
+      </FormSection>
+      <FormSection title="Files">
+        <div className="col-md-6">
+          <ImageInput label="Photo" current={doctor?.photo} file={photo} onFile={setPhoto} error={errors.photo} />
         </div>
         <div className="col-md-6">
-          <ImageInput label="Photo" current={doctor?.photo} file={photo} onFile={setPhoto} />
-          {err('photo')}
+          <Field label="CV (PDF or Word)" hint={doctor?.hasCv ? 'One is uploaded; choose a file to replace it.' : undefined} error={errors.cv}>
+            <input type="file" className="form-control" accept=".pdf,.doc,.docx" onChange={(e) => setCv(e.target.files?.[0] ?? null)} />
+          </Field>
+          {doctor?.hasCv && <Check className="mt-2" label="Remove the current CV" checked={removeCv} onChange={(e) => setRemoveCv(e.target.checked)} />}
         </div>
-        <div className="col-md-6">
-          <label className="form-label fw-semibold">CV (PDF or Word) {doctor?.hasCv && <span className="text-success small">(uploaded)</span>}</label>
-          <input type="file" className="form-control" accept=".pdf,.doc,.docx" onChange={(e) => setCv(e.target.files?.[0] ?? null)} />
-          {doctor?.hasCv && (
-            <div className="form-check mt-1">
-              <input className="form-check-input" type="checkbox" id="rmcv" checked={removeCv} onChange={(e) => setRemoveCv(e.target.checked)} />
-              <label className="form-check-label small" htmlFor="rmcv">Remove the current CV</label>
-            </div>
-          )}
-          {err('cv')}
-        </div>
-        <div className="col-md-2">
-          <label className="form-label fw-semibold">Rating</label>
-          <input className="form-control" inputMode="decimal" value={v.rating} onChange={set('rating')} placeholder="hidden if empty" />
-          {err('rating')}
-        </div>
-        <div className="col-md-4">
-          <label className="form-label fw-semibold">Availability badge <LangMark /></label>
+      </FormSection>
+      <FormSection title="On the website">
+        <Field className="col-md-6" label="Availability badge" bilingual error={errors.availabilityText}>
           <input className="form-control" {...tx.input('availabilityText')} />
-          {err('availabilityText')}
-        </div>
-        <div className="col-md-2">
-          <label className="form-label fw-semibold">Sort order</label>
+        </Field>
+        <Field className="col-sm-6 col-md-3" label="Rating" error={errors.rating}>
+          <input className="form-control" inputMode="decimal" value={v.rating} onChange={set('rating')} placeholder="hidden if empty" />
+        </Field>
+        <Field className="col-sm-6 col-md-3" label="Sort order" error={errors.sortOrder}>
           <input className="form-control" inputMode="numeric" value={v.sortOrder} onChange={set('sortOrder')} />
-          {err('sortOrder')}
-        </div>
-        <div className="col-md-4 d-flex flex-column justify-content-end gap-1">
-          <div className="form-check">
-            <input className="form-check-input" type="checkbox" id="ver" checked={v.isVerified} onChange={set('isVerified')} />
-            <label className="form-check-label" htmlFor="ver">"Verified" badge</label>
-          </div>
-          <div className="form-check">
-            <input className="form-check-input" type="checkbox" id="dact" checked={v.isActive} onChange={set('isActive')} />
-            <label className="form-check-label" htmlFor="dact">Active (listed on Health page)</label>
-          </div>
-        </div>
-      </div>
+        </Field>
+        <Check className="col-12" label={'"Verified" badge'} checked={v.isVerified} onChange={set('isVerified')} />
+        <Check className="col-12" label="Active (listed on Health page)" checked={v.isActive} onChange={set('isActive')} />
+      </FormSection>
     </AdminModal>
   );
 }
 
 export function ConsultationsPage() {
-  const list = useAdminList<AdminConsultation>('consultations', '/consultations');
+  const list = useAdminList<AdminConsultation>('consultations', '/consultations', {}, 25, useLinkedStatus(CONSULTATION_STATUSES));
   const [open, setOpen] = useState<AdminConsultation | null>(null);
+
+  const columns: Column<AdminConsultation>[] = [
+    {
+      head: 'Patient',
+      kind: 'lead',
+      cell: (c) => (
+        <>
+          <strong>
+            {c.patientName}, {c.patientAge}
+          </strong>
+          <small>{c.patientPhone}</small>
+        </>
+      ),
+    },
+    { head: 'Received', cell: (c) => dateTime(c.createdAt) },
+    { head: 'Doctor', cell: (c) => `Dr. ${c.doctorName}` },
+    { head: 'Issue', cell: (c) => c.medicalIssue },
+    {
+      head: 'Preferred',
+      cell: (c) => (
+        <>
+          {longDate(c.appointmentDate)}
+          <small>{PREFERRED_TIME_LABELS[c.preferredTime]}</small>
+        </>
+      ),
+    },
+    { head: 'Status', cell: (c) => <StatusBadge status={c.status} /> },
+    {
+      head: 'Actions',
+      kind: 'actions',
+      cell: (c) => (
+        <button className={`btn btn-sm ${c.status === 'pending' ? 'btn-admin' : 'btn-row'}`} onClick={() => setOpen(c)}>
+          Open
+        </button>
+      ),
+    },
+  ];
 
   return (
     <>
-      <PageTitle title="Consultation Requests" icon="fas fa-stethoscope" />
-      <div className="admin-panel">
-        <div className="d-flex flex-wrap gap-2 mb-3">
-          <SearchBox value={list.q} onChange={list.setQ} placeholder="Patient, phone, issue…" />
-          <FilterSelect value={list.status} onChange={list.setStatus} options={CONSULTATION_STATUSES} all="All statuses" />
-        </div>
-        {list.isError && <QueryError error={list.error} onRetry={() => void list.refetch()} />}
-        {list.isLoading ? (
-          <Loading />
-        ) : (
-          <div className="table-responsive">
-            <table className="table table-hover admin-table">
-              <thead>
-                <tr>
-                  <th>Received</th>
-                  <th>Patient</th>
-                  <th>Doctor</th>
-                  <th>Issue</th>
-                  <th>Preferred</th>
-                  <th>Status</th>
-                  <th></th>
-                </tr>
-              </thead>
-              <tbody>
-                {list.data?.data.map((c) => (
-                  <tr key={c.id}>
-                    <td className="small">{dateTime(c.createdAt)}</td>
-                    <td>
-                      {c.patientName}, {c.patientAge}
-                      <div className="small text-muted">{c.patientPhone}</div>
-                    </td>
-                    <td>Dr. {c.doctorName}</td>
-                    <td>{c.medicalIssue}</td>
-                    <td className="small">
-                      {longDate(c.appointmentDate)}
-                      <div className="text-muted">{PREFERRED_TIME_LABELS[c.preferredTime]}</div>
-                    </td>
-                    <td><StatusBadge status={c.status} /></td>
-                    <td className="text-end">
-                      <button className="btn btn-sm btn-admin" onClick={() => setOpen(c)}>Open</button>
-                    </td>
-                  </tr>
-                ))}
-                {list.data?.data.length === 0 && <EmptyRow cols={7} text="No consultation requests." />}
-              </tbody>
-            </table>
-          </div>
-        )}
-        {list.data && <Pagination page={list.page} pageSize={list.pageSize} total={list.data.total} onPage={list.setPage} />}
-      </div>
+      <PageTitle title="Consultation Requests">
+        <DownloadList kind="consultations" list={list} />
+      </PageTitle>
+      <KeyFigures
+        of={({ consultations: c }) => [
+          { label: 'to answer', value: c.waiting, wait: c.waiting > 0, status: 'pending' },
+          { label: 'confirmed', value: c.confirmed, status: 'confirmed' },
+          { label: 'in total', value: c.total, status: '' },
+        ]}
+        list={list}
+      />
+      <ListPanel list={list} columns={columns} empty="No consultation requests found.">
+        <SearchBox value={list.q} onChange={list.setQ} placeholder="Patient, phone or issue" />
+        <StatusFilter value={list.status} onChange={list.setStatus} options={CONSULTATION_STATUSES} />
+      </ListPanel>
       {open && <ConsultationModal c={open} onClose={() => setOpen(null)} />}
     </>
   );
@@ -378,42 +315,46 @@ function ConsultationModal({ c, onClose }: { c: AdminConsultation; onClose: () =
       onClose={onClose}
       footer={
         <>
-          <a className="btn btn-outline-primary me-auto" href={`mailto:${c.patientEmail}`}>
-            <i className="fas fa-envelope"></i> Email patient
+          <a className="btn btn-row me-auto" href={`mailto:${c.patientEmail}`}>
+            Email patient
           </a>
-          <button className="btn btn-secondary" onClick={onClose}>Cancel</button>
-          <button className="btn btn-admin" disabled={busy} onClick={save}>Save</button>
+          <FormActions save="Save consultation" busy={busy} onCancel={onClose} onSave={save} />
         </>
       }
     >
-      <table className="table table-sm admin-table">
-        <tbody>
-          <tr><th>Patient</th><td>{c.patientName} ({c.patientAge} yrs)</td></tr>
-          <tr><th>Contact</th><td><a href={`tel:${c.patientPhone}`}>{c.patientPhone}</a> · <a href={`mailto:${c.patientEmail}`}>{c.patientEmail}</a></td></tr>
-          <tr><th>Issue</th><td>{c.medicalIssue}</td></tr>
-          <tr><th>Preferred</th><td>{longDate(c.appointmentDate)} · {PREFERRED_TIME_LABELS[c.preferredTime]}</td></tr>
-          <tr><th>Symptoms</th><td style={{ whiteSpace: 'pre-wrap' }}>{c.symptoms}</td></tr>
-          {c.additionalNotes && <tr><th>Notes</th><td style={{ whiteSpace: 'pre-wrap' }}>{c.additionalNotes}</td></tr>}
-          <tr><th>Account</th><td>{c.user ? `${c.user.name} (${c.user.email})` : '—'}</td></tr>
-        </tbody>
-      </table>
-      <div className="row g-3">
-        <div className="col-md-4">
-          <label className="form-label fw-semibold">Status</label>
+      <Facts
+        items={[
+          ['Patient', `${c.patientName} (${c.patientAge} years)`],
+          [
+            'Contact',
+            <>
+              <a href={`tel:${c.patientPhone}`}>{c.patientPhone}</a>
+              <small>
+                <a href={`mailto:${c.patientEmail}`}>{c.patientEmail}</a>
+              </small>
+            </>,
+          ],
+          ['Issue', c.medicalIssue],
+          ['Preferred', `${longDate(c.appointmentDate)}, ${PREFERRED_TIME_LABELS[c.preferredTime]}`],
+          ['Symptoms', <span className="pre-line">{c.symptoms}</span>],
+          ['Notes', c.additionalNotes && <span className="pre-line">{c.additionalNotes}</span>],
+          ['Account', c.user && `${c.user.name} (${c.user.email})`],
+        ]}
+      />
+      <div className="answer row g-3">
+        <Field className="col-md-4" label="Status">
           <select className="form-select" value={status} onChange={(e) => setStatus(e.target.value as ConsultationStatus)}>
             {CONSULTATION_STATUSES.map((s) => (
-              <option key={s} value={s}>{s.charAt(0).toUpperCase() + s.slice(1)}</option>
+              <option key={s} value={s}>
+                {capitalize(s)}
+              </option>
             ))}
           </select>
-        </div>
-        <div className="col-md-8">
-          <label className="form-label fw-semibold">Internal notes</label>
+        </Field>
+        <Field className="col-md-8" label="Internal notes">
           <textarea className="form-control" rows={2} value={notes} onChange={(e) => setNotes(e.target.value)} />
-        </div>
-      </div>
-      <div className="form-check mt-3">
-        <input className="form-check-input" type="checkbox" id="cn" checked={notify} onChange={(e) => setNotify(e.target.checked)} />
-        <label className="form-check-label" htmlFor="cn">Email the patient about the new status</label>
+        </Field>
+        <Check className="col-12" label="Email the patient about the new status" checked={notify} onChange={(e) => setNotify(e.target.checked)} />
       </div>
     </AdminModal>
   );

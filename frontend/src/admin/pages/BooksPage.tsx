@@ -1,33 +1,17 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import type { AdminBook } from '@shared/types/admin';
-import { rupees } from '@/utils/format';
 import { adminApi, toFormData } from '../api';
 import { AwardsInput, useAwards } from '../AwardsInput';
-import { LangMark, LangTabs, useLangTexts } from '../LangTexts';
-import {
-  AdminModal,
-  confirmAction,
-  EmptyRow,
-  errorMessage,
-  fieldErrors,
-  FilterSelect,
-  FormErrors,
-  ImageInput,
-  Loading,
-  PageTitle,
-  Pagination,
-  QueryError,
-  rupeesInput,
-  SearchBox,
-  StatusBadge,
-  toast,
-  useAdminList,
-} from '../ui';
+import { Check, Field, fieldErrors, FormActions, FormErrors, FormSection, ImageInput, rupeesInput } from '../form';
+import { KeyFigures } from '../KeyFigures';
+import { LangTabs, useLangTexts } from '../LangTexts';
+import { ListPanel, SearchBox, StatusFilter, useAdminList, useEditing, type Column } from '../table';
+import { AdminModal, confirmAction, DeleteButton, errorMessage, money, PageTitle, StatusBadge, toast, ViewButton } from '../ui';
 
 export default function BooksPage() {
   const list = useAdminList<AdminBook>('books', '/books');
-  const [editing, setEditing] = useState<AdminBook | 'new' | null>(null);
+  const [editing, setEditing] = useEditing<AdminBook>();
   const qc = useQueryClient();
 
   async function remove(b: AdminBook) {
@@ -41,75 +25,65 @@ export default function BooksPage() {
     }
   }
 
+  const columns: Column<AdminBook>[] = [
+    { head: 'Cover', kind: 'thumb', cell: (b) => <img src={b.cover} alt="" className="admin-thumb" /> },
+    {
+      head: 'Title',
+      kind: 'lead',
+      cell: (b) => (
+        <>
+          <strong>{b.title}</strong>
+          <small>
+            /books/{b.slug}
+            {b.legacyId ? ` (old id ${b.legacyId})` : ''}
+          </small>
+        </>
+      ),
+    },
+    { head: 'PDF price', kind: 'num', cell: (b) => (b.pricePdf == null ? <span className="missing">not set</span> : money(b.pricePdf)) },
+    {
+      head: 'Hard copy',
+      kind: 'num',
+      cell: (b) => (!b.hardcopyAvailable ? 'unavailable' : b.priceHardcopy == null ? <span className="missing">not set</span> : money(b.priceHardcopy)),
+    },
+    { head: 'PDF file', cell: (b) => (b.hasPdf ? 'Uploaded' : <span className="missing">missing</span>) },
+    { head: 'Sales', kind: 'num', cell: (b) => b.sales },
+    { head: 'Status', cell: (b) => <StatusBadge status={b.isPublished ? 'published' : 'draft'} /> },
+    {
+      head: 'Actions',
+      kind: 'actions',
+      cell: (b) => (
+        <>
+          <button className="btn btn-sm btn-row" onClick={() => setEditing(b)}>
+            Edit
+          </button>
+          <ViewButton name={b.title} href={`/books/${b.slug}`} />
+          <DeleteButton name={b.title} onClick={() => void remove(b)} />
+        </>
+      ),
+    },
+  ];
+
   return (
     <>
-      <PageTitle title="Books" icon="fas fa-book">
+      <PageTitle title="Books">
         <button className="btn btn-admin" onClick={() => setEditing('new')}>
-          <i className="fas fa-plus"></i> Add Book
+          Add book
         </button>
       </PageTitle>
-      <div className="admin-panel">
-        <div className="d-flex flex-wrap gap-2 mb-3">
-          <SearchBox value={list.q} onChange={list.setQ} placeholder="Title or author…" />
-          <FilterSelect value={list.status} onChange={list.setStatus} options={['published', 'draft']} all="All" />
-        </div>
-        {list.isError && <QueryError error={list.error} onRetry={() => void list.refetch()} />}
-        {list.isLoading ? (
-          <Loading />
-        ) : (
-          <div className="table-responsive">
-            <table className="table table-hover admin-table">
-              <thead>
-                <tr>
-                  <th></th>
-                  <th>Title</th>
-                  <th>PDF price</th>
-                  <th>Hard copy</th>
-                  <th>PDF file</th>
-                  <th>Sales</th>
-                  <th>Status</th>
-                  <th></th>
-                </tr>
-              </thead>
-              <tbody>
-                {list.data?.data.map((b) => (
-                  <tr key={b.id}>
-                    <td><img src={b.cover} alt="" className="admin-thumb" /></td>
-                    <td>
-                      <strong>{b.title}</strong>
-                      <div className="small text-muted">/books/{b.slug}{b.legacyId ? ` · old id ${b.legacyId}` : ''}</div>
-                    </td>
-                    <td>{b.pricePdf == null ? <span className="text-danger">not set</span> : rupees(b.pricePdf, false)}</td>
-                    <td>
-                      {!b.hardcopyAvailable ? (
-                        <span className="text-muted">unavailable</span>
-                      ) : b.priceHardcopy == null ? (
-                        <span className="text-danger">not set</span>
-                      ) : (
-                        rupees(b.priceHardcopy, false)
-                      )}
-                    </td>
-                    <td>{b.hasPdf ? <i className="fas fa-check text-success"></i> : <span className="text-danger">missing</span>}</td>
-                    <td>{b.sales}</td>
-                    <td><StatusBadge status={b.isPublished ? 'published' : 'draft'} /></td>
-                    <td className="text-end text-nowrap">
-                      <a href={`/books/${b.slug}`} target="_blank" rel="noopener" className="btn btn-sm btn-outline-secondary me-1" title="View on site">
-                        <i className="fas fa-external-link-alt"></i>
-                      </a>
-                      <button className="btn btn-sm btn-admin me-1" onClick={() => setEditing(b)}>Edit</button>
-                      <button className="btn btn-sm btn-outline-danger" onClick={() => remove(b)} title="Delete">
-                        <i className="fas fa-trash"></i>
-                      </button>
-                    </td>
-                  </tr>
-                ))}
-                {list.data?.data.length === 0 && <EmptyRow cols={8} text="No books yet." />}
-              </tbody>
-            </table>
-          </div>
-        )}
-        {list.data && <Pagination page={list.page} pageSize={list.pageSize} total={list.data.total} onPage={list.setPage} />}
-      </div>
+      <KeyFigures
+        of={({ books: b }) => [
+          { label: 'on the site', value: b.published, status: 'published' },
+          { label: b.hidden === 1 ? 'draft' : 'drafts', value: b.hidden, status: 'draft' },
+          { label: 'on the site without a PDF file', value: b.withoutPdf, bad: b.withoutPdf > 0 },
+          { label: 'sold in 30 days', value: b.sold30 },
+        ]}
+        list={list}
+      />
+      <ListPanel list={list} columns={columns} empty="No books found.">
+        <SearchBox value={list.q} onChange={list.setQ} placeholder="Title or author" />
+        <StatusFilter value={list.status} onChange={list.setStatus} options={['published', 'draft']} />
+      </ListPanel>
       {editing && <BookForm book={editing === 'new' ? null : editing} onClose={() => setEditing(null)} />}
     </>
   );
@@ -161,123 +135,85 @@ function BookForm({ book, onClose }: { book: AdminBook | null; onClose: () => vo
     }
   }
 
-  const err = (k: string) => errors[k] && <div className="invalid-feedback d-block">{errors[k]}</div>;
 
   return (
     <AdminModal
-      title={book ? `Edit: ${book.title}` : 'Add Book'}
+      title={book ? `Edit: ${book.title}` : 'Add book'}
       onClose={onClose}
       size="xl"
-      footer={
-        <>
-          <button className="btn btn-secondary" onClick={onClose}>Cancel</button>
-          <button className="btn btn-admin" disabled={busy} onClick={save}>
-            {busy ? <span className="spinner-border spinner-border-sm"></span> : 'Save'}
-          </button>
-        </>
-      }
+      footer={<FormActions save="Save book" busy={busy} onCancel={onClose} onSave={save} />}
     >
-      <FormErrors errors={errors} shown={[...BOOK_INLINE, ...Object.keys(errors).filter((k) => k.startsWith('awards'))]} labels={BOOK_LABELS} />
       <LangTabs texts={tx} />
-      <div className="row g-3">
-        <div className="col-md-8">
-          <label className="form-label fw-semibold">Title * <LangMark /></label>
+      <FormErrors errors={errors} shown={[...BOOK_INLINE, ...Object.keys(errors).filter((k) => k.startsWith('awards'))]} labels={BOOK_LABELS} />
+      <FormSection title="The book">
+        <Field className="col-md-8" label="Title" required bilingual error={errors.title}>
           <input className="form-control" {...tx.input('title')} />
-          {err('title')}
-        </div>
-        <div className="col-md-4">
-          <label className="form-label fw-semibold">Author <LangMark /></label>
+        </Field>
+        <Field className="col-md-4" label="Author" bilingual error={errors.author}>
           <input className="form-control" {...tx.input('author')} />
-          {err('author')}
-        </div>
-        <div className="col-md-6">
-          <label className="form-label fw-semibold">URL slug</label>
-          <div className="input-group">
-            <span className="input-group-text">/books/</span>
-            <input className="form-control" value={v.slug} onChange={set('slug')} placeholder="auto from title" />
-          </div>
-          {err('slug')}
-        </div>
-        <div className="col-md-3">
-          <label className="form-label fw-semibold">PDF price (₹)</label>
-          <input className="form-control" inputMode="decimal" value={v.pricePdf} onChange={set('pricePdf')} placeholder="empty = not for sale" />
-          {err('pricePdf')}
-        </div>
-        <div className="col-md-3">
-          <label className="form-label fw-semibold">Hard copy price (₹)</label>
-          <input className="form-control" inputMode="decimal" value={v.priceHardcopy} onChange={set('priceHardcopy')} placeholder="empty = not for sale" />
-          {err('priceHardcopy')}
-        </div>
-        <div className="col-md-6">
-          <label className="form-label fw-semibold">Category <LangMark /></label>
+        </Field>
+        <Field className="col-12" label="Description" bilingual hint="Line breaks are kept on the book page.">
+          <textarea className="form-control" rows={6} {...tx.input('description')} />
+        </Field>
+        <Field className="col-sm-6" label="Category" bilingual error={errors.category}>
           <input className="form-control" {...tx.input('category')} />
-          {err('category')}
-        </div>
-        <div className="col-md-6">
-          <label className="form-label fw-semibold">Language of the book <LangMark /></label>
+        </Field>
+        <Field className="col-sm-6" label="Language of the book" bilingual error={errors.language}>
           <input className="form-control" {...tx.input('language')} />
-          {err('language')}
-        </div>
-        <div className="col-12">
-          <label className="form-label fw-semibold">Description <LangMark /></label>
-          <textarea className="form-control" rows={7} {...tx.input('description')} />
-          <div className="form-text">Line breaks are kept on the book page.</div>
-        </div>
-        <div className="col-md-3">
-          <label className="form-label fw-semibold">Pages</label>
+        </Field>
+        <Field className="col-sm-6" label="Pages" error={errors.pages}>
           <input className="form-control" inputMode="numeric" value={v.pages} onChange={set('pages')} />
-          {err('pages')}
-        </div>
-        <div className="col-md-3">
-          <label className="form-label fw-semibold">Published year</label>
+        </Field>
+        <Field className="col-sm-6" label="Published year" error={errors.publishedYear}>
           <input className="form-control" inputMode="numeric" value={v.publishedYear} onChange={set('publishedYear')} />
-          {err('publishedYear')}
-        </div>
-        <div className="col-md-3">
-          <label className="form-label fw-semibold">Rating (0-5)</label>
-          <input className="form-control" inputMode="decimal" value={v.rating} onChange={set('rating')} placeholder="hidden if empty" />
-          {err('rating')}
-        </div>
-        <div className="col-md-3">
-          <label className="form-label fw-semibold">Review count</label>
-          <input className="form-control" inputMode="numeric" value={v.reviewCount} onChange={set('reviewCount')} />
-          {err('reviewCount')}
-        </div>
-        <div className="col-12">
-          <span className="form-label fw-semibold d-block">Awards</span>
+        </Field>
+        <Field className="col-12" group label="Awards" hint="Only prizes the book has really won. They are shown on the book and on courses based on it.">
           <AwardsInput awards={awards} errors={errors} />
-          <div className="form-text">Only prizes the book has really won. They are shown on the book and on courses based on it.</div>
-        </div>
+        </Field>
+      </FormSection>
+      <FormSection title="Price">
+        <Field className="col-sm-6" label="PDF price (₹)" error={errors.pricePdf}>
+          <input className="form-control" inputMode="decimal" value={v.pricePdf} onChange={set('pricePdf')} placeholder="empty = not for sale" />
+        </Field>
+        <Field className="col-sm-6" label="Hard copy price (₹)" error={errors.priceHardcopy}>
+          <input className="form-control" inputMode="decimal" value={v.priceHardcopy} onChange={set('priceHardcopy')} placeholder="empty = not for sale" />
+        </Field>
+        <Check className="col-12" label="Hard copy available" checked={v.hardcopyAvailable} onChange={set('hardcopyAvailable')} />
+      </FormSection>
+      <FormSection title="Files">
         <div className="col-md-6">
-          <ImageInput label="Cover image" required={!book} current={book?.cover} file={cover} onFile={setCover} />
-          {err('cover')}
+          <ImageInput label="Cover image" required={!book} current={book?.cover} file={cover} onFile={setCover} error={errors.cover} />
         </div>
-        <div className="col-md-6">
-          <label className="form-label fw-semibold">Book PDF {book?.hasPdf && <span className="text-success small">(uploaded — choose a file to replace)</span>}</label>
+        <Field
+          className="col-md-6"
+          label="Book PDF"
+          hint={`Private: only buyers can open it.${book?.hasPdf ? ' One is uploaded; choose a file to replace it.' : ''}`}
+          error={errors.pdf}
+        >
           <input type="file" className="form-control" accept="application/pdf" onChange={(e) => setPdf(e.target.files?.[0] ?? null)} />
-          <div className="form-text">Private: only buyers can open it.</div>
-          {err('pdf')}
-        </div>
-        <div className="col-md-3">
-          <label className="form-label fw-semibold">Sort order</label>
+        </Field>
+      </FormSection>
+      <FormSection title="On the website">
+        <Field className="col-md-8" label="URL slug" error={errors.slug}>
+          {(id) => (
+            <div className="input-group">
+              <span className="input-group-text">/books/</span>
+              <input id={id} className="form-control" value={v.slug} onChange={set('slug')} placeholder="auto from title" />
+            </div>
+          )}
+        </Field>
+        <Field className="col-md-4" label="Sort order" error={errors.sortOrder}>
           <input className="form-control" inputMode="numeric" value={v.sortOrder} onChange={set('sortOrder')} />
-          {err('sortOrder')}
-        </div>
-        <div className="col-md-9 d-flex align-items-end gap-4 flex-wrap">
-          <div className="form-check">
-            <input className="form-check-input" type="checkbox" id="pub" checked={v.isPublished} onChange={set('isPublished')} />
-            <label className="form-check-label" htmlFor="pub">Published (shown on the Books page)</label>
-          </div>
-          <div className="form-check">
-            <input className="form-check-input" type="checkbox" id="hc" checked={v.hardcopyAvailable} onChange={set('hardcopyAvailable')} />
-            <label className="form-check-label" htmlFor="hc">Hard copy available</label>
-          </div>
-          <div className="form-check">
-            <input className="form-check-input" type="checkbox" id="featured" checked={v.isFeatured} onChange={set('isFeatured')} />
-            <label className="form-check-label" htmlFor="featured">Featured in Spiritual Library</label>
-          </div>
-        </div>
-      </div>
+        </Field>
+        <Field className="col-sm-6 col-md-4" label="Rating (0-5)" error={errors.rating}>
+          <input className="form-control" inputMode="decimal" value={v.rating} onChange={set('rating')} placeholder="hidden if empty" />
+        </Field>
+        <Field className="col-sm-6 col-md-4" label="Review count" error={errors.reviewCount}>
+          <input className="form-control" inputMode="numeric" value={v.reviewCount} onChange={set('reviewCount')} />
+        </Field>
+        <Check className="col-12" label="Published (shown on the Books page)" checked={v.isPublished} onChange={set('isPublished')} />
+        <Check className="col-12" label="Featured in Spiritual Library" checked={v.isFeatured} onChange={set('isFeatured')} />
+      </FormSection>
     </AdminModal>
   );
 }

@@ -1,7 +1,7 @@
-import type { ReactNode } from 'react';
 import { useState } from 'react';
 import { useAdminAuth } from './AdminAuth';
-import { confirmAction, ImageInput } from './ui';
+import { Field, FormSection, ImageInput } from './form';
+import { confirmAction } from './ui';
 
 /** State of the UPI ID and QR picture of a course or programme form. */
 export function useUpiFields(saved: { upiId: string; qrImage: string | null } | null) {
@@ -40,34 +40,44 @@ export function confirmUpiChange(what: string, from: string, to: string): Promis
   return confirmAction('Change where payments go?', text, 'Yes, change it', true);
 }
 
-export function UpiFields({ upi, error }: { upi: ReturnType<typeof useUpiFields>; error: (field: string) => ReactNode }) {
+/** Only super admins may change where payments go; other admins see the UPI ID read-only. */
+export function UpiFields({ upi, errors }: { upi: ReturnType<typeof useUpiFields>; errors: Record<string, string> }) {
   // A picture belongs to one UPI ID, so changing the ID drops the saved one.
   const current = upi.changed || upi.remove ? null : upi.savedQr;
   return (
-    <div className="col-12">
-    <fieldset className="border rounded p-3" disabled={!upi.editable}>
-      <legend className="float-none w-auto px-2 mb-0 fs-6 fw-semibold">Payment (UPI)</legend>
-      <div className="row g-3">
+    <FormSection title="Payment (UPI)">
+      <Field
+        className="col-md-6"
+        label="UPI ID"
+        hint={upi.editable ? 'Leave empty to use the site default from Settings.' : 'Only a super admin can change this.'}
+        error={errors.upiId}
+      >
+        <input
+          className="form-control"
+          value={upi.upiId}
+          onChange={(e) => upi.setUpiId(e.target.value)}
+          placeholder="empty = site default"
+          autoComplete="off"
+          disabled={!upi.editable}
+        />
+      </Field>
+      {upi.editable && (
         <div className="col-md-6">
-          <label className="form-label fw-semibold" htmlFor="item-upi">UPI ID</label>
-          <input id="item-upi" className="form-control" value={upi.upiId} onChange={(e) => upi.setUpiId(e.target.value)} placeholder="empty = site default" autoComplete="off" />
-          <div className="form-text">
-            {upi.editable ? 'Leave empty to use the site default from Settings.' : 'Only a super admin can change this.'}
-          </div>
-          {error('upiId')}
+          <ImageInput
+            label="Own QR picture (optional)"
+            hint="Without a picture, the page draws a QR code for the UPI ID and price."
+            current={current}
+            file={upi.file}
+            onFile={upi.setFile}
+            error={errors.qrImage}
+          />
+          {current && !upi.file && (
+            <button type="button" className="btn btn-sm btn-row mt-2" onClick={() => upi.setRemove(true)}>
+              Remove this picture
+            </button>
+          )}
         </div>
-        {upi.editable && (
-          <div className="col-md-6">
-            <ImageInput label="Own QR picture (optional)" current={current} file={upi.file} onFile={upi.setFile} />
-            <div className="form-text">Without a picture, the page draws a QR code for the UPI ID and price.</div>
-            {current && !upi.file && (
-              <button type="button" className="btn btn-link btn-sm p-0" onClick={() => upi.setRemove(true)}>Remove this picture</button>
-            )}
-            {error('qrImage')}
-          </div>
-        )}
-      </div>
-    </fieldset>
-    </div>
+      )}
+    </FormSection>
   );
 }

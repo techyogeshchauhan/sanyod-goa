@@ -186,7 +186,7 @@ servicesRouter.delete(
 
 // ---- Consultations -------------------------------------------------------------------
 
-function toAdminConsultation(c: ConsultationDoc): AdminConsultation {
+export function toAdminConsultation(c: ConsultationDoc): AdminConsultation {
   const doctor = c.doctor as unknown as { _id: Types.ObjectId; name?: string } | null;
   return {
     id: String(c._id),
@@ -208,15 +208,17 @@ function toAdminConsultation(c: ConsultationDoc): AdminConsultation {
   };
 }
 
+export const consultationFilter = (q: Pick<ListQuery, 'q' | 'status'>): Record<string, unknown> => ({
+  ...searchFilter(q.q, ['patientName', 'patientEmail', 'patientPhone', 'medicalIssue']),
+  ...(q.status ? { status: q.status } : {}),
+});
+
 servicesRouter.get(
   '/consultations',
   validate({ query: listQuerySchema }),
   asyncHandler(async (req, res) => {
     const q = req.query as unknown as ListQuery;
-    const filter: Record<string, unknown> = {
-      ...searchFilter(q.q, ['patientName', 'patientEmail', 'patientPhone', 'medicalIssue']),
-      ...(q.status ? { status: q.status } : {}),
-    };
+    const filter = consultationFilter(q);
     const [items, total] = await Promise.all([
       Consultation.find(filter).sort({ createdAt: -1 }).skip(skip(q)).limit(q.pageSize).populate('doctor', 'name').populate('user', 'name email'),
       Consultation.countDocuments(filter),
@@ -403,7 +405,7 @@ servicesRouter.delete(
 
 // ---- Event bookings ------------------------------------------------------------------------
 
-function toAdminBooking(b: EventBookingDoc): AdminBooking {
+export function toAdminBooking(b: EventBookingDoc): AdminBooking {
   const ev = b.event as unknown as { _id: Types.ObjectId; title?: string } | null;
   return {
     id: String(b._id),
@@ -421,16 +423,18 @@ function toAdminBooking(b: EventBookingDoc): AdminBooking {
   };
 }
 
+export const bookingFilter = (q: Pick<ListQuery, 'q' | 'status' | 'eventId'>): Record<string, unknown> => ({
+  ...searchFilter(q.q, ['name', 'email', 'phone', 'upiTransactionId']),
+  ...(q.status ? { status: q.status } : {}),
+  ...(q.eventId ? { event: q.eventId } : {}),
+});
+
 servicesRouter.get(
   '/event-bookings',
   validate({ query: listQuerySchema }),
   asyncHandler(async (req, res) => {
     const q = req.query as unknown as ListQuery;
-    const filter: Record<string, unknown> = {
-      ...searchFilter(q.q, ['name', 'email', 'phone', 'upiTransactionId']),
-      ...(q.status ? { status: q.status } : {}),
-      ...(q.eventId ? { event: q.eventId } : {}),
-    };
+    const filter = bookingFilter(q);
     const [items, total] = await Promise.all([
       EventBooking.find(filter).sort({ createdAt: -1 }).skip(skip(q)).limit(q.pageSize).populate('event', 'title').populate('user', 'name email'),
       EventBooking.countDocuments(filter),

@@ -8,7 +8,9 @@ import {
   DOCTOR_CATEGORIES,
   ENTITLEMENT_TYPES,
   EVENT_CATEGORIES,
+  EXPORT_KINDS,
   ITEM_TYPES,
+  KPI_RANGES,
   LESSON_KINDS,
   MESSAGE_STATUSES,
   ORDER_STATUSES,
@@ -138,6 +140,44 @@ export const listQuerySchema = z.object({
 });
 
 export const idParamSchema = z.object({ id: objectId });
+
+/** A day in India, "2026-12-31". */
+const day = z
+  .string()
+  .regex(/^\d{4}-\d\d-\d\d$/, 'Choose a date')
+  .refine((v) => new Date(`${v}T00:00:00Z`).toJSON()?.slice(0, 10) === v, 'Choose a date that exists');
+const optionalDay = day.or(z.literal('')).optional();
+
+export const kpiQuerySchema = z.object({ range: z.enum(KPI_RANGES).default('30d') });
+export const searchQuerySchema = z.object({ q: text(100).min(2) });
+
+export const exportParamSchema = z.object({ kind: z.enum(EXPORT_KINDS) });
+/** The list's own filters, and the days (both included) in which the records arrived. */
+export const exportQuerySchema = listQuerySchema.omit({ page: true, pageSize: true }).extend({ from: day.optional(), to: day.optional() });
+
+export const accessQuerySchema = listQuerySchema.extend({
+  status: z.enum(['active', 'ending', 'ended']).or(z.literal('')).optional(),
+  itemType: z.enum(ENTITLEMENT_TYPES).optional(),
+});
+/** The last day of access; null = no end date. */
+export const updateAccessSchema = z.object({ lastDay: day.nullable() });
+
+export const announcementSchema = z
+  .object({
+    enabled: z.boolean(),
+    text: text(200),
+    linkText: text(40),
+    linkUrl: text(500).refine((v) => !v || /^(https?:\/\/[^\s/]|\/(?![/\\]))/i.test(v), 'Enter a page of this site such as /programs, or a full web address'),
+    i18n: translations({ text: 200, linkText: 40 }),
+    startDay: optionalDay,
+    endDay: optionalDay,
+  })
+  .superRefine((v, ctx) => {
+    if (v.enabled && !v.text) ctx.addIssue({ code: 'custom', path: ['text'], message: 'Write the message first' });
+    if (v.linkUrl && !v.linkText) ctx.addIssue({ code: 'custom', path: ['linkText'], message: 'Write the text of the link' });
+    if (v.linkText && !v.linkUrl) ctx.addIssue({ code: 'custom', path: ['linkUrl'], message: 'Say which page the link opens' });
+    if (v.startDay && v.endDay && v.endDay < v.startDay) ctx.addIssue({ code: 'custom', path: ['endDay'], message: 'The last day is before the first day' });
+  });
 
 export const rejectPaymentSchema = z.object({ reason: optionalText(500) });
 export const paymentStatusFilter = z.enum(PAYMENT_STATUSES);
@@ -435,5 +475,8 @@ export type VideoFormInput = z.input<typeof videoFormSchema>;
 export type DoctorFormInput = z.infer<typeof doctorFormSchema>;
 export type EventFormInput = z.infer<typeof eventFormSchema>;
 export type SettingsFormInput = z.infer<typeof settingsFormSchema>;
+export type AccessQuery = z.infer<typeof accessQuerySchema>;
+export type ExportQuery = z.infer<typeof exportQuerySchema>;
+export type AnnouncementInput = z.infer<typeof announcementSchema>;
 export type CreateAdminInput = z.input<typeof createAdminSchema>;
 export type UpdateAdminInput = z.input<typeof updateAdminSchema>;

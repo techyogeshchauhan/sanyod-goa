@@ -11,14 +11,14 @@ export function BookPicker({ value, onChange }: { value: string[]; onChange: (id
       {value.map((id) => {
         const book = byId.get(id);
         return (
-          <span key={id} className="d-flex align-items-center gap-2 border rounded px-2 py-1 mb-1 bg-white">
-            <span className="flex-grow-1 small">
+          <span key={id} className="picked">
+            <span>
               {book?.title ?? (data ? 'Removed book' : 'Loading…')}
               {book && !book.isPublished && <span className="text-muted"> (draft: not shown on the course page)</span>}
-              {book && book.awards.length > 0 && <span className="text-muted"> · {book.awards.map((a) => a.name).join(', ')}</span>}
+              {book && book.awards.length > 0 && <small>{book.awards.map((a) => a.name).join(', ')}</small>}
             </span>
-            <button type="button" className="btn btn-sm btn-outline-danger" title="Remove the book" onClick={() => onChange(value.filter((x) => x !== id))}>
-              <i className="fas fa-times"></i>
+            <button type="button" className="btn btn-sm btn-icon is-danger" title="Remove the book" aria-label={`Remove ${book?.title ?? 'the book'}`} onClick={() => onChange(value.filter((x) => x !== id))}>
+              <i className="fas fa-times" aria-hidden="true"></i>
             </button>
           </span>
         );

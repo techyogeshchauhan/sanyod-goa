@@ -36,6 +36,7 @@ import type {
   AdminUserDetail,
   AuditEntry,
 } from '../../shared/types/admin';
+import { REVOKED_REASON } from '../../services/kpis';
 import { qrUrl } from '../../services/payTo';
 import { grantAccess, hasEnded, withOrderNumber } from '../../services/purchases';
 import { deleteStored, saveUpload } from '../../services/storage';
@@ -64,12 +65,17 @@ function toAdminUser(u: UserDoc, payments: number): AdminUser {
   };
 }
 
+export const userFilter = (q: Pick<ListQuery, 'q' | 'status'>): Record<string, unknown> => ({
+  ...searchFilter(q.q, ['name', 'email']),
+  ...(q.status ? { isActive: q.status === 'active' } : {}),
+});
+
 peopleRouter.get(
   '/users',
   validate({ query: listQuerySchema }),
   asyncHandler(async (req, res) => {
     const q = req.query as unknown as ListQuery;
-    const filter = { ...searchFilter(q.q, ['name', 'email']), ...(q.status ? { isActive: q.status === 'active' } : {}) };
+    const filter = userFilter(q);
     const [items, total] = await Promise.all([User.find(filter).sort({ createdAt: -1 }).skip(skip(q)).limit(q.pageSize), User.countDocuments(filter)]);
     const counts = await Payment.aggregate<{ _id: Types.ObjectId; n: number }>([
       { $match: { user: { $in: items.map((u) => u._id) } } },
@@ -189,7 +195,7 @@ peopleRouter.delete(
         paymentEffect = 'deleted';
       } else {
         payment.status = 'rejected';
-        payment.rejectionReason = 'Access revoked by admin';
+        payment.rejectionReason = REVOKED_REASON;
         payment.activePurchaseKey = undefined;
         payment.reviewedBy = sessionAdmin(req).id as unknown as Types.ObjectId;
         payment.reviewedAt = new Date();

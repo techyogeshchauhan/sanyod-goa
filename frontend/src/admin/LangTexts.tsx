@@ -39,23 +39,23 @@ export function useLangTexts<F extends string>(base: Record<F, string>, saved?: 
 /** Switches a form between its Hindi and English texts. The other fields are shared by both. */
 export function LangTabs({ texts }: { texts: Pick<ReturnType<typeof useLangTexts<string>>, 'lang' | 'setLang' | 'missingTitle'> }): ReactNode {
   return (
-    <div className="lang-tabs mb-3">
-      <div className="btn-group" role="tablist" aria-label="Language of the texts">
+    <div className="lang-tabs">
+      <div className="tab-pair" role="tablist" aria-label="Language of the texts">
         {LANGS.map((l) => (
-          <button key={l} type="button" role="tab" aria-selected={texts.lang === l} className={`btn btn-sm ${texts.lang === l ? 'btn-admin' : 'btn-outline-secondary'}`} onClick={() => texts.setLang(l)}>
+          <button key={l} type="button" role="tab" aria-selected={texts.lang === l} lang={l} onClick={() => texts.setLang(l)}>
             {NAME[l]}
-            {texts.missingTitle(l) && <span className="badge bg-warning text-dark ms-2">missing</span>}
+            {texts.missingTitle(l) && <span className="badge" lang="en">missing</span>}
           </button>
         ))}
       </div>
-      <span className="small text-muted ms-3">
-        Fields marked <i className="fas fa-language"></i> have a Hindi and an English text. If one is empty, visitors see the other.
-      </span>
+      <p>
+        Fields marked <i className="fas fa-language" aria-hidden="true"></i> have a Hindi and an English text. If one is empty, visitors see the other.
+      </p>
     </div>
   );
 }
 
 /** Marks a label whose field has two languages. */
 export function LangMark() {
-  return <i className="fas fa-language text-muted ms-1" title="Hindi and English" aria-label="Hindi and English"></i>;
+  return <i className="fas fa-language lang-mark" title="Hindi and English" aria-label="Hindi and English"></i>;
 }

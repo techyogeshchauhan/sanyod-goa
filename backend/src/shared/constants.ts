@@ -41,6 +41,12 @@ export const PREFERRED_TIMES = ['morning', 'afternoon', 'evening', 'any'] as con
 export const CONSULTATION_STATUSES = ['pending', 'confirmed', 'completed', 'cancelled'] as const;
 /** How long a course stays open, counted from the approval of the payment. Book PDFs have no end date. */
 export const COURSE_ACCESS_YEARS = 1;
+/** Admin panel: access that ends within this many days is listed as "ending soon". */
+export const ACCESS_ENDING_DAYS = 30;
+/** Admin dashboard: 7 days, 30 days, 13 weeks, 12 calendar months. */
+export const KPI_RANGES = ['7d', '30d', '90d', '12m'] as const;
+/** Lists the admin can download as a spreadsheet. */
+export const EXPORT_KINDS = ['payments', 'orders', 'bookings', 'consultations', 'users'] as const;
 export const BOOKING_STATUSES = ['pending', 'confirmed', 'cancelled'] as const;
 export const PAYMENT_METHODS = ['upi', 'card', 'netbanking', 'wallet'] as const;
 export const MESSAGE_STATUSES = ['new', 'read', 'replied'] as const;

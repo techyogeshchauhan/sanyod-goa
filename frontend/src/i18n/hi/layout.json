@@ -32,6 +32,10 @@
     "join": "निःशुल्क जुड़ें",
     "logout": "लॉग आउट"
   },
+  "announcement": {
+    "label": "सूचना",
+    "close": "यह सूचना बंद करें"
+  },
   "language": {
     "label": "भाषा",
     "switchTo": "यह पेज {{language}} में पढ़ें"

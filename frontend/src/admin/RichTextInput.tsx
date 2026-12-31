@@ -7,7 +7,7 @@ export function RichTextInput({ rows = 12, ...input }: ComponentProps<'textarea'
   return (
     <>
       {preview ? (
-        <div className="border rounded p-3 bg-white prose" style={{ minHeight: 200, maxHeight: 420, overflowY: 'auto' }} lang={input.lang}>
+        <div className="rich-preview prose" lang={input.lang}>
           <RichText text={input.value} />
         </div>
       ) : (
@@ -15,9 +15,9 @@ export function RichTextInput({ rows = 12, ...input }: ComponentProps<'textarea'
       )}
       <div className="d-flex justify-content-between gap-3 mt-1">
         <div className="form-text mt-0">
-          Empty line = new paragraph · <code>## Heading</code> · <code>- list</code> · <code>&gt; quote</code> · <code>**bold**</code> · <code>[text](https://…)</code>
+          An empty line starts a new paragraph. <code>## Heading</code> <code>- list</code> <code>&gt; quote</code> <code>**bold**</code> <code>[text](https://…)</code>
         </div>
-        <button type="button" className="btn btn-sm btn-outline-secondary flex-shrink-0" onClick={() => setPreview((p) => !p)}>
+        <button type="button" className="btn btn-sm btn-row flex-shrink-0" onClick={() => setPreview((p) => !p)}>
           {preview ? 'Edit text' : 'Preview'}
         </button>
       </div>

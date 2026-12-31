@@ -41,6 +41,17 @@ export interface PublicSettings {
   location: string;
   workingHours: { label: string; value: string }[];
   socialLinks: { facebook: string; twitter: string; instagram: string; linkedin: string };
+  /** Message on top of every page; null when there is none today. */
+  announcement: SiteAnnouncement | null;
+}
+
+export interface SiteAnnouncement extends Translated {
+  /** Changes with every edit: a visitor who closed the old message sees the new one. */
+  id: string;
+  text: string;
+  /** Path on this site or a full web address; '' = no link. */
+  linkUrl: string;
+  linkText: string;
 }
 
 /** Visitor counter: each browser counts once. */

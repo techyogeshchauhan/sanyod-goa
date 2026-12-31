@@ -31,17 +31,17 @@ export function AwardsInput({ awards, errors }: { awards: ReturnType<typeof useA
   return (
     <>
       {rows.map((r, i) => (
-        <div className="d-flex gap-2 mb-2" key={i}>
+        <div className="award-row" key={i}>
           <input className="form-control" lang="hi" value={r.hi} onChange={set(i, 'hi')} placeholder="पुरस्कार का नाम" aria-label={`Award ${i + 1}, name in Hindi`} />
           <input className="form-control" lang="en" value={r.en} onChange={set(i, 'en')} placeholder="Name in English" aria-label={`Award ${i + 1}, name in English`} />
-          <input className="form-control" inputMode="numeric" value={r.year} onChange={set(i, 'year')} placeholder="Year" aria-label={`Award ${i + 1}, year`} style={{ maxWidth: 90 }} />
-          <button type="button" className="btn btn-outline-danger" title="Remove the award" onClick={() => setRows((all) => all.filter((_, n) => n !== i))}>
-            <i className="fas fa-times"></i>
+          <input className="form-control" inputMode="numeric" value={r.year} onChange={set(i, 'year')} placeholder="Year" aria-label={`Award ${i + 1}, year`} />
+          <button type="button" className="btn btn-icon is-danger" title="Remove the award" aria-label={`Remove award ${i + 1}`} onClick={() => setRows((all) => all.filter((_, n) => n !== i))}>
+            <i className="fas fa-times" aria-hidden="true"></i>
           </button>
         </div>
       ))}
-      <button type="button" className="btn btn-sm btn-outline-secondary" onClick={() => setRows((all) => [...all, { hi: '', en: '', year: '' }])}>
-        <i className="fas fa-plus"></i> Add award
+      <button type="button" className="btn btn-sm btn-row" onClick={() => setRows((all) => [...all, { hi: '', en: '', year: '' }])}>
+        Add award
       </button>
       {messages.map((m) => <div className="invalid-feedback d-block" key={m}>{m}</div>)}
     </>
