@@ -12,7 +12,7 @@ The replica's REST API. Specification: [`../docs/08-backend-architecture.md`](..
 
 ## Run locally
 
-Requires Node 20+ and MongoDB (default `mongodb://127.0.0.1:27017/sanyod_replica`).
+Requires Node 20.19+ and MongoDB (default `mongodb://127.0.0.1:27017/sanyod_replica`).
 
 ```bash
 npm install
@@ -34,14 +34,14 @@ Without `SMTP_HOST`, emails (order confirmations, approvals, reset links) are wr
 | `npm run typecheck` | TypeScript |
 | `npm test` | Vitest + Supertest tests against `sanyod_replica_test` (dropped before and after; uploads go to a temp folder) |
 | `npm run db:init` | Create every collection and index (safe to re-run) |
-| `npm run seed` | Data from the live site: 4 books, 4 courses with 96 videos, 3 doctors, 6 programmes, settings. Copies book PDFs from `LEGACY_SITE_DIR/Books_pdf` |
+| `npm run seed` | Data from the live site: 4 books, 4 courses with 96 videos, 3 doctors, 6 programmes, settings. Copies book PDFs from `LEGACY_SITE_DIR/Books_pdf`. Safe to run again: a collection that already has content is left as it is, so changes made in the admin panel are kept. Run it before `import:legacy` and `migrate:mysql` |
 | `npm run migrate:mysql -- --file <export.sql> [--legacy-dir D:/sanyod/sanyod.in] [--dry-run]` | Import the live MySQL data and uploads (see below) |
-| `npm run import:legacy [-- --legacy-dir <dir>] [--dry-run]` | Copies every file the PHP site folder holds into storage (all book PDFs, payment screenshots, event images) with the keys `migrate:mysql` uses, and upserts the 3 programmes read from the event posters as unpublished drafts ([docs/14 D-28](../docs/14-open-questions-and-decisions.md#3-decisions-log)). In PowerShell, run `npx tsx src/scripts/import-legacy-files.ts --dry-run`: npm drops flags after `--` |
+| `npm run import:legacy [-- --legacy-dir <dir>] [--dry-run]` | Copies every file the PHP site folder holds into storage (all book PDFs, payment screenshots, event images) with the keys `migrate:mysql` uses, and adds the 3 programmes read from the event posters as unpublished drafts (existing ones are left as they are) ([docs/14 D-28](../docs/14-open-questions-and-decisions.md#3-decisions-log)). In PowerShell, run `npx tsx src/scripts/import-legacy-files.ts --dry-run`: npm drops flags after `--` |
 | `npm run create-admin` | Create or reset an admin (`--username`, `--password` ≥ 10 chars, `--role admin\|superadmin`, `--name`) |
 
 ## Files and uploads
 
-`STORAGE_DIR` (default `backend/storage`, git-ignored) has two areas:
+`STORAGE_DIR` (default `backend/storage`, git-ignored; a relative path is relative to `backend/`) has two areas:
 
 | Area | Contents | Served |
 | --- | --- | --- |

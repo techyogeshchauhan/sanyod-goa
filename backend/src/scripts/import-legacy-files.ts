@@ -1,6 +1,6 @@
 /**
  * Imports what the PHP site folder holds today, before the MySQL export arrives (docs/14 D-28).
- * Safe to re-run: files are overwritten with the same key, events are upserted by slug.
+ * Safe to re-run: files are overwritten with the same key; poster events that exist already are left as they are.
  *
  *   npm run import:legacy [-- --legacy-dir D:/sanyod/sanyod.in] [--dry-run]
  *
@@ -90,6 +90,20 @@ const POSTER_EVENTS = [
   },
 ];
 
+/** Adds the poster programmes that are missing. Existing ones may hold the admin's edits, so they are not touched. */
+export async function addPosterEvents(): Promise<number> {
+  let added = 0;
+  for (const { image, ...e } of POSTER_EVENTS) {
+    const res = await Event.updateOne(
+      { slug: e.slug },
+      { $setOnInsert: { ...e, price: 0, ctaLabel: e.category === 'online' ? 'Enroll Now' : 'Book Now', image: keyFor('events/legacy', image), isPublished: false } },
+      { upsert: true, runValidators: true },
+    );
+    added += res.upsertedCount;
+  }
+  return added;
+}
+
 async function main() {
   const { values } = parseArgs({ options: { 'legacy-dir': { type: 'string' }, 'dry-run': { type: 'boolean', default: false } } });
   const legacyDir = values['legacy-dir'] ?? env.LEGACY_SITE_DIR;
@@ -114,24 +128,18 @@ async function main() {
   }
 
   if (dryRun) {
-    log(`  events: ${POSTER_EVENTS.length} poster drafts would be upserted`);
+    log(`  events: ${POSTER_EVENTS.length} poster drafts would be added if missing`);
     return;
   }
   await connectDb(env.MONGODB_URI);
-  for (const { image, ...e } of POSTER_EVENTS) {
-    await Event.updateOne(
-      { slug: e.slug },
-      // Content is refreshed on every run; publishing stays the admin's decision.
-      { $set: { ...e, price: 0, ctaLabel: e.category === 'online' ? 'Enroll Now' : 'Book Now', image: keyFor('events/legacy', image) }, $setOnInsert: { isPublished: false } },
-      { upsert: true, runValidators: true },
-    );
-  }
-  log(`  events: ${POSTER_EVENTS.length} poster drafts upserted (unpublished)`);
+  log(`  events: ${await addPosterEvents()} of ${POSTER_EVENTS.length} poster drafts added (unpublished), the others were there already`);
 }
 
-main()
-  .catch((err: Error) => {
-    console.error(err); // eslint-disable-line no-console
-    process.exitCode = 1;
-  })
-  .finally(() => disconnectDb());
+if (require.main === module) {
+  main()
+    .catch((err: Error) => {
+      console.error(err); // eslint-disable-line no-console
+      process.exitCode = 1;
+    })
+    .finally(() => disconnectDb());
+}

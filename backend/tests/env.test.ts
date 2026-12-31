@@ -1,4 +1,5 @@
-import { describe, expect, it } from 'vitest';
+import path from 'node:path';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { withAliases } from '../src/config/env';
 
 // .env files written for other hosts use SMTP_USERNAME / SMTP_PASSWORD / SMTP_FROM.
@@ -18,5 +19,28 @@ describe('SMTP variable aliases', () => {
     const source = { SMTP_USERNAME: 'u@example.com' };
     withAliases(source);
     expect(source).toEqual({ SMTP_USERNAME: 'u@example.com' });
+  });
+});
+
+describe('STORAGE_DIR', () => {
+  const backend = path.resolve(__dirname, '..');
+  const elsewhere = path.resolve(backend, '../elsewhere');
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.resetModules();
+  });
+
+  it.each([
+    ['./storage', path.join(backend, 'storage')], // relative to backend/, whatever folder the API is started from
+    ['', path.join(backend, 'storage')],
+    [elsewhere, elsewhere],
+  ])('%j becomes an absolute folder that uploads can be saved in', async (value, expected) => {
+    vi.stubEnv('STORAGE_DIR', value);
+    vi.resetModules();
+    const { env } = await vi.importActual<typeof import('../src/config/env')>('../src/config/env');
+    const { resolveKey } = await vi.importActual<typeof import('../src/services/storage')>('../src/services/storage');
+    expect(env.STORAGE_DIR).toBe(expected);
+    expect(resolveKey('private', 'books/a.pdf')).toBe(path.join(expected, 'private', 'books', 'a.pdf'));
   });
 });

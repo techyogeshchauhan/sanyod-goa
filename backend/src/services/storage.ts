@@ -1,7 +1,8 @@
 import { randomBytes } from 'node:crypto';
-import { createReadStream, existsSync } from 'node:fs';
-import { copyFile, mkdir, rm, stat, writeFile } from 'node:fs/promises';
+import { existsSync } from 'node:fs';
+import { copyFile, mkdir, open, rm, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
+import { pipeline } from 'node:stream/promises';
 import type { Response } from 'express';
 import { env } from '../config/env';
 import { notFound } from '../utils/errors';
@@ -110,10 +111,12 @@ export async function sendPrivateFile(
     'Content-Disposition',
     `${download ? 'attachment' : 'inline'}; filename="${encodeURIComponent(name)}"; filename*=UTF-8''${encodeURIComponent(name)}`,
   );
-  await new Promise<void>((resolve, reject) => {
-    const stream = createReadStream(full);
-    stream.on('error', reject);
-    stream.on('end', resolve);
-    stream.pipe(res);
-  });
+  // Opened first, so a file that can't be read is still answered with a normal error.
+  const file = await open(full);
+  try {
+    await pipeline(file.createReadStream(), res);
+  } catch (err) {
+    // The visitor cancelled the download or closed the tab. pipeline() has closed the file.
+    if ((err as NodeJS.ErrnoException).code !== 'ERR_STREAM_PREMATURE_CLOSE') throw err;
+  }
 }

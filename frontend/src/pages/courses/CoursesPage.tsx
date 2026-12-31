@@ -68,16 +68,23 @@ export default function CoursesPage() {
           <div className="row g-4">
             {courses?.map((course) => {
               const state = stateOf(course);
+              const hasVideos = course.videoCount > 0;
               return (
                 <div className="col-md-6 col-lg-4" key={course.id}>
                   <CourseCard
                     course={course}
                     tag={state === 'owned' ? <span className="chip sage">Purchased</span> : state === 'pending' ? <span className="chip gold">Pending approval</span> : undefined}
                   >
-                    <button className="btn btn-light btn-sm view-playlist" type="button" onClick={() => onPlaylist(course)}>
-                      <i className="fa fa-play-circle text-saffron"></i> {state === 'owned' ? 'Watch' : 'View playlist'}
-                    </button>
-                    {!user ? (
+                    {hasVideos && (
+                      <button className="btn btn-light btn-sm view-playlist" type="button" onClick={() => onPlaylist(course)}>
+                        <i className="fa fa-play-circle text-saffron"></i> {state === 'owned' ? 'Watch' : 'View playlist'}
+                      </button>
+                    )}
+                    {!hasVideos ? (
+                      <Link to={`/courses/${course.slug}`} className="btn btn-outline-primary btn-sm">
+                        Details
+                      </Link>
+                    ) : !user ? (
                       <Link to="/login" className="btn btn-primary btn-sm">
                         Log in to buy
                       </Link>

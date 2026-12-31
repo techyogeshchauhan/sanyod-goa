@@ -4,6 +4,7 @@ import type { CourseSummary } from '@shared/types/course';
 import { formatRupees, previewByBytes } from '@shared/utils/text';
 
 import { FitImage } from '@/components/ui';
+import { videoCountText } from '@/utils/format';
 /** Course card: image, title, short description, price and actions. */
 export function CourseCard({
   course,
@@ -27,7 +28,7 @@ export function CourseCard({
       <div className="body">
         <div className="d-flex gap-2 flex-wrap mb-2">
           <span className="chip muted">
-            <i className="fas fa-play-circle"></i> {course.videoCount} videos
+            <i className="fas fa-play-circle"></i> {videoCountText(course.videoCount)}
           </span>
           <span className="chip muted">{course.level}</span>
         </div>

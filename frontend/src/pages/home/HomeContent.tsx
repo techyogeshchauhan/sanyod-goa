@@ -157,7 +157,7 @@ export default function HomeContent({ courses, loggedIn }: { courses?: HomeCours
                 <div className="col-md-6 col-lg-4" key={c.id}>
                   <CourseCard course={c} tag={<span className="chip solid">NEW</span>}>
                     <Link to={`/courses/${c.slug}`} className="btn btn-primary btn-sm">
-                      Enroll now
+                      {c.videoCount > 0 ? 'Enroll now' : 'View details'}
                     </Link>
                   </CourseCard>
                 </div>
@@ -175,7 +175,7 @@ export default function HomeContent({ courses, loggedIn }: { courses?: HomeCours
                 <div className="col-md-6 col-lg-4" key={c.id}>
                   <CourseCard course={c} tag={<span className="chip">POPULAR</span>}>
                     <Link to={`/courses/${c.slug}`} className="btn btn-primary btn-sm">
-                      Enroll now
+                      {c.videoCount > 0 ? 'Enroll now' : 'View details'}
                     </Link>
                   </CourseCard>
                 </div>

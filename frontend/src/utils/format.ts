@@ -27,6 +27,11 @@ export function dateTime(iso: string | null | undefined): string {
   return new Date(iso).toLocaleString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
 }
 
+/** "16 videos". A course without videos can't be bought yet (the API refuses it). */
+export function videoCountText(count: number): string {
+  return count > 0 ? `${count} ${count === 1 ? 'video' : 'videos'}` : 'Videos coming soon';
+}
+
 /** "10:00" from seconds. */
 export function duration(sec: number | null | undefined): string {
   const s = sec ?? 600;

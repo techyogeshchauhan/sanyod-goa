@@ -2,7 +2,9 @@ import path from 'node:path';
 import dotenv from 'dotenv';
 import { z } from 'zod';
 
-dotenv.config({ path: path.resolve(__dirname, '../../.env'), quiet: true });
+const BACKEND_DIR = path.resolve(__dirname, '../..');
+
+dotenv.config({ path: path.join(BACKEND_DIR, '.env'), quiet: true });
 
 const bool = z
   .enum(['true', 'false', '1', '0'])
@@ -42,8 +44,14 @@ const envSchema = z.object({
   MAX_IMAGE_UPLOAD_MB: z.coerce.number().positive().default(5),
   MAX_PDF_UPLOAD_MB: z.coerce.number().positive().default(50),
 
-  /** Uploaded files: <dir>/public (served at /media) and <dir>/private (PDFs, screenshots, CVs). */
-  STORAGE_DIR: z.string().default(path.resolve(__dirname, '../../storage')),
+  /**
+   * Uploaded files: <dir>/public (served at /media) and <dir>/private (PDFs, screenshots, CVs).
+   * Always absolute here; a relative value such as ./storage is relative to backend/.
+   */
+  STORAGE_DIR: z
+    .string()
+    .optional()
+    .transform((v) => path.resolve(BACKEND_DIR, v?.trim() || 'storage')),
   /** The old PHP site folder (e.g. D:/sanyod.in); seed/migration copy book PDFs and uploads from it. */
   LEGACY_SITE_DIR: z.string().optional().transform((v) => v || undefined),
 

@@ -2,6 +2,7 @@ import { randomInt } from 'node:crypto';
 import type { Types } from 'mongoose';
 import { Book } from '../models/Book';
 import { Course } from '../models/Course';
+import { CourseVideo } from '../models/CourseVideo';
 import { Entitlement } from '../models/Entitlement';
 import { Order } from '../models/Order';
 import { Payment, type PaymentDoc } from '../models/Payment';
@@ -44,6 +45,9 @@ async function priceItem(itemType: ItemType, slug: string) {
   if (itemType === 'course') {
     const course = await Course.findOne({ slug, isPublished: true });
     if (!course) throw notFound('Course not found');
+    if (!(await CourseVideo.exists({ course: course._id, isPublished: true }))) {
+      throw badRequest('This course has no videos yet, so it is not available for purchase.');
+    }
     return { item: course._id, title: course.title, amount: course.price };
   }
   const book = await Book.findOne({ slug, isPublished: true });

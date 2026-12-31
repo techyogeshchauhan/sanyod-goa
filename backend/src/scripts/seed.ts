@@ -1,5 +1,6 @@
 /**
- * Seeds data visible on the live site (docs/09 Part C). Idempotent: upserts by legacyId / slug.
+ * Seeds data visible on the live site (docs/09 Part C). Safe to run again: a collection that already has
+ * content is left as it is, so changes made in the admin panel are kept.
  * With LEGACY_SITE_DIR set, also copies the book PDFs from <dir>/Books_pdf into private storage.
  * Usage: npm run seed
  */
@@ -20,80 +21,58 @@ import courses from './seed-data/courses.json';
 import doctors from './seed-data/doctors.json';
 import events from './seed-data/events.json';
 
+/**
+ * The seed only fills empty collections. Once a collection has content it belongs to the admin panel: adding
+ * "missing" items later would bring back whatever the admin deleted or replaced.
+ * Each function returns the number of items added.
+ */
+const isEmpty = async (m: { exists: (filter: object) => PromiseLike<unknown> }) => !(await m.exists({}));
+
 export async function seedCourses(): Promise<number> {
-  for (const c of courses) {
-    await Course.updateOne(
-      { legacyId: c.legacyId },
-      {
-        $set: {
-          slug: c.slug,
-          title: c.title,
-          description: c.description,
-          image: c.image,
-          price: c.price,
-          discountPercent: c.discountPercent,
-          videoCount: c.videoCount,
-          popularRank: c.popularRank,
-          isPublished: true,
-        },
-        $setOnInsert: { legacyId: c.legacyId, createdAt: new Date(c.createdAt) },
-      },
-      { upsert: true, timestamps: false },
-    );
-  }
-  return courses.length;
+  if (!(await isEmpty(Course))) return 0;
+  return (await Course.insertMany(courses.map((c) => ({ ...c, createdAt: new Date(c.createdAt), isPublished: true })))).length;
 }
 
 /** Videos captured from course_details.php (YouTube IDs, titles, order). */
 export async function seedCourseVideos(): Promise<number> {
-  const byLegacy = new Map((await Course.find({}, 'legacyId')).map((c) => [c.legacyId, c._id]));
+  const seeded = await Course.find({ legacyId: { $ne: null } }, 'legacyId');
+  const byLegacy = new Map(seeded.map((c) => [c.legacyId, c._id]));
   let n = 0;
-  for (const v of courseVideos) {
-    const course = byLegacy.get(v.courseLegacyId);
-    if (!course) continue;
-    await CourseVideo.updateOne(
-      { course, sortOrder: v.sortOrder },
-      { $set: { title: v.title, youtubeId: v.youtubeId, isFree: v.isFree, durationSec: v.durationSec, isPublished: true } },
-      { upsert: true, runValidators: true },
-    );
-    n++;
+  if (await isEmpty(CourseVideo)) {
+    const docs = courseVideos.flatMap(({ courseLegacyId, ...v }) => {
+      const course = byLegacy.get(courseLegacyId);
+      return course ? [{ ...v, course, isPublished: true }] : [];
+    });
+    n = (await CourseVideo.insertMany(docs)).length;
   }
   for (const id of byLegacy.values()) {
-    await Course.updateOne({ _id: id }, { $set: { videoCount: await CourseVideo.countDocuments({ course: id, isPublished: true }) } });
+    const videoCount = await CourseVideo.countDocuments({ course: id, isPublished: true });
+    await Course.updateOne({ _id: id }, { $set: { videoCount } }, { timestamps: false });
   }
   return n;
 }
 
 /** Books 27, 28 and 30 have no price yet: their detail pages need a login, so the price wasn't captured. */
 export async function seedBooks(): Promise<number> {
-  for (const { legacyId, pdf, ...b } of books) {
-    // Keep a PDF that is already in storage; copy it from the old site when available.
-    const copied = env.LEGACY_SITE_DIR ? await importFile('private', pdf, path.join(env.LEGACY_SITE_DIR, pdf)) : null;
-    await Book.updateOne(
-      { legacyId },
-      { $set: { ...b, isPublished: true, ...(copied ? { pdf: copied } : {}) }, $setOnInsert: copied ? {} : { pdf } },
-      { upsert: true, runValidators: true },
-    );
+  const added = (await isEmpty(Book)) ? (await Book.insertMany(books.map((b) => ({ ...b, isPublished: true })))).length : 0;
+  // Copied on every run, because the old site folder may only become available later. A PDF uploaded in the
+  // admin panel has a different key and stays in use.
+  if (env.LEGACY_SITE_DIR) {
+    for (const { legacyId, pdf } of books) {
+      if (await Book.exists({ legacyId, pdf })) await importFile('private', pdf, path.join(env.LEGACY_SITE_DIR, pdf));
+    }
   }
-  return books.length;
+  return added;
 }
 
 export async function seedDoctors(): Promise<number> {
-  for (const { slug, ...d } of doctors) {
-    await Doctor.updateOne({ slug }, { $set: { ...d, isActive: true } }, { upsert: true, runValidators: true });
-  }
-  return doctors.length;
+  if (!(await isEmpty(Doctor))) return 0;
+  return (await Doctor.insertMany(doctors.map((d) => ({ ...d, isActive: true })))).length;
 }
 
 export async function seedEvents(): Promise<number> {
-  for (const { legacyId, startDate, ...e } of events) {
-    await Event.updateOne(
-      { legacyId },
-      { $set: { ...e, startDate: startDate ? new Date(startDate) : null, isPublished: true } },
-      { upsert: true, runValidators: true },
-    );
-  }
-  return events.length;
+  if (!(await isEmpty(Event))) return 0;
+  return (await Event.insertMany(events.map((e) => ({ ...e, startDate: e.startDate ? new Date(e.startDate) : null, isPublished: true })))).length;
 }
 
 async function main() {
@@ -108,7 +87,11 @@ async function main() {
     events: await seedEvents(),
   };
   // eslint-disable-next-line no-console
-  console.log(`Seeded ${Object.entries(counts).map(([k, n]) => `${n} ${k}`).join(', ')}.`);
+  console.log(`Added ${Object.entries(counts).map(([k, n]) => `${n} ${k}`).join(', ')}.`);
+  if (Object.values(counts).includes(0)) {
+    // eslint-disable-next-line no-console
+    console.log('0 means there was content already; it was left as it is.');
+  }
   if (!env.LEGACY_SITE_DIR) {
     // eslint-disable-next-line no-console
     console.log('LEGACY_SITE_DIR is not set: book PDFs were not copied into storage.');

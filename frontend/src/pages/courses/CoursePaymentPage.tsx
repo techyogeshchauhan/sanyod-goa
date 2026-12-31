@@ -5,7 +5,7 @@ import { formatRupees } from '@shared/utils/text';
 import { courseDetailApi, paymentsApi, settingsApi } from '@/api/catalog';
 import { ApiError } from '@/api/client';
 import { PageError } from '@/components/common/PageState';
-import { FitImage, Spinner } from '@/components/ui';
+import { EmptyState, FitImage, Spinner } from '@/components/ui';
 import { useAuth } from '@/providers/AuthProvider';
 import NotFoundPage from '@/pages/NotFoundPage';
 
@@ -32,6 +32,22 @@ export default function CoursePaymentPage() {
   if (error instanceof ApiError && error.status === 404) return <NotFoundPage />;
   if (error || !data) return <PageError error={error} />;
   const { course, purchase } = data;
+  if (course.videoCount === 0 && !purchase?.canWatch && purchase?.status !== 'pending') {
+    return (
+      <section className="section">
+        <div className="container">
+          <EmptyState icon="fa fa-clock" title="This course is coming soon" text="You can buy it once its videos are added. Please do not send any payment yet.">
+            <Link to={`/courses/${course.slug}`} className="btn btn-light">
+              Course details
+            </Link>
+            <Link to="/courses" className="btn btn-primary">
+              Browse courses
+            </Link>
+          </EmptyState>
+        </div>
+      </section>
+    );
+  }
   const amount = formatRupees(course.price, false);
   const upi = settings?.upiIdDefault ?? '';
   const qr = settings?.qrImageCourses ?? '';

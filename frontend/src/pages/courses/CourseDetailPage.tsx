@@ -11,7 +11,7 @@ import { PageError } from '@/components/common/PageState';
 import { FitImage, Spinner } from '@/components/ui';
 import { useAuth } from '@/providers/AuthProvider';
 import NotFoundPage from '@/pages/NotFoundPage';
-import { duration, nl2lines } from '@/utils/format';
+import { duration, nl2lines, videoCountText } from '@/utils/format';
 
 /** Course details (course_details.php). */
 export default function CourseDetailPage() {
@@ -36,6 +36,8 @@ export default function CourseDetailPage() {
   const priceText = formatRupees(course.price);
   const goPay = () => navigate(`/courses/${course.slug}/payment`);
   const shown = showAll ? videos : videos?.slice(0, 12);
+  /** Nothing to sell yet. A customer who has already paid keeps the normal buttons. */
+  const comingSoon = course.videoCount === 0 && !purchase?.canWatch && purchase?.status !== 'pending';
 
   async function onBuy() {
     if (await confirmPurchase(course.title, priceText, course.videoCount)) goPay();
@@ -72,7 +74,7 @@ export default function CourseDetailPage() {
               <ul className="meta-list mt-3">
                 <li>
                   <i className="fa fa-play-circle"></i>
-                  {course.videoCount} videos
+                  {videoCountText(course.videoCount)}
                 </li>
                 <li>
                   <i className="fa fa-infinity"></i>Lifetime access
@@ -114,7 +116,7 @@ export default function CourseDetailPage() {
               <div className="card-flat">
                 <div className="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
                   <h2 className="h4 mb-0">Course content</h2>
-                  <span className="text-muted small">{course.videoCount} videos</span>
+                  {course.videoCount > 0 && <span className="text-muted small">{videoCountText(course.videoCount)}</span>}
                 </div>
                 {videos && videos.length === 0 && <p className="text-muted mb-0">Videos will be added soon.</p>}
                 <div className="d-grid gap-1">
@@ -168,7 +170,14 @@ export default function CourseDetailPage() {
                 <p className="small text-muted">One-time payment. No recurring charges.</p>
 
                 <div className="d-grid gap-2 mb-3">
-                  {!user ? (
+                  {comingSoon ? (
+                    <>
+                      <button type="button" className="btn btn-secondary btn-lg" disabled>
+                        <i className="fa fa-clock"></i> Coming soon
+                      </button>
+                      <p className="small text-muted mb-0">You can buy this course once its videos are added.</p>
+                    </>
+                  ) : !user ? (
                     <>
                       <Link to="/login" state={{ from: { pathname: `/courses/${course.slug}` } }} className="btn btn-primary btn-lg">
                         <i className="fa fa-shopping-cart"></i> Log in to purchase
@@ -207,11 +216,13 @@ export default function CourseDetailPage() {
                   )}
                 </div>
                 {purchase?.status === 'rejected' && !purchase.canWatch && (
-                  <div className="alert alert-danger small">Your previous payment could not be verified. You can submit the payment again.</div>
+                  <div className="alert alert-danger small">
+                    Your previous payment could not be verified.{!comingSoon && ' You can submit the payment again.'}
+                  </div>
                 )}
                 <h3 className="h6 mt-4 mb-3">What you'll get</h3>
                 <ul className="check-list small">
-                  <li>Full lifetime access to all {course.videoCount} videos</li>
+                  <li>Full lifetime access to all {course.videoCount > 1 && course.videoCount} videos</li>
                   <li>Downloadable resources and exercises</li>
                   <li>Certificate of completion</li>
                   <li>Q&amp;A support from instructors</li>
@@ -236,11 +247,17 @@ export default function CourseDetailPage() {
         ) : (
           <>
             <div className="min-w-0">
-              <span className="cta-label">{purchase?.status === 'pending' ? 'Payment pending approval' : 'One-time payment'}</span>
+              <span className="cta-label">
+                {purchase?.status === 'pending' ? 'Payment pending approval' : comingSoon ? 'Videos coming soon' : 'One-time payment'}
+              </span>
               <span className="price">{priceText}</span>
               {course.discountPercent > 0 && <span className="price-old ms-2">{formatRupees(course.originalPrice, false)}</span>}
             </div>
-            {!user ? (
+            {comingSoon ? (
+              <button type="button" className="btn btn-secondary" disabled>
+                Coming soon
+              </button>
+            ) : !user ? (
               <Link to="/login" state={{ from: { pathname: `/courses/${course.slug}` } }} className="btn btn-primary">
                 <i className="fa fa-shopping-cart"></i> Log in to buy
               </Link>

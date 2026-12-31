@@ -2,6 +2,7 @@ import type { Express } from 'express';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { Admin } from '../src/models/Admin';
 import { Book } from '../src/models/Book';
+import { Course } from '../src/models/Course';
 import { EventBooking } from '../src/models/EventBooking';
 import { Payment } from '../src/models/Payment';
 import { getSettings } from '../src/models/Settings';
@@ -47,6 +48,7 @@ const ITEMS = {
   pdf: { itemType: 'book_pdf', itemSlug: 'patience-in-life' },
   hardcopy: { itemType: 'book_hardcopy', itemSlug: 'patience-in-life', shippingAddress: address },
   course: { itemType: 'course', itemSlug: 'emotional-command', paymentMethod: 'upi' },
+  emptyCourse: { itemType: 'course', itemSlug: 'audio-book-dhairya', paymentMethod: 'upi' },
 };
 
 async function buy(c: Client, item: keyof typeof ITEMS, upiTransactionId: string) {
@@ -83,6 +85,22 @@ describe('deactivated users', () => {
     await patchAdmin(`/api/admin/users/${user?._id}`, { isActive: true }).expect(200);
     await c.post('/api/auth/login', { email: 'deactivated@example.com', password: 'secret123' }).expect(200);
     expect(await videoIds(c)).toBe(16);
+  });
+});
+
+describe('a course without videos', () => {
+  it('cannot be bought until the admin publishes a video', async () => {
+    const c = await customer('empty.course@example.com');
+    const course = await Course.findOne({ slug: 'audio-book-dhairya' });
+    expect((await buy(c, 'emptyCourse', 'EMPTY0000001')).status).toBe(400);
+
+    const input = { title: 'Chapter 1', youtube: 'Aye-26h2v4s', isPublished: false };
+    const video = await admin.post(`/api/admin/courses/${course?._id}/videos`, input).expect(201);
+    expect((await buy(c, 'emptyCourse', 'EMPTY0000001')).status).toBe(400); // hidden videos don't count
+    expect(await Payment.countDocuments({ upiTransactionId: 'EMPTY0000001' })).toBe(0);
+
+    await patchAdmin(`/api/admin/videos/${video.body.data.id}`, { ...input, isPublished: true }).expect(200);
+    expect((await buy(c, 'emptyCourse', 'EMPTY0000001')).status).toBe(201);
   });
 });
 

@@ -13,7 +13,7 @@ The replica's web client: the public SANYOD website and (later) the `/admin` pan
 
 ## Run locally
 
-Requires Node 20+ and the backend running on port 4000 (see [`../backend/README.md`](../backend/README.md)).
+Requires Node 20.19+ and the backend running on port 4000 (see [`../backend/README.md`](../backend/README.md)).
 
 ```bash
 npm install
