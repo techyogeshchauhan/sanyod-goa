@@ -47,6 +47,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     await authApi.logout().catch(() => undefined);
     setUser(null);
     queryClient.removeQueries({ predicate: (q) => q.queryKey[0] !== ME_QUERY_KEY[0] });
+    // react-query tells the page in a timeout of 0 ms. Without waiting for it, the login page opened next still
+    // sees the user and sends them back to the home page (GuestOnly).
+    await new Promise((resolve) => window.setTimeout(resolve));
   }, [queryClient, setUser]);
 
   const value = useMemo<AuthContextValue>(
