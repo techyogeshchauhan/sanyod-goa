@@ -93,6 +93,18 @@ export interface BookPurchaseStatus {
   canRead: boolean;
 }
 
+/** One choice of a filter in the Spiritual Library. */
+export interface BookFilter extends Translated {
+  value: string;
+  label: string;
+  /** Published books with this value. */
+  count: number;
+}
+export interface BookFilters {
+  categories: BookFilter[];
+  languages: BookFilter[];
+}
+
 export interface BookDetailResponse {
   book: BookDetail;
   payTo: { pdf: PayTo; hardcopy: PayTo };

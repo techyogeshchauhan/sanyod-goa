@@ -111,9 +111,9 @@ export default function SpiritualLibraryPage() {
         {!filtersLoading && filters?.categories.length === 0 && <EmptyState icon="fas fa-book" title={t('library.byCategory.emptyTitle')} text={t('library.byCategory.emptyText')} />}
         <div className="row g-3 g-md-4 grid-compact">
           {filters?.categories.map((item) => (
-            <div className="col-6 col-lg-3" key={item}>
-              <FeatureCard icon="fas fa-book" title={item} text={t('library.byCategory.count', { count: books?.filter((book) => book.category === item).length ?? 0 })} tone="indigo">
-                <button type="button" className="btn btn-light btn-sm mt-2" onClick={() => { setCategory(item); setApplied({ category: item }); }}>
+            <div className="col-6 col-lg-3" key={item.value}>
+              <FeatureCard icon="fas fa-book" title={item.label} text={t('library.byCategory.count', { count: item.count })} tone="indigo">
+                <button type="button" className="btn btn-light btn-sm mt-2" onClick={() => { setCategory(item.value); setApplied({ category: item.value }); }}>
                   {t('library.byCategory.open')} <i className="fas fa-arrow-right ms-1"></i>
                 </button>
               </FeatureCard>
@@ -160,14 +160,14 @@ export default function SpiritualLibraryPage() {
               <label className="form-label" htmlFor="library-category">{t('library.search.category')}</label>
               <select id="library-category" className="form-select" value={category} onChange={(e) => setCategory(e.target.value)}>
                 <option value="">{t('library.search.allCategories')}</option>
-                {filters?.categories.map((item) => <option key={item} value={item}>{item}</option>)}
+                {filters?.categories.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}
               </select>
             </div>
             <div className="col-md-6">
               <label className="form-label" htmlFor="library-language">{t('library.search.language')}</label>
               <select id="library-language" className="form-select" value={language} onChange={(e) => setLanguage(e.target.value)}>
                 <option value="">{t('library.search.allLanguages')}</option>
-                {filters?.languages.map((item) => <option key={item} value={item}>{item}</option>)}
+                {filters?.languages.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}
               </select>
             </div>
           </div>

@@ -86,6 +86,28 @@ describe('saving both languages', () => {
     expect((await request(app).get('/api/books/gita').expect(200)).body.data.book.i18n).toEqual(book);
   });
 
+  it('finds books and names the library filters in both languages', async () => {
+    const add = (title: string, category: string, i18n?: unknown) =>
+      form('post', '/api/admin/books', { title, category, language: 'Hindi', isPublished: 'true', ...(i18n ? { i18n: JSON.stringify(i18n) } : {}) }, 'cover').expect(201);
+    await add('Breath', 'Yoga');
+    await add('Posture', 'Yoga', { hi: { title: 'आसन', category: 'योग', language: 'हिन्दी' } });
+    await add('Reason', 'Philosophy');
+
+    const titles = async (query: string) =>
+      (await request(app).get(`/api/books?${query}`).expect(200)).body.data.map((book: { title: string }) => book.title).sort();
+    expect(await titles(`q=${encodeURIComponent('आसन')}`)).toEqual(['Posture']);
+    expect(await titles('q=posture')).toEqual(['Posture']);
+
+    const filters = (await request(app).get('/api/books/filters').expect(200)).body.data;
+    expect(filters.categories).toEqual([
+      { value: 'Philosophy', label: 'Philosophy', count: 1 },
+      { value: 'Yoga', label: 'Yoga', count: 2, i18n: { hi: { label: 'योग' } } },
+    ]);
+    expect(filters.languages).toEqual([{ value: 'Hindi', label: 'Hindi', count: 3, i18n: { hi: { label: 'हिन्दी' } } }]);
+    // The value, not the label, selects the books.
+    expect(await titles('category=Yoga')).toEqual(['Breath', 'Posture']);
+  });
+
   it('refuses unknown languages, unknown fields and broken data', async () => {
     const fields = { title: 'X', price: '10' };
     for (const bad of ['{', '[]', '{"fr":{"title":"X"}}', '{"hi":{"price":"1"}}', `{"hi":{"title":"${'x'.repeat(201)}"}}`]) {

@@ -17,7 +17,8 @@
     "security:remediate-passwords": "tsx src/scripts/remediate-legacy-passwords.ts",
     "import:legacy": "tsx src/scripts/import-legacy-files.ts",
     "seed": "tsx src/scripts/seed.ts",
-    "seed:topics": "tsx src/scripts/seed-topics.ts"
+    "seed:topics": "tsx src/scripts/seed-topics.ts",
+    "seed:translations": "tsx src/scripts/seed-translations.ts"
   },
   "engines": {
     "node": ">=20"

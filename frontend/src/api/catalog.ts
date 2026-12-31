@@ -2,6 +2,7 @@ import type { ConsultationInput, EventBookingInput } from '@shared/schemas/purch
 import type {
   Address,
   BookDetailResponse,
+  BookFilters,
   BookSummary,
   ConsultationSummary,
   CourseDetailResponse,
@@ -42,7 +43,7 @@ export const settingsApi = {
 export const booksApi = {
   list: (params?: { q?: string; category?: string; language?: string; featured?: boolean }) =>
     unwrap<BookSummary[]>(api.get('/books', { params })),
-  filters: () => unwrap<{ categories: string[]; languages: string[] }>(api.get('/books/filters')),
+  filters: () => unwrap<BookFilters>(api.get('/books/filters')),
   get: (slug: string) => unwrap<BookDetailResponse>(api.get(`/books/${encodeURIComponent(slug)}`)),
 };
 

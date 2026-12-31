@@ -42,6 +42,7 @@ Validation: `name` 2–100; `email` valid; `password` ≥ 6 (UI rule); `confirmP
 | Method | Path | Auth | Response | Notes |
 | --- | --- | --- | --- | --- |
 | GET | `/books` | Public | `[{ id, legacyId, slug, title, cover }]` | Published, sorted |
+| GET | `/books/filters` | Public | `{ categories, languages }`, each `[{ value, label, count, i18n? }]` | Spiritual Library. `value` goes into `?category=` / `?language=`; the label exists in both languages. `?q=` on `/books` searches the texts of both languages |
 | GET | `/books/:slug` | User | `{ id, slug, title, author, description, pages, publishedYear, rating, reviewCount, cover, pricePdf, priceHardcopy, hardcopyAvailable }` | Live requires login |
 | GET | `/books/:id/purchase-status` | User | `{ pdf: 'not_purchased'\|'pending'\|'approved'\|'rejected', hardcopy: …, order?: { orderNumber, status } }` | Latest payment per type |
 
