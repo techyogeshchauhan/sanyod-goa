@@ -16,6 +16,7 @@ import { canPay } from '../../shared/utils/upi';
 import { sendMailInBackground } from '../../services/email/mailer';
 import { adminNotificationEmail } from '../../services/email/templates/adminNotification';
 import { eventBookingEmail } from '../../services/email/templates/orders';
+import { langOf, rememberLang, textIn } from '../../services/language';
 import { browserCache, cached } from '../../services/cache';
 import { payToForEvent } from '../../services/payTo';
 import { adminNotifyAddress } from '../../services/purchases';
@@ -147,20 +148,27 @@ eventBookingsRouter.post(
     }
 
     const status = saved.status ?? 'pending';
-    const info = {
-      eventTitle: event.title,
-      dateText: event.dateText ?? '',
-      timeText: event.timeText ?? '',
-      location: event.location ?? '',
-      amount: event.price,
-      transactionId: transactionId ?? '',
-    };
-    // To the account, not the typed address: anyone could have emails sent to a stranger.
-    sendMailInBackground(eventBookingEmail({ to: sessionUser(req).email, name: input.name, status, joinUrl: event.joinUrl ?? '', ...info }));
+    const lang = langOf(req);
+    rememberLang(sessionUser(req).id, lang);
+    sendMailInBackground(
+      eventBookingEmail({
+        to: sessionUser(req).email, // not the typed address: anyone could have emails sent to a stranger
+        name: input.name,
+        lang,
+        status,
+        joinUrl: event.joinUrl ?? '',
+        eventTitle: textIn(event, 'title', lang),
+        dateText: textIn(event, 'dateText', lang),
+        timeText: textIn(event, 'timeText', lang),
+        location: textIn(event, 'location', lang),
+        amount: event.price,
+        transactionId: transactionId ?? '',
+      }),
+    );
     sendMailInBackground(
       adminNotificationEmail(await adminNotifyAddress(), `New event booking - ${event.title}`, {
         Event: event.title,
-        Date: `${info.dateText} ${info.timeText}`,
+        Date: `${event.dateText ?? ''} ${event.timeText ?? ''}`,
         Name: input.name,
         Email: input.email,
         Phone: input.phone,

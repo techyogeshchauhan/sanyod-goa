@@ -88,7 +88,7 @@ export default function HomeContent({ courses, loggedIn }: { courses?: HomeCours
             </div>
             <div className="col-md-5">
               <div className="hero-visual">
-                <img src={optimizedSrc('/images/SanYod.jpg')} alt={t('hero.imageAlt')} width={853} height={1280} fetchPriority="high" />
+                <img src={optimizedSrc('/images/SanYod.jpg')} alt={t('hero.imageAlt')} width={853} height={1280} {...{ fetchpriority: 'high' }} />
               </div>
             </div>
           </div>

@@ -20,8 +20,10 @@ import {
 } from '../../shared/schemas/admin';
 import type { AdminBooking, AdminConsultation, AdminDoctor, AdminEvent, UserRef } from '../../shared/types/admin';
 import type { BookingStatus, ConsultationStatus } from '../../shared/types/catalog';
+import type { Lang } from '../../shared/utils/i18n';
 import { sendMailInBackground } from '../../services/email/mailer';
 import { consultationStatusEmail, eventBookingEmail } from '../../services/email/templates/orders';
+import { textIn } from '../../services/language';
 import { deleteStored, publicUrl, saveUpload, sendPrivateFile } from '../../services/storage';
 import { assertTransactionNotAccepted } from '../../services/transactionIds';
 import { asyncHandler } from '../../utils/asyncHandler';
@@ -37,6 +39,8 @@ const userRef = (u: unknown): UserRef | null => {
   const v = u as { _id: Types.ObjectId; name: string; email: string };
   return { id: String(v._id), name: v.name, email: v.email };
 };
+/** Language for an email to the customer who made a (populated) request. */
+const langOfUser = (user: unknown): Lang => (user as { lang?: Lang } | null | undefined)?.lang ?? 'en';
 
 // ---- Doctors ----------------------------------------------------------------------
 
@@ -230,7 +234,7 @@ servicesRouter.patch(
   validate({ params: idParamSchema, body: updateConsultationSchema }),
   asyncHandler(async (req, res) => {
     const { status, adminNotes, notify } = req.body as { status: ConsultationStatus; adminNotes?: string; notify?: boolean };
-    const c = await Consultation.findById(req.params.id).populate('doctor', 'name').populate('user', 'name email');
+    const c = await Consultation.findById(req.params.id).populate('doctor', 'name i18n').populate('user', 'name email lang');
     if (!c) throw notFound('Consultation not found');
     const changed = c.status !== status;
     c.status = status;
@@ -238,8 +242,9 @@ servicesRouter.patch(
     if (adminNotes !== undefined) c.adminNotes = adminNotes || undefined;
     await c.save();
     if (changed && notify !== false && status !== 'pending') {
-      const doctorName = (c.doctor as unknown as { name?: string } | null)?.name ?? '';
-      sendMailInBackground(consultationStatusEmail({ to: c.patientEmail, name: c.patientName, doctorName, status }));
+      const lang = langOfUser(c.user);
+      const doctorName = textIn(c.doctor as unknown as DoctorDoc | null, 'name', lang);
+      sendMailInBackground(consultationStatusEmail({ to: c.patientEmail, name: c.patientName, lang, doctorName, status }));
     }
     await audit(req, 'consultation.update', 'Consultation', c._id, { status });
     res.json({ data: toAdminConsultation(c) });
@@ -444,7 +449,7 @@ servicesRouter.patch(
   validate({ params: idParamSchema, body: updateBookingSchema }),
   asyncHandler(async (req, res) => {
     const { status, notify } = req.body as { status: BookingStatus; notify?: boolean };
-    const b = await EventBooking.findById(req.params.id).populate('event', '+joinUrl').populate('user', 'name email');
+    const b = await EventBooking.findById(req.params.id).populate('event', '+joinUrl').populate('user', 'name email lang');
     if (!b) throw notFound('Booking not found');
     const previous = b.status;
     if (status === 'confirmed' && previous !== 'confirmed' && b.upiTransactionId) await assertTransactionNotAccepted(b.upiTransactionId, b._id);
@@ -459,14 +464,16 @@ servicesRouter.patch(
       // Never below 0 (the count can also be edited by hand).
       else if (previous === 'confirmed') await Event.updateOne({ _id: ev._id, enrolledCount: { $gt: 0 } }, { $inc: { enrolledCount: -1 } });
       if (notify !== false && status !== 'pending') {
+        const lang = langOfUser(b.user);
         sendMailInBackground(
           eventBookingEmail({
             to: b.email,
             name: b.name,
-            eventTitle: ev.title,
-            dateText: ev.dateText ?? '',
-            timeText: ev.timeText ?? '',
-            location: ev.location ?? '',
+            lang,
+            eventTitle: textIn(ev, 'title', lang),
+            dateText: textIn(ev, 'dateText', lang),
+            timeText: textIn(ev, 'timeText', lang),
+            location: textIn(ev, 'location', lang),
             amount: b.amount,
             transactionId: b.upiTransactionId ?? '',
             joinUrl: ev.joinUrl ?? '',

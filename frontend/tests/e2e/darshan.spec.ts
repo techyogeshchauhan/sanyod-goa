@@ -5,7 +5,8 @@ import type { TopicDetail, TopicSummary } from '../../../backend/src/shared/type
 
 async function topics(page: Page): Promise<TopicSummary[]> {
   const res = await page.request.get('/api/topics/darshan');
-  return ((await res.json()) as { data: TopicSummary[] }).data;
+  // Without the ones the admin tests create and delete at the same time.
+  return ((await res.json()) as { data: TopicSummary[] }).data.filter((t) => !t.slug.startsWith('e2e-'));
 }
 
 test('the Darshan page lists every topic, and each opens without errors', async ({ page }) => {

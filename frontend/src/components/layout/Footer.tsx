@@ -86,7 +86,7 @@ export function Footer() {
               <span>
                 <span className="brand-name text-white">{SITE.name}</span>
                 <span className="brand-tagline" style={{ color: '#9a93a3' }}>
-                  {SITE.tagline}
+                  {t('tagline')}
                 </span>
               </span>
             </Link>

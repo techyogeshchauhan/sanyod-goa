@@ -11,6 +11,7 @@ import type { ConsultationSummary } from '../../shared/types/catalog';
 import { sendMailInBackground } from '../../services/email/mailer';
 import { adminNotificationEmail } from '../../services/email/templates/adminNotification';
 import { consultationReceivedEmail } from '../../services/email/templates/orders';
+import { langOf, rememberLang, textIn } from '../../services/language';
 import { browserCache, cached } from '../../services/cache';
 import { adminNotifyAddress } from '../../services/purchases';
 import { sendPrivateFile } from '../../services/storage';
@@ -84,13 +85,16 @@ consultationsRouter.post(
       additionalNotes: input.additionalNotes,
       consentAccepted: true,
     });
+    const lang = langOf(req);
+    rememberLang(user.id, lang);
     sendMailInBackground(
       consultationReceivedEmail({
         to: user.email, // not the typed address: anyone could have emails sent to a stranger
         name: input.patientName,
-        doctorName: doctor.name,
+        lang,
+        doctorName: textIn(doctor, 'name', lang),
         date: input.appointmentDate,
-        time: PREFERRED_TIME_LABELS[input.preferredTime],
+        time: input.preferredTime,
       }),
     );
     sendMailInBackground(

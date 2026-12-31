@@ -1,220 +1,185 @@
-import { env } from '../../../config/env';
+import type { PREFERRED_TIMES } from '../../../shared/constants';
+import type { OrderStatus } from '../../../shared/types/catalog';
+import type { Lang } from '../../../shared/utils/i18n';
 import { formatRupees } from '../../../shared/utils/text';
 import type { MailMessage } from '../mailer';
-import { emailLayout, escapeHtml } from './layout';
+import { emailLayout, escapeHtml, pageUrl } from './layout';
+import { emailTexts, type EmailTexts } from './texts';
 
-// Customer emails for purchases, consultations and bookings. Wording follows the PHP
-// sendOrderNotification() emails (books_details.php), with SANYOD's own contact details.
+// Customer emails for purchases, consultations and bookings, in the customer's language (texts.ts).
+// Layout and English wording follow the PHP sendOrderNotification() emails (books_details.php).
 
-const site = () => env.APP_URL.replace(/\/$/, '');
-const fmtDate = (d: Date) =>
-  d.toLocaleString('en-US', { month: 'long', day: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Kolkata' });
+const LOCALE: Record<Lang, string> = { en: 'en-US', hi: 'hi-IN' };
+const fmtDateTime = (d: Date, lang: Lang) =>
+  d.toLocaleString(LOCALE[lang], { month: 'long', day: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Kolkata' });
+const fmtDate = (d: Date, lang: Lang) => d.toLocaleDateString(LOCALE[lang], { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'Asia/Kolkata' });
 
 const box = (color: string, html: string) =>
   `<div style="background: #fff; padding: 20px; border-radius: 5px; margin: 20px 0; border-left: 4px solid ${color};">${html}</div>`;
-const notice = (bg: string, border: string, html: string) =>
-  `<div style="background: ${bg}; border: 1px solid ${border}; padding: 15px; border-radius: 5px; margin: 15px 0;">${html}</div>`;
+const notice = (bg: string, border: string, title: string, html: string) =>
+  `<div style="background: ${bg}; border: 1px solid ${border}; padding: 15px; border-radius: 5px; margin: 15px 0;"><h4 style="margin-top: 0;">${title}</h4>${html}</div>`;
 const row = (k: string, v: string) => `<p style="margin: 4px 0;"><strong>${escapeHtml(k)}:</strong> ${escapeHtml(v)}</p>`;
-const footer = `<p>If you have any questions or need assistance, please use the <a href="${site()}/contact">contact form on our website</a>.</p>
-<p>Best regards,<br><strong>SANYOD Team</strong></p>
-<p style="font-size: 12px; color: #999;">This is an automated email. Please do not reply to this message.</p>`;
+const bold = (v: string) => `<strong>${escapeHtml(v)}</strong>`;
+const list = (tag: 'ul' | 'ol', items: string[]) => `<${tag}>${items.map((i) => `<li>${i}</li>`).join('')}</${tag}>`;
+const pageLink = (path: string, label: string, lang: Lang) => `<a href="${pageUrl(path, lang)}">${label}</a>`;
 
-export type PurchaseKind = 'book_pdf' | 'book_hardcopy' | 'course';
-
-const KIND_LABEL: Record<PurchaseKind, string> = {
-  book_pdf: 'PDF Version',
-  book_hardcopy: 'Hard Book (Physical Copy)',
-  course: 'Online Course',
-};
-
-interface PurchaseInfo {
-  to: string;
-  name: string;
-  kind: PurchaseKind;
-  title: string;
-  orderNumber: string;
-  amount: number;
-  transactionId: string;
-  date: Date;
+/** Subject, greeting, content and signature: the frame of every email here. */
+function email(p: { to: string; name: string; lang: Lang }, subject: string, heading: string, content: string, plain: string[]): MailMessage {
+  const t = emailTexts(p.lang);
+  const footer = `<p>${t.help(pageLink('/contact', t.helpLink, p.lang))}</p>
+<p>${t.regards}<br><strong>${t.team}</strong></p>
+<p style="font-size: 12px; color: #999;">${t.automated}</p>`;
+  return {
+    to: p.to,
+    subject,
+    html: emailLayout(subject, `<h2 style="margin-top: 0;">${escapeHtml(heading)}</h2><p>${escapeHtml(t.dear(p.name))}</p>${content}${footer}`, p.lang),
+    text: [t.dear(p.name), '', ...plain, '', t.team].join('\n'),
+  };
 }
 
-export function purchaseConfirmationEmail(p: PurchaseInfo): MailMessage {
-  const color = p.kind === 'book_hardcopy' ? '#2196F3' : '#4CAF50';
-  const heading =
-    p.kind === 'book_pdf' ? '📚 PDF Purchase Confirmation' : p.kind === 'book_hardcopy' ? '📦 Hard Book Order Confirmation' : '🎓 Course Purchase Confirmation';
-  const thanks =
-    p.kind === 'book_pdf'
-      ? `Thank you for purchasing the PDF version of <strong>${escapeHtml(p.title)}</strong>!`
-      : p.kind === 'book_hardcopy'
-        ? `Thank you for ordering the Hard Book of <strong>${escapeHtml(p.title)}</strong>!`
-        : `Thank you for purchasing the course <strong>${escapeHtml(p.title)}</strong>!`;
+export type PurchaseKind = keyof EmailTexts['kind'];
+
+/** Every email says to whom, and in which language. */
+interface Customer {
+  to: string;
+  name: string;
+  lang: Lang;
+}
+
+export function purchaseConfirmationEmail(
+  p: Customer & { kind: PurchaseKind; title: string; orderNumber: string; amount: number; transactionId: string; date: Date },
+): MailMessage {
+  const all = emailTexts(p.lang);
+  const { label } = all;
+  const t = all.purchase;
+  const hardcopy = p.kind === 'book_hardcopy';
   const details = box(
-    color,
-    `<h3 style="margin-top: 0;">📋 Order Details:</h3>${row('Order Number', p.orderNumber)}${row(p.kind === 'course' ? 'Course' : 'Book Title', p.title)}${row('Purchase Type', KIND_LABEL[p.kind])}${row('Transaction ID', p.transactionId)}${row('Amount Paid', formatRupees(p.amount))}${row('Order Date', fmtDate(p.date))}`,
+    hardcopy ? '#2196F3' : '#4CAF50',
+    `<h3 style="margin-top: 0;">${t.details}</h3>${row(label.orderNumber, p.orderNumber)}${row(p.kind === 'course' ? label.course : label.bookTitle, p.title)}${row(label.purchaseType, all.kind[p.kind])}${row(label.transactionId, p.transactionId)}${row(label.amountPaid, formatRupees(p.amount))}${row(label.orderDate, fmtDateTime(p.date, p.lang))}`,
   );
-  const review =
-    p.kind === 'book_hardcopy'
-      ? notice(
-          '#e3f2fd',
-          '#bbdefb',
-          '<h4 style="margin-top: 0;">⏰ Order Processing Notice:</h4><p>Your order is currently <strong>under review</strong>. It will be processed within <strong>24 hours</strong> after admin approval.</p><p>You will receive another email with tracking information once your order is shipped.</p>',
-        ) +
-        notice(
-          '#fff8e1',
-          '#ffe082',
-          '<h4 style="margin-top: 0;">🚚 Shipping Timeline:</h4><ul><li><strong>1-2 Days:</strong> Order Processing &amp; Packaging</li><li><strong>3-5 Days:</strong> Shipping &amp; Delivery</li><li><strong>Total:</strong> 4-7 Business Days</li></ul><p>We offer <strong>FREE shipping</strong> across India!</p>',
-        ) +
-        `<p>You can track your order status in <a href="${site()}/my-orders">My Orders</a>.</p>`
-      : notice(
-          '#fff3cd',
-          '#ffeaa7',
-          `<h4 style="margin-top: 0;">⏰ Important Notice:</h4><p>Your order is currently <strong>under review</strong>. ${
-            p.kind === 'book_pdf' ? 'Your PDF will be available for download' : 'All lessons of the course will be unlocked'
-          } within <strong>24 hours</strong> after admin approval.</p><p>You will receive another email once your order is approved.</p>`,
-        ) +
-        (p.kind === 'book_pdf'
-          ? `<h3>📥 How to Access Your PDF:</h3><ol><li>Login to your account on our website</li><li>Go to <a href="${site()}/my-books">My Books</a></li><li>Click on 'Read Online' or 'Download PDF'</li></ol>`
-          : `<p>After approval, open <a href="${site()}/my-courses">My Courses</a> to start learning.</p>`);
-
-  const subject = `Order Confirmation - ${p.title}`;
-  const html = emailLayout(subject, `<h2 style="margin-top: 0;">${heading}</h2><p>Dear ${escapeHtml(p.name)},</p><p>${thanks}</p>${details}${review}${footer}`);
-  const text = [
-    'Order Confirmation',
+  const review = hardcopy
+    ? notice('#e3f2fd', '#bbdefb', t.noticeTitle, `<p>${t.review.book_hardcopy}</p><p>${t.nextHardcopy}</p>`) +
+      notice('#fff8e1', '#ffe082', t.shippingTitle, `${list('ul', t.shipping)}<p>${t.freeShipping}</p>`) +
+      `<p>${t.track(pageLink('/my-orders', all.myOrders, p.lang))}</p>`
+    : notice('#fff3cd', '#ffeaa7', t.noticeTitle, `<p>${t.review[p.kind]}</p><p>${t.next}</p>`) +
+      (p.kind === 'book_pdf'
+        ? `<h3>${t.pdfTitle}</h3>${list('ol', t.pdfSteps(pageLink('/my-books', all.myBooks, p.lang)))}`
+        : `<p>${t.courseNext(pageLink('/my-courses', all.myCourses, p.lang))}</p>`);
+  return email(p, t.subject(p.title), t.heading[p.kind], `<p>${t.thanks[p.kind](bold(p.title))}</p>${details}${review}`, [
+    t.plainThanks,
     '',
-    `Dear ${p.name},`,
+    `${label.orderNumber}: ${p.orderNumber}`,
+    `${p.kind === 'course' ? label.course : label.book}: ${p.title}`,
+    `${label.purchaseType}: ${all.kind[p.kind]}`,
+    `${label.amount}: ${formatRupees(p.amount)}`,
+    `${label.transactionId}: ${p.transactionId}`,
     '',
-    'Thank you for your order!',
-    '',
-    `Order Number: ${p.orderNumber}`,
-    `${p.kind === 'course' ? 'Course' : 'Book'}: ${p.title}`,
-    `Purchase Type: ${KIND_LABEL[p.kind]}`,
-    `Amount: ${formatRupees(p.amount)}`,
-    `Transaction ID: ${p.transactionId}`,
-    '',
-    p.kind === 'book_hardcopy'
-      ? 'Your hard book will be shipped within 3-5 business days after approval. You will receive tracking information once shipped.'
-      : 'Your purchase will be available within 24 hours after admin approval.',
-    '',
-    'SANYOD Team',
-  ].join('\n');
-  return { to: p.to, subject, html, text };
+    hardcopy ? t.plainHardcopy : t.plainOnline,
+  ]);
 }
 
-export function paymentApprovedEmail(p: { to: string; name: string; kind: PurchaseKind; title: string; orderNumber: string; accessUntil?: Date | null }): MailMessage {
-  const until = p.accessUntil?.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'Asia/Kolkata' });
-  const what =
-    p.kind === 'book_pdf'
-      ? `Your PDF of <strong>${escapeHtml(p.title)}</strong> is ready. Open <a href="${site()}/my-books">My Books</a> to read or download it.`
-      : p.kind === 'book_hardcopy'
-        ? `Your hard book order for <strong>${escapeHtml(p.title)}</strong> is approved and is being prepared for shipping. The PDF version is also available in <a href="${site()}/my-books">My Books</a>.`
-        : `All lessons of <strong>${escapeHtml(p.title)}</strong> are now unlocked. Open <a href="${site()}/my-courses">My Courses</a> to start learning.${until ? ` You can open them until <strong>${until}</strong>.` : ''}`;
-  const subject = `Payment Approved - ${p.title}`;
-  return {
-    to: p.to,
-    subject,
-    html: emailLayout(subject, `<h2 style="margin-top: 0;">✅ Payment Approved</h2><p>Dear ${escapeHtml(p.name)},</p>${box('#4CAF50', `${row('Order Number', p.orderNumber)}<p>${what}</p>`)}${footer}`),
-    text: `Dear ${p.name},\n\nYour payment for ${p.title} (order ${p.orderNumber}) has been approved.${until ? ` You can open the course until ${until}.` : ''}\n\nSANYOD Team`,
-  };
+export function paymentApprovedEmail(p: Customer & { kind: PurchaseKind; title: string; orderNumber: string; accessUntil?: Date | null }): MailMessage {
+  const all = emailTexts(p.lang);
+  const t = all.approved;
+  const title = p.title || all.yourItem;
+  const until = p.kind === 'course' && p.accessUntil ? fmtDate(p.accessUntil, p.lang) : '';
+  const link = p.kind === 'course' ? pageLink('/my-courses', all.myCourses, p.lang) : pageLink('/my-books', all.myBooks, p.lang);
+  const what = `${t[p.kind](bold(title), link)}${until ? ` ${t.until(bold(until))}` : ''}`;
+  return email(p, t.subject(title), t.heading, box('#4CAF50', `${row(all.label.orderNumber, p.orderNumber)}<p>${what}</p>`), [
+    `${t.plain(title, p.orderNumber)}${until ? ` ${t.plainUntil(until)}` : ''}`,
+  ]);
 }
 
-export function paymentRejectedEmail(p: { to: string; name: string; title: string; orderNumber: string; reason?: string }): MailMessage {
-  const subject = `Payment Not Approved - ${p.title}`;
-  const reason = p.reason ? row('Reason', p.reason) : '';
-  return {
-    to: p.to,
-    subject,
-    html: emailLayout(
-      subject,
-      `<h2 style="margin-top: 0;">Payment Not Approved</h2><p>Dear ${escapeHtml(p.name)},</p>${box('#e74c3c', `${row('Order Number', p.orderNumber)}${reason}<p>We could not verify your payment. If you have paid, please reply with your payment details or submit the correct transaction ID again.</p>`)}${footer}`,
-    ),
-    text: `Dear ${p.name},\n\nWe could not verify your payment for ${p.title} (order ${p.orderNumber}).${p.reason ? `\nReason: ${p.reason}` : ''}\n\nSANYOD Team`,
-  };
+export function paymentRejectedEmail(p: Customer & { title: string; orderNumber: string; reason?: string }): MailMessage {
+  const all = emailTexts(p.lang);
+  const t = all.rejected;
+  const title = p.title || all.yourItem;
+  const reason = p.reason ? row(all.label.reason, p.reason) : '';
+  return email(p, t.subject(title), t.heading, box('#e74c3c', `${row(all.label.orderNumber, p.orderNumber)}${reason}<p>${t.text}</p>`), [
+    t.plain(title, p.orderNumber),
+    ...(p.reason ? [`${all.label.reason}: ${p.reason}`] : []),
+  ]);
 }
 
-export function orderStatusEmail(p: {
-  to: string;
-  name: string;
-  title: string;
-  orderNumber: string;
-  status: string;
-  courier?: string | null;
-  trackingNumber?: string | null;
-}): MailMessage {
-  const label = p.status.charAt(0).toUpperCase() + p.status.slice(1);
-  const subject = `Order ${label} - ${p.orderNumber}`;
-  const tracking = [p.courier ? row('Courier', p.courier) : '', p.trackingNumber ? row('Tracking Number', p.trackingNumber) : ''].join('');
-  return {
-    to: p.to,
-    subject,
-    html: emailLayout(
-      subject,
-      `<h2 style="margin-top: 0;">📦 Order ${escapeHtml(label)}</h2><p>Dear ${escapeHtml(p.name)},</p>${box('#2196F3', `${row('Order Number', p.orderNumber)}${row('Book', p.title)}${row('Status', label)}${tracking}`)}<p>Track your order in <a href="${site()}/my-orders">My Orders</a>.</p>${footer}`,
-    ),
-    text: `Dear ${p.name},\n\nYour order ${p.orderNumber} (${p.title}) is now ${label}.${p.trackingNumber ? `\nTracking: ${p.courier ?? ''} ${p.trackingNumber}` : ''}\n\nSANYOD Team`,
-  };
+export function orderStatusEmail(
+  p: Customer & { title: string; orderNumber: string; status: OrderStatus; courier?: string | null; trackingNumber?: string | null },
+): MailMessage {
+  const all = emailTexts(p.lang);
+  const { label } = all;
+  const t = all.order;
+  const title = p.title || all.yourItem;
+  const status = t.status[p.status];
+  const tracking = [p.courier ? row(label.courier, p.courier) : '', p.trackingNumber ? row(label.trackingNumber, p.trackingNumber) : ''].join('');
+  return email(
+    p,
+    t.subject(status, p.orderNumber),
+    t.heading(status),
+    `${box('#2196F3', `${row(label.orderNumber, p.orderNumber)}${row(label.book, title)}${row(label.status, status)}${tracking}`)}<p>${t.track(pageLink('/my-orders', all.myOrders, p.lang))}</p>`,
+    [t.plain(p.orderNumber, title, status), ...(p.trackingNumber ? [`${t.plainTracking}: ${p.courier ?? ''} ${p.trackingNumber}`] : [])],
+  );
 }
 
-export function consultationReceivedEmail(p: { to: string; name: string; doctorName: string; date: string; time: string }): MailMessage {
-  const subject = `Consultation Request Received - Dr. ${p.doctorName}`;
-  return {
-    to: p.to,
-    subject,
-    html: emailLayout(
-      subject,
-      `<h2 style="margin-top: 0;">🩺 Consultation Request Received</h2><p>Dear ${escapeHtml(p.name)},</p>${box('#00b894', `${row('Doctor', `Dr. ${p.doctorName}`)}${row('Preferred Date', p.date)}${row('Preferred Time', p.time)}`)}<p>The doctor will contact you via email/phone within 24 hours to confirm the consultation details.</p>${footer}`,
-    ),
-    text: `Dear ${p.name},\n\nYour consultation request with Dr. ${p.doctorName} for ${p.date} (${p.time}) has been received. The doctor will contact you within 24 hours.\n\nSANYOD Team`,
-  };
+export function consultationReceivedEmail(p: Customer & { doctorName: string; date: string; time: (typeof PREFERRED_TIMES)[number] }): MailMessage {
+  const all = emailTexts(p.lang);
+  const { label } = all;
+  const t = all.consultation;
+  const doctor = all.doctorName(p.doctorName);
+  const time = all.times[p.time];
+  return email(
+    p,
+    t.receivedSubject(doctor),
+    t.receivedHeading,
+    `${box('#00b894', `${row(label.doctor, doctor)}${row(label.preferredDate, p.date)}${row(label.preferredTime, time)}`)}<p>${t.received}</p>`,
+    [`${t.plainReceived(doctor, p.date, time)} ${t.received}`],
+  );
 }
 
-export function consultationStatusEmail(p: { to: string; name: string; doctorName: string; status: string; note?: string }): MailMessage {
-  const label = p.status.charAt(0).toUpperCase() + p.status.slice(1);
-  const subject = `Consultation ${label} - Dr. ${p.doctorName}`;
-  return {
-    to: p.to,
-    subject,
-    html: emailLayout(
-      subject,
-      `<h2 style="margin-top: 0;">Consultation ${escapeHtml(label)}</h2><p>Dear ${escapeHtml(p.name)},</p>${box('#00b894', `${row('Doctor', `Dr. ${p.doctorName}`)}${row('Status', label)}${p.note ? row('Note', p.note) : ''}`)}${footer}`,
-    ),
-    text: `Dear ${p.name},\n\nYour consultation with Dr. ${p.doctorName} is now ${label}.${p.note ? `\nNote: ${p.note}` : ''}\n\nSANYOD Team`,
-  };
+export function consultationStatusEmail(p: Customer & { doctorName: string; status: keyof EmailTexts['consultation']['status'] }): MailMessage {
+  const all = emailTexts(p.lang);
+  const t = all.consultation;
+  const doctor = all.doctorName(p.doctorName);
+  const status = t.status[p.status];
+  return email(p, t.statusSubject(status, doctor), t.statusHeading(status), box('#00b894', `${row(all.label.doctor, doctor)}${row(all.label.status, status)}`), [
+    t.plainStatus(doctor, status),
+  ]);
 }
 
-export function eventBookingEmail(p: {
-  to: string;
-  name: string;
-  eventTitle: string;
-  dateText: string;
-  timeText: string;
-  location: string;
-  amount: number;
-  /** Empty for a free programme. */
-  transactionId: string;
-  /** Private joining link; only put into the confirmation. */
-  joinUrl: string;
-  status: 'pending' | 'confirmed' | 'cancelled';
-}): MailMessage {
-  const heading = p.status === 'pending' ? '🧘 Booking Received' : p.status === 'confirmed' ? '✅ Booking Confirmed' : 'Booking Cancelled';
-  const subject = `${heading.replace(/^\W+\s*/, '')} - ${p.eventTitle}`;
-  const message =
-    p.status === 'pending'
-      ? 'We have received your booking. It will be confirmed after we verify your payment (usually within 24 hours).'
-      : p.status === 'confirmed'
-        ? `${p.transactionId ? 'Your payment is verified and your seat is confirmed.' : 'Your seat is confirmed.'} We look forward to seeing you!`
-        : 'Your booking has been cancelled. If you have questions, please contact us.';
-  const amount = p.transactionId ? formatRupees(p.amount) : 'Free';
+export function eventBookingEmail(
+  p: Customer & {
+    eventTitle: string;
+    dateText: string;
+    timeText: string;
+    location: string;
+    amount: number;
+    /** Empty for a free programme. */
+    transactionId: string;
+    /** Private joining link; only put into the confirmation. */
+    joinUrl: string;
+    status: 'pending' | 'confirmed' | 'cancelled';
+  },
+): MailMessage {
+  const all = emailTexts(p.lang);
+  const { label } = all;
+  const t = all.booking;
+  const icon = { pending: '🧘 ', confirmed: '✅ ', cancelled: '' }[p.status];
+  const message = p.status === 'confirmed' ? (p.transactionId ? t.confirmedPaid : t.confirmedFree) : t[p.status];
+  const amount = p.transactionId ? formatRupees(p.amount) : all.free;
   const link = p.status === 'confirmed' ? p.joinUrl : '';
-  const join = link
-    ? notice('#e8f5e9', '#c8e6c9', `<h4 style="margin-top: 0;">Joining link</h4><p><a href="${escapeHtml(link)}">${escapeHtml(link)}</a></p><p>This link is only for you. Please do not share it.</p>`)
-    : '';
-  return {
-    to: p.to,
-    subject,
-    html: emailLayout(
-      subject,
-      `<h2 style="margin-top: 0;">${heading}</h2><p>Dear ${escapeHtml(p.name)},</p>${box('#4B0082', `${row('Event', p.eventTitle)}${row('Date', p.dateText)}${row('Time', p.timeText)}${row('Location', p.location)}${row('Amount', amount)}${p.transactionId ? row('Transaction ID', p.transactionId) : ''}`)}<p>${message}</p>${join}${footer}`,
-    ),
-    text: `Dear ${p.name},\n\n${message}\n\nEvent: ${p.eventTitle}\nDate: ${p.dateText} ${p.timeText}\nLocation: ${p.location}\nAmount: ${amount}${p.transactionId ? `\nTransaction ID: ${p.transactionId}` : ''}${link ? `\nJoining link (only for you): ${link}` : ''}\n\nSANYOD Team`,
-  };
+  const join = link ? notice('#e8f5e9', '#c8e6c9', t.join, `<p><a href="${escapeHtml(link)}">${escapeHtml(link)}</a></p><p>${t.joinPrivate}</p>`) : '';
+  return email(
+    p,
+    `${t.subject[p.status]} - ${p.eventTitle}`,
+    icon + t.subject[p.status],
+    `${box('#4B0082', `${row(label.event, p.eventTitle)}${row(label.date, p.dateText)}${row(label.time, p.timeText)}${row(label.location, p.location)}${row(label.amount, amount)}${p.transactionId ? row(label.transactionId, p.transactionId) : ''}`)}<p>${message}</p>${join}`,
+    [
+      message,
+      '',
+      `${label.event}: ${p.eventTitle}`,
+      `${label.date}: ${p.dateText} ${p.timeText}`,
+      `${label.location}: ${p.location}`,
+      `${label.amount}: ${amount}`,
+      ...(p.transactionId ? [`${label.transactionId}: ${p.transactionId}`] : []),
+      ...(link ? [`${t.plainJoin}: ${link}`] : []),
+    ],
+  );
 }

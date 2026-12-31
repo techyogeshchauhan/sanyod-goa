@@ -17,10 +17,10 @@ function TestHero() {
           <span>{t('test.name')}</span>
         </nav>
         <div className="eyebrow-deva">प्रकृति · गुण · कर्म</div>
-        <h1 id="testTitle" className="deva">
+        <h1 id="testTitle">
           {t('test.title')}
         </h1>
-        <p id="testDescription" className="lead deva"></p>
+        <p id="testDescription" className="lead"></p>
       </div>
     </section>
   );
@@ -159,7 +159,7 @@ export default function PersonalityTestContent() {
           <Toolbar />
           <div className="card-flat prakriti-test-container">
             <div className="header-image" id="headerImage">
-              <h2 id="headerImageText" className="deva"></h2>
+              <h2 id="headerImageText"></h2>
             </div>
             <Quiz />
             <Kundli />

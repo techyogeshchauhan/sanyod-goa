@@ -1,5 +1,6 @@
 import { Schema, model, type HydratedDocument, type InferSchemaType } from 'mongoose';
 import type { SessionUser } from '../shared/types/auth';
+import { LANGS } from '../shared/utils/i18n';
 
 const userSchema = new Schema(
   {
@@ -14,6 +15,8 @@ const userSchema = new Schema(
     passwordResetExpires: { type: Date, select: false },
     isActive: { type: Boolean, default: true },
     lastLoginAt: { type: Date },
+    /** Language the customer last used the site in, for emails. Missing on accounts from the old site. */
+    lang: { type: String, enum: LANGS },
   },
   { timestamps: true },
 );

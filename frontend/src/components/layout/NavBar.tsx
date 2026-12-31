@@ -52,7 +52,7 @@ export function NavBar() {
             <img src={optimizedSrc(SITE.logo)} alt="" width={92} height={46} />
             <span>
               <span className="brand-name">{SITE.name}</span>
-              <span className="brand-tagline">{SITE.tagline}</span>
+              <span className="brand-tagline">{t('tagline')}</span>
             </span>
           </Link>
           <LanguageSwitch />

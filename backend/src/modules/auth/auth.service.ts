@@ -1,22 +1,23 @@
 import { randomBytes } from 'node:crypto';
 import mongoose from 'mongoose';
-import { env } from '../../config/env';
 import { USER_SESSION_COLLECTION } from '../../config/session';
 import { User, toSessionUser } from '../../models/User';
 import { RESET_TOKEN_TTL_MINUTES } from '../../shared/constants';
 import type { LoginInput, RegisterInput, ResetPasswordInput } from '../../shared/schemas/auth';
 import type { ResetTokenValidation, SessionUser } from '../../shared/types/auth';
+import type { Lang } from '../../shared/utils/i18n';
 import { sendMailInBackground } from '../../services/email/mailer';
+import { pageUrl } from '../../services/email/templates/layout';
 import { resetPasswordEmail } from '../../services/email/templates/resetPassword';
 import { AppError } from '../../utils/errors';
 import { hashPassword, sha256, verifyBcrypt } from '../../utils/passwords';
 
 const invalidCredentials = () => new AppError(401, 'INVALID_CREDENTIALS', 'Invalid email or password');
 
-export async function register(input: RegisterInput): Promise<void> {
+export async function register(input: RegisterInput, lang: Lang): Promise<void> {
   const passwordHash = await hashPassword(input.password);
   try {
-    await User.create({ name: input.name, email: input.email, passwordHash });
+    await User.create({ name: input.name, email: input.email, passwordHash, lang });
   } catch (err) {
     // Keep registration responses identical for new and already-registered addresses.
     const duplicate = err as { code?: number; keyPattern?: Record<string, unknown>; keyValue?: Record<string, unknown> };
@@ -32,7 +33,7 @@ export async function register(input: RegisterInput): Promise<void> {
   }
 }
 
-export async function authenticate(input: LoginInput): Promise<SessionUser> {
+export async function authenticate(input: LoginInput, lang: Lang): Promise<SessionUser> {
   const user = await User.findOne({ email: input.email }).select('+passwordHash');
   if (!user?.passwordHash) {
     await hashPassword(input.password); // keep timing similar for unknown emails
@@ -45,11 +46,12 @@ export async function authenticate(input: LoginInput): Promise<SessionUser> {
   }
 
   user.lastLoginAt = new Date();
+  user.lang = lang;
   await user.save();
   return toSessionUser(user);
 }
 
-export async function requestPasswordReset(email: string): Promise<void> {
+export async function requestPasswordReset(email: string, lang: Lang): Promise<void> {
   const user = await User.findOne({ email, isActive: true });
   if (!user) return; // same response for unknown emails
 
@@ -58,8 +60,8 @@ export async function requestPasswordReset(email: string): Promise<void> {
   user.passwordResetExpires = new Date(Date.now() + RESET_TOKEN_TTL_MINUTES * 60 * 1000);
   await user.save();
 
-  const link = `${env.APP_URL.replace(/\/$/, '')}/reset-password#token=${encodeURIComponent(token)}`;
-  sendMailInBackground(resetPasswordEmail(user.email, user.name, link, RESET_TOKEN_TTL_MINUTES));
+  const link = `${pageUrl('/reset-password', lang)}#token=${encodeURIComponent(token)}`;
+  sendMailInBackground(resetPasswordEmail(user.email, user.name, link, RESET_TOKEN_TTL_MINUTES, lang));
 }
 
 async function findByResetToken(token: string) {

@@ -29,7 +29,8 @@ function readCookie(name: string): string | undefined {
 export const api: AxiosInstance = axios.create({
   baseURL: import.meta.env.VITE_API_URL ?? '/api',
   withCredentials: true,
-  headers: { Accept: 'application/json' },
+  // The language is for the emails the API sends; its answers hold both languages.
+  headers: { Accept: 'application/json', 'Accept-Language': LANG },
 });
 
 let csrfRequest: Promise<string> | null = null;

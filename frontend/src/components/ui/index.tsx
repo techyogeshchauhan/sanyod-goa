@@ -181,13 +181,13 @@ export function StatRow({ items }: { items: { value: string; label: string }[] }
   );
 }
 
-/** Initials avatar (people without a real photo). */
+/** Initials avatar (people without a real photo). One letter for a name in Hindi: two would read as a syllable. */
 export function Avatar({ name, size }: { name: string; size?: 'lg' }) {
   const initials = name
-    .replace(/^(dr|swami|acharya|yoga acharya)\.?\s+/i, '')
+    .replace(/^(dr|swami|acharya|yoga acharya|डॉ|स्वामी|आचार्य|योगाचार्य)\.?\s+/i, '')
     .split(/\s+/)
     .filter(Boolean)
-    .slice(0, 2)
+    .slice(0, /^[\u0900-\u097F]/.test(name) ? 1 : 2)
     .map((w) => w[0]?.toUpperCase())
     .join('');
   return (

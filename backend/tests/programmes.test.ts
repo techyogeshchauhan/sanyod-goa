@@ -184,7 +184,7 @@ describe('the page of a programme', () => {
   });
 
   it('sends the joining link only in the confirmation email', () => {
-    const mail = { to: 'a@example.com', name: 'A', eventTitle: 'Talk', dateText: '', timeText: '', location: '', joinUrl: `${LINK}?a=1&b=2` };
+    const mail = { to: 'a@example.com', name: 'A', lang: 'en' as const, eventTitle: 'Talk', dateText: '', timeText: '', location: '', joinUrl: `${LINK}?a=1&b=2` };
     const free = eventBookingEmail({ ...mail, amount: 0, transactionId: '', status: 'confirmed' });
     expect(free.html).toContain(`href="${LINK}?a=1&amp;b=2"`);
     expect(free.text).toContain('Amount: Free');

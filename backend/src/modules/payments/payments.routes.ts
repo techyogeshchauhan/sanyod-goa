@@ -8,6 +8,7 @@ import { Order } from '../../models/Order';
 import { Payment } from '../../models/Payment';
 import { createPaymentSchema, type CreatePaymentInput } from '../../shared/schemas/purchases';
 import type { PaymentCreated } from '../../shared/types/catalog';
+import { langOf } from '../../services/language';
 import { createPayment } from '../../services/purchases';
 import { asyncHandler } from '../../utils/asyncHandler';
 import { notFound } from '../../utils/errors';
@@ -27,7 +28,7 @@ paymentsRouter.post(
   uploadFields([imageField('screenshot')]),
   validate({ body: createPaymentSchema }),
   asyncHandler(async (req, res) => {
-    const { payment, emailSent } = await createPayment(sessionUser(req), req.body as CreatePaymentInput, uploadedFile(req, 'screenshot'));
+    const { payment, emailSent } = await createPayment(sessionUser(req), req.body as CreatePaymentInput, uploadedFile(req, 'screenshot'), langOf(req));
     await payment.populate('item', ITEM_FIELDS);
     const data: PaymentCreated = { payment: toPaymentSummary(payment), emailSent };
     res.status(201).json({ data });
