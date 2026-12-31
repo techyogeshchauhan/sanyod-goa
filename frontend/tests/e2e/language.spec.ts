@@ -1,5 +1,5 @@
-import { expect, test } from '@playwright/test';
-import { newCustomer } from './helpers';
+import { expect } from '@playwright/test';
+import { newCustomer, test } from './helpers';
 
 const LANG_KEY = 'sanyod.lang';
 

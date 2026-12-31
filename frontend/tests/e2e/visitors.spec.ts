@@ -1,4 +1,5 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
+import { limitOutsideRequests, test } from './helpers';
 
 // The counter is shared with every other spec running at the same time, so numbers are compared with ">=".
 
@@ -19,6 +20,7 @@ test('a browser is counted once, and a second browser raises the number', async 
 
   const other = await browser.newContext({ baseURL, userAgent });
   const second = await other.newPage();
+  await limitOutsideRequests(second);
   await second.goto('/');
   await expect(second.locator('.visitor-band')).toBeVisible();
   expect(await total(second)).toBeGreaterThanOrEqual(before + 1);
@@ -38,7 +40,8 @@ test('the footer of every page shows the number, in the language of the page', a
 
 test('opening the admin panel is not a visit', async ({ page }) => {
   let visits = 0;
-  page.on('request', (r) => { if (r.url().includes('/api/visits')) visits++; });
+  // The exact path: the dev server also serves the source file /src/api/visits.ts.
+  page.on('request', (r) => { if (new URL(r.url()).pathname === '/api/visits') visits++; });
   await page.goto('/admin/login');
   await expect(page.locator('input[type=password]')).toBeVisible();
   await page.waitForLoadState('networkidle');

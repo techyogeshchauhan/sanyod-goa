@@ -1,4 +1,34 @@
-import { expect, type Page } from '@playwright/test';
+import { expect, test as base, type Page } from '@playwright/test';
+
+/**
+ * Fonts, pictures and videos from other sites get 3 seconds, then an empty answer: a slow connection must
+ * not hold up a test. `test` below does this for its page; pages a test opens itself need the call.
+ * Not page.route(): that turns off the browser cache for the site's own files too, and tests take far longer.
+ */
+export async function limitOutsideRequests(page: Page) {
+  const browser = await page.context().newCDPSession(page);
+  browser.on('Fetch.requestPaused', async ({ requestId, request, resourceType }) => {
+    const answer = await fetch(request.url, { headers: request.headers, signal: AbortSignal.timeout(3_000) })
+      .then(async (r) => ({ status: r.status, type: r.headers.get('content-type') ?? '', body: Buffer.from(await r.arrayBuffer()) }))
+      .catch(() => ({ status: 200, type: resourceType === 'Stylesheet' ? 'text/css' : 'text/plain', body: Buffer.alloc(0) }));
+    await browser
+      .send('Fetch.fulfillRequest', {
+        requestId,
+        responseCode: answer.status,
+        responseHeaders: [{ name: 'content-type', value: answer.type }, { name: 'access-control-allow-origin', value: '*' }],
+        body: answer.body.toString('base64'),
+      })
+      .catch(() => {}); // the page is closed by now
+  });
+  await browser.send('Fetch.enable', { patterns: [{ urlPattern: 'https://*' }] });
+}
+
+export const test = base.extend({
+  page: async ({ page }, use) => {
+    await limitOutsideRequests(page);
+    await use(page);
+  },
+});
 
 export const uniqueEmail = (name = 'user') => `e2e-${name}-${Date.now()}-${Math.floor(Math.random() * 1e6)}@example.com`;
 /** The home page in either language: "/" or "/en". */

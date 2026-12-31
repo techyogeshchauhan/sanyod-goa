@@ -1,5 +1,6 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
 import type { TopicDetail, TopicSummary } from '../../../backend/src/shared/types/content';
+import { test } from './helpers';
 
 // Darshan pages with whatever topics are published in this database (npm run seed:topics, then publish).
 
