@@ -60,8 +60,8 @@ export function AdminLayout() {
     const onKey = (e: KeyboardEvent) => {
       if (e.key.toLowerCase() !== 'k' || !(e.ctrlKey || e.metaKey) || e.altKey || e.shiftKey) return;
       e.preventDefault();
-      // Not on top of another dialog: what is typed there would be lost.
-      if (!document.querySelector('.modal, .swal2-container')) setSearching(true);
+      // Not on top of another dialog: what is typed there would be lost. A "Saved" notice is no dialog.
+      if (!document.querySelector('.modal, .swal2-modal')) setSearching(true);
     };
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);

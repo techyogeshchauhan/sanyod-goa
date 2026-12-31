@@ -1,4 +1,5 @@
 /// <reference types="node" />
+import { readFileSync } from 'node:fs';
 import { expect, type Page } from '@playwright/test';
 import { limitOutsideRequests, newCustomer, test } from './helpers';
 
@@ -51,7 +52,9 @@ const ROUTES: [string, RegExp][] = [
   ['/admin/events', /Programmes/],
   ['/admin/consultations', /Consultation Requests/],
   ['/admin/bookings', /Event Bookings/],
+  ['/admin/announcement', /Announcement/],
   ['/admin/users', /Users/],
+  ['/admin/access', /Access to courses and books/],
   ['/admin/messages', /Messages/],
   ['/admin/newsletter', /Newsletter Subscribers/],
   ['/admin/settings', /Settings/],
@@ -390,6 +393,100 @@ test('messages: switching tabs clears the search', async ({ page }) => {
   await expect(page.locator('td', { hasText: 'No messages.' })).toBeVisible();
   await page.click('button:has-text("Free consultation requests")');
   await expect(page.locator('input[type=search]')).toHaveValue('');
+});
+
+test('announcement: on every page in the visitor\'s language until it is closed or switched off', async ({ page, browser }) => {
+  await login(page, ADMIN_USER as string, ADMIN_PASSWORD as string);
+  await page.goto('/admin/announcement');
+  const text = `E2E camp ${Date.now()}`;
+  const save = page.getByRole('button', { name: 'Save announcement' });
+  const show = page.getByLabel('Show the message on the website');
+  await page.getByRole('textbox', { name: 'Message' }).fill(text);
+  await page.getByLabel('Text of the link').fill('Book your seat');
+  await page.getByLabel('Link opens').fill('javascript:alert(1)');
+  await page.getByRole('tab', { name: 'हिन्दी' }).click();
+  await page.getByRole('textbox', { name: 'Message' }).fill(`शिविर ${text}`);
+  await page.getByLabel('Text of the link').fill('सीट बुक करें');
+  await show.check();
+  await save.click();
+  await expect(page.locator('.invalid-feedback')).toContainText('Enter a page of this site');
+  await page.getByLabel('Link opens').fill('/programs');
+  await save.click();
+  await expect(page.locator('.announcement-state')).toContainText('Shown now');
+
+  const guest = await browser.newPage();
+  await limitOutsideRequests(guest);
+  const notice = guest.locator('.site-notice');
+  await guest.goto('/hi/books');
+  await expect(notice).toContainText(`शिविर ${text}`);
+  await notice.getByRole('link', { name: 'सीट बुक करें' }).click();
+  await expect(guest).toHaveURL(/:\d+\/programs$/); // stays on the Hindi site
+  await guest.goto('/en/books');
+  await expect(notice).toContainText(text);
+  await expect(notice).not.toContainText('शिविर');
+  await notice.getByRole('link', { name: 'Book your seat' }).click();
+  await expect(guest).toHaveURL(/\/en\/programs$/);
+  await notice.getByRole('button', { name: 'Close this message' }).click();
+  await expect(notice).toHaveCount(0);
+  await guest.reload();
+  await expect(guest.locator('main h1')).toBeVisible();
+  await expect(notice).toHaveCount(0);
+  await guest.close();
+
+  await show.uncheck();
+  await save.click();
+  await expect(page.locator('.announcement-state')).toContainText('Not shown');
+  const { data } = (await (await page.request.get('/api/settings/public')).json()) as { data: { announcement: unknown } };
+  expect(data.announcement).toBeNull();
+});
+
+test('access: given, extended and removed again; search and download find the customer', async ({ page, browser }) => {
+  const guest = await browser.newPage();
+  await limitOutsideRequests(guest);
+  const email = await newCustomer(guest, 'E2E Student');
+  await guest.close();
+  const errors = watchErrors(page);
+  await login(page, ADMIN_USER as string, ADMIN_PASSWORD as string);
+  const modal = page.locator('.modal');
+
+  // Ctrl K opens the search anywhere: first a page of the panel, then the customer.
+  await page.keyboard.press('Control+k');
+  await page.getByRole('combobox', { name: 'Search the panel' }).fill('grant');
+  await page.getByRole('option', { name: 'Course & PDF access' }).first().click();
+  await expect(heading(page)).toHaveText('Access to courses and books');
+  await page.getByRole('button', { name: 'Grant access' }).click();
+  await modal.getByPlaceholder('Name or email').fill(email);
+  await modal.getByRole('button', { name: email }).click();
+  await modal.getByLabel('Item').selectOption({ index: 1 });
+  await modal.getByRole('button', { name: 'Grant access' }).click();
+  await expect(modal).toHaveCount(0);
+
+  await page.getByPlaceholder('Customer, course or book').fill(email);
+  const row = page.locator('tr', { hasText: email });
+  await expect(row).toContainText('Given by an admin');
+  await row.getByRole('button', { name: 'Change last day' }).click();
+  await modal.getByLabel('No end date').check();
+  await modal.getByRole('button', { name: 'Save last day' }).click();
+  await expect(row).toContainText('No end date');
+  await row.getByRole('button', { name: /^Remove/ }).click();
+  await page.locator('.swal2-confirm').click();
+  await expect(row).toHaveCount(0);
+
+  await page.keyboard.press('Control+k');
+  await page.getByRole('combobox', { name: 'Search the panel' }).fill(email);
+  await page.getByRole('option', { name: email }).click();
+  await expect(page).toHaveURL(/\/admin\/users\/[0-9a-f]{24}$/);
+
+  await page.goto('/admin/users');
+  await page.getByRole('button', { name: 'Download' }).click();
+  const file = page.waitForEvent('download');
+  await modal.getByRole('button', { name: 'Download file' }).click();
+  const download = await file;
+  expect(download.suggestedFilename()).toMatch(/^sanyod-users-.*\.csv$/);
+  const lines = readFileSync(await download.path(), 'utf8').split('\r\n');
+  expect(lines[0]).toBe('\uFEFFName,Email,Registered,Last login,Status');
+  expect(lines.some((l) => l.startsWith(`E2E Student,${email},`))).toBe(true);
+  expect(errors).toEqual([]);
 });
 
 test('a missing record shows an error instead of spinning', async ({ page }) => {

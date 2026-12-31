@@ -1740,6 +1740,13 @@ div.span-half {
   margin-top: 0.75rem;
 }
 
+/* Too narrow for the visitors and the payments table side by side. */
+@media (max-width: 1599.98px) {
+  .dashboard > .span-half {
+    grid-column: 1 / -1;
+  }
+}
+
 @media (max-width: 1399.98px) {
   .kpis {
     grid-template-columns: repeat(3, minmax(0, 1fr));
