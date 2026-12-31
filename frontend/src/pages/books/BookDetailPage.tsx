@@ -7,6 +7,7 @@ import type { Address, BookDetail, BookPurchaseStatus, PaymentSummary } from '@s
 import { ApiError } from '@/api/client';
 import { canPay } from '@shared/utils/upi';
 import { booksApi, paymentsApi, settingsApi } from '@/api/catalog';
+import { AwardChips } from '@/components/books/AwardChips';
 import { PageError } from '@/components/common/PageState';
 import { UpiPayBox } from '@/components/payments/UpiPayBox';
 import { FitImage, Spinner, StatusChip } from '@/components/ui';
@@ -464,6 +465,7 @@ function BookInfo({ book }: { book: BookDetail }) {
       <div className="eyebrow">Book</div>
       <h1 className="book-title deva mb-2">{book.title}</h1>
       {book.author && <p className="lead mb-3">by {book.author}</p>}
+      <AwardChips awards={book.awards} className="mb-3" />
       <ul className="meta-list mb-3">
         {book.pages && (
           <li>

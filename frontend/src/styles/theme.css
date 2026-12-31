@@ -1999,6 +1999,50 @@ kbd {
   }
 }
 
+/* Text and PDF lessons in the course player */
+.lesson-pane {
+  background: #fff;
+  padding: 1.5rem;
+}
+.lesson-pdf-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+@media (min-width: 992px) {
+  .lesson-pane {
+    height: calc((min(1140px, 100vw - 3.5rem) * 2 / 3) * 9 / 16);
+    overflow-y: auto;
+  }
+  .lesson-text {
+    padding: 2rem 2.5rem;
+  }
+  .lesson-pdf.inline {
+    display: flex;
+    flex-direction: column;
+    padding: 0;
+    overflow: hidden;
+  }
+  .lesson-pdf.inline .lesson-pdf-bar {
+    padding: 0.75rem 1.25rem;
+  }
+  .lesson-pdf iframe {
+    flex: 1;
+    width: 100%;
+    border: 0;
+  }
+}
+
+/* Book a course is based on */
+.course-book {
+  display: grid;
+  grid-template-columns: 84px 1fr;
+  gap: 1.1rem;
+  align-items: start;
+}
+
 /* Segmented tabs (health categories, programme categories) */
 .segmented {
   display: inline-flex;

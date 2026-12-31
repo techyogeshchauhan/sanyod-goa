@@ -76,13 +76,15 @@ Server rules:
 | GET | `/orders` | User | `[{ orderNumber, book: {title, cover}, amount, status, shippingAddress, createdAt, statusHistory }]` |
 | GET | `/orders/:orderNumber` | Owner | single order |
 
-## 6. Courses and videos
+## 6. Courses and lessons
 
 | Method | Path | Auth | Response | Notes |
 | --- | --- | --- | --- | --- |
 | GET | `/courses` | Public | `[{ id, legacyId, slug, title, shortDescription, image, price, discountPercent, originalPrice, videoCount, isPurchased?, isNewArrival, isPopular }]` | `?home=1` returns `{ newArrivals, popular }`; `isPurchased` only when logged in |
-| GET | `/courses/:slug` | Public | full course + `whatYouGet` list | |
-| GET | `/courses/:id/videos` | Public | `[{ id, order, title, isFree, canAccess, youtubeId? }]` | **`youtubeId` only when `isFree` or the user is entitled** (fixes the leak) |
+| GET | `/courses/:slug` | Public | `{ course (with type), books (with awards), payTo, purchase }` | `purchase` only for a logged-in user |
+| GET | `/courses/:slug/videos` | Public | `[{ id, order, kind, title, isFree, durationSec, canAccess, youtubeId? }]` | All lessons. **`youtubeId` only when `isFree` or the user is entitled** (fixes the leak); texts and PDFs are never in the list |
+| GET | `/courses/:slug/lessons/:id` | User | `{ id, title, body }` | A text lesson, for an entitled user or when it is free; else 403 `NOT_PURCHASED` |
+| GET | `/courses/:slug/lessons/:id/pdf` | User | the PDF | Same rule. `?download=1` saves it as a file |
 
 ## 6a. Darshan and Health topics
 
@@ -139,9 +141,9 @@ All three: rate-limited, spam check (honeypot field / Turnstile), admin email no
 | Dashboard | `GET /admin/dashboard` → counts (users, pending payments by type, orders by status, consultations, bookings, revenue this month) |
 | Payments | `GET /admin/payments?status=&itemType=&q=` · `GET /admin/payments/:id` · `GET /admin/payments/:id/screenshot` (stream) · `POST /admin/payments/:id/approve` (creates entitlement / confirms booking / sets order processing, emails the user) · `POST /admin/payments/:id/reject { reason }` |
 | Orders | `GET /admin/orders?status=` · `PATCH /admin/orders/:id { status, trackingNumber?, courier? }` |
-| Books | `GET/POST /admin/books` · `GET/PATCH/DELETE /admin/books/:id` · multipart `cover`, `pdf` |
+| Books | `GET/POST /admin/books` · `GET/PATCH/DELETE /admin/books/:id` · multipart `cover`, `pdf`; `awards` as a JSON list `[{ name, year, i18n }]` |
 | Courses | `GET/POST /admin/courses` · `GET/PATCH/DELETE /admin/courses/:id` (multipart `image`) |
-| Videos | `GET/POST /admin/courses/:id/videos` · `PATCH/DELETE /admin/videos/:id` · `POST /admin/courses/:id/videos/reorder { ids[] }` |
+| Lessons | `kind`, `title` and `youtube`, `body` or a multipart `pdf`: `GET/POST /admin/courses/:id/videos` · `PATCH/DELETE /admin/videos/:id` · `POST /admin/courses/:id/videos/reorder { ids[] }` |
 | Topics | `GET /admin/topics` (all, both sections) · `POST /admin/topics` · `PATCH/DELETE /admin/topics/:id` (multipart `image`) · `GET /admin/lessons` (course lessons that can be linked). A topic with sub-topics or articles can't be deleted (409) |
 | Articles | `GET /admin/articles?topicId=&status=&q=` · `POST /admin/articles` · `PATCH/DELETE /admin/articles/:id` (multipart `image`, `audio`) |
 | Doctors | `GET/POST /admin/doctors` · `PATCH/DELETE /admin/doctors/:id` (multipart `photo`, `cv`) |

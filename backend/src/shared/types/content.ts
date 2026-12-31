@@ -2,7 +2,7 @@
 import type { ARTICLE_KINDS, TOPIC_KINDS, TOPIC_SECTIONS } from '../constants';
 import type { Translated } from '../utils/i18n';
 import type { DoctorSummary, EventSummary } from './catalog';
-import type { CourseSummary } from './course';
+import type { CourseSummary, LessonKind } from './course';
 
 export type TopicSection = (typeof TOPIC_SECTIONS)[number];
 export type TopicKind = (typeof TOPIC_KINDS)[number];
@@ -38,9 +38,10 @@ export interface ArticleSummary extends Translated {
   image: string | null;
 }
 
-/** A course lesson that explains the topic. The video itself stays on the course page. */
+/** A course lesson that explains the topic. The lesson itself stays on the course page. */
 export interface TopicLesson extends Translated {
   id: string;
+  kind: LessonKind;
   title: string;
   durationSec: number | null;
   isFree: boolean;

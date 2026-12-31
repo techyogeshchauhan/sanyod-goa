@@ -4,10 +4,12 @@ import {
   ARTICLE_KINDS,
   BOOKING_STATUSES,
   CONSULTATION_STATUSES,
+  COURSE_TYPES,
   DOCTOR_CATEGORIES,
   ENTITLEMENT_TYPES,
   EVENT_CATEGORIES,
   ITEM_TYPES,
+  LESSON_KINDS,
   MESSAGE_STATUSES,
   ORDER_STATUSES,
   PASSWORD_MIN_LENGTH,
@@ -166,6 +168,10 @@ export const bookFormSchema = z.object({
   publishedYear: optionalInt(1900, 2100),
   rating: optionalNumber(0, 5),
   reviewCount: optionalInt(0, 10000000),
+  awards: z.preprocess(
+    fromJson('Invalid awards'),
+    z.array(z.object({ name: text(200).min(1, 'Enter the name of the award'), year: optionalInt(1900, 2100), i18n: translations({ name: 200 }) })).max(20).optional(),
+  ),
   isPublished: bool,
   sortOrder: optionalInt(-10000, 10000),
   legacyId: optionalInt(1, 10000000),
@@ -180,6 +186,8 @@ export const courseFormSchema = z.object({
   level: optionalText(60),
   i18n: translations({ title: 200, description: 20000, level: 60 }),
   hasCertificate: bool,
+  type: z.enum(COURSE_TYPES).optional(),
+  bookIds: idList(20),
   topicIds: idList(50),
   popularRank: optionalInt(1, 100),
   upiId,
@@ -201,6 +209,13 @@ export const youtubeIdSchema = z
     }
     return match[1];
   });
+
+const optionalYoutube = z
+  .string()
+  .trim()
+  .optional()
+  .transform((v) => v || undefined)
+  .pipe(youtubeIdSchema.optional());
 
 const TEACHING_TEXTS = { title: 200, summary: 500, body: 60000 };
 const teachingFields = {
@@ -231,23 +246,25 @@ export const articleFormSchema = z.object({
   kind: z.enum(ARTICLE_KINDS),
   topicIds: z.preprocess(fromJson('Invalid list'), z.array(objectId, { error: 'Choose at least one topic' }).min(1, 'Choose at least one topic').max(20)),
   /** Needed for a video; ignored for the other kinds. */
-  youtube: z
-    .string()
-    .trim()
-    .optional()
-    .transform((v) => v || undefined)
-    .pipe(youtubeIdSchema.optional()),
+  youtube: optionalYoutube,
 });
 
+/** A lesson: JSON, or multipart when it has a PDF. */
 export const videoFormSchema = z.object({
+  kind: z.enum(LESSON_KINDS).optional().default('video'),
   title: text(300).min(1, 'Title is required'),
-  i18n: translations({ title: 300 }),
-  youtube: youtubeIdSchema,
-  isFree: z.boolean().optional().default(false),
+  i18n: translations({ title: 300, body: 60000 }),
+  /** Needed for a video; ignored for the other kinds. */
+  youtube: optionalYoutube,
+  body: z.string().max(60000).optional().default(''),
+  isFree: bool.transform((v) => v ?? false),
   /** Empty or null clears the duration. */
   durationMinutes: z.preprocess((v) => (v === '' || v === null ? undefined : v), z.coerce.number().min(0).max(1000).optional()),
-  isPublished: z.boolean().optional().default(true),
+  isPublished: bool.transform((v) => v ?? true),
   sortOrder: z.coerce.number().int().min(0).max(100000).optional(),
+}).superRefine((v, ctx) => {
+  if (v.kind === 'video' && !v.youtube) ctx.addIssue({ code: 'custom', path: ['youtube'], message: 'YouTube link or ID is required' });
+  if (v.kind === 'text' && !v.body.trim()) ctx.addIssue({ code: 'custom', path: ['body'], message: 'Write the text of the lesson' });
 });
 export const reorderVideosSchema = z.object({ ids: z.array(z.string().regex(/^[a-f0-9]{24}$/i)).min(1).max(1000) });
 

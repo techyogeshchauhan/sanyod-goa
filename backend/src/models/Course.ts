@@ -1,4 +1,5 @@
 import { Schema, model, type HydratedDocument, type InferSchemaType } from 'mongoose';
+import { COURSE_TYPES } from '../shared/constants';
 import type { CourseSummary } from '../shared/types/course';
 import { originalPrice } from '../shared/utils/text';
 import { publicUrl } from '../services/storage';
@@ -22,9 +23,12 @@ const courseSchema = new Schema(
     i18n: i18nField,
     level: { type: String, default: '' },
     hasCertificate: { type: Boolean, default: false },
+    type: { type: String, enum: COURSE_TYPES, default: 'video' },
+    /** Books the course is based on; its page shows them with their awards. */
+    books: { type: [{ type: Schema.Types.ObjectId, ref: 'Book' }], default: [] },
     /** Darshan and Health topics whose pages show this course. */
     topics: { type: [{ type: Schema.Types.ObjectId, ref: 'Topic' }], default: [], index: true },
-    /** Denormalised count of published videos. */
+    /** Denormalised count of published lessons of every kind (the name dates from when all were videos). */
     videoCount: { type: Number, default: 0, min: 0 },
     /** Position in the home page "Most Popular" list (1 = first); null = not listed. */
     popularRank: { type: Number, default: null },
@@ -52,6 +56,7 @@ export function toCourseSummary(c: CourseDoc): CourseSummary {
     price: c.price,
     discountPercent: c.discountPercent ?? 0,
     originalPrice: originalPrice(c.price, c.discountPercent ?? 0),
+    type: c.type ?? 'video',
     videoCount: c.videoCount ?? 0,
     level: c.level ?? '',
     hasCertificate: c.hasCertificate ?? false,

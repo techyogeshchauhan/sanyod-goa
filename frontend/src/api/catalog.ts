@@ -13,6 +13,7 @@ import type {
   EventDetailResponse,
   EventSummary,
   ItemType,
+  LessonText,
   LibraryBook,
   LibraryCourse,
   OrderSummary,
@@ -80,7 +81,11 @@ export const libraryApi = {
 
 export const courseDetailApi = {
   get: (slug: string) => unwrap<CourseDetailResponse>(api.get(`/courses/${encodeURIComponent(slug)}`)),
+  /** The lessons, without the content of texts and PDFs. */
   videos: (slug: string) => unwrap<CourseVideo[]>(api.get(`/courses/${encodeURIComponent(slug)}/videos`)),
+  lesson: (slug: string, id: string) => unwrap<LessonText>(api.get(`/courses/${encodeURIComponent(slug)}/lessons/${id}`)),
+  lessonPdfUrl: (slug: string, id: string, download = false) =>
+    `${import.meta.env.VITE_API_URL ?? '/api'}/courses/${encodeURIComponent(slug)}/lessons/${id}/pdf${download ? '?download=1' : ''}`,
 };
 
 export const healthApi = {

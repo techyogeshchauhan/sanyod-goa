@@ -13,7 +13,7 @@ import type {
 import type { Translated } from '../utils/i18n';
 import type { PayTo } from '../utils/upi';
 import type { TopicLink } from './content';
-import type { CourseSummary } from './course';
+import type { CourseSummary, LessonKind } from './course';
 
 export type PaymentStatus = (typeof PAYMENT_STATUSES)[number];
 export type OrderStatus = (typeof ORDER_STATUSES)[number];
@@ -45,6 +45,12 @@ export interface PublicSettings {
 
 // ---- Books -------------------------------------------------------------
 
+/** A prize the book has won. */
+export interface Award extends Translated {
+  name: string;
+  year: number | null;
+}
+
 export interface BookSummary extends Translated {
   id: string;
   legacyId: number | null;
@@ -55,6 +61,7 @@ export interface BookSummary extends Translated {
   category: string;
   language: string;
   isFeatured: boolean;
+  awards: Award[];
 }
 
 export interface BookDetail extends BookSummary {
@@ -148,19 +155,30 @@ export interface CoursePurchaseStatus {
 
 export interface CourseDetailResponse {
   course: CourseDetail;
+  /** Books the course is based on. */
+  books: BookSummary[];
   payTo: PayTo;
   purchase: CoursePurchaseStatus | null;
 }
 
+/** A lesson in the list of a course. */
 export interface CourseVideo extends Translated {
   id: string;
   order: number;
+  kind: LessonKind;
   title: string;
   isFree: boolean;
   durationSec: number | null;
   canAccess: boolean;
-  /** Only sent when the viewer may watch the video. */
+  /** Only sent for a video the viewer may watch. */
   youtubeId?: string;
+}
+
+/** The text of a lesson, for viewers who may read it. */
+export interface LessonText extends Translated {
+  id: string;
+  title: string;
+  body: string;
 }
 
 // ---- Health ----------------------------------------------------------------

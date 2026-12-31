@@ -8,6 +8,7 @@ import { PageError } from '@/components/common/PageState';
 import { RichText } from '@/components/common/RichText';
 import { Seo } from '@/components/common/Seo';
 import { CourseCard } from '@/components/courses/CourseCard';
+import { LESSON_ICON } from '@/components/courses/LessonList';
 import { DoctorGrid } from '@/components/health/DoctorCard';
 import { MedicalNote } from '@/components/health/MedicalNote';
 import { EventGrid } from '@/components/programs/EventCard';
@@ -132,7 +133,7 @@ function LessonRow({ lesson }: { lesson: TopicLesson }) {
   return (
     <Link to={`/courses/${lesson.course.slug}`} className="video-row">
       <span className="num">
-        <i className="fas fa-play"></i>
+        <i className={LESSON_ICON[lesson.kind]}></i>
       </span>
       <span className="title">
         {lesson.title}

@@ -61,7 +61,7 @@ async function priceItem(itemType: ItemType, slug: string) {
     const course = await Course.findOne({ slug, isPublished: true });
     if (!course) throw notFound('Course not found');
     if (!(await CourseVideo.exists({ course: course._id, isPublished: true }))) {
-      throw badRequest('This course has no videos yet, so it is not available for purchase.');
+      throw badRequest('This course has no lessons yet, so it is not available for purchase.');
     }
     return { item: course._id, title: course.title, amount: course.price, payTo: payToForCourse(course, settings) };
   }

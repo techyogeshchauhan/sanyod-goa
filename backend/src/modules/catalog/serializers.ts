@@ -1,5 +1,5 @@
 import type { Types } from 'mongoose';
-import type { BookDoc } from '../../models/Book';
+import { awardsOf, type BookDoc } from '../../models/Book';
 import type { DoctorDoc } from '../../models/Doctor';
 import { BOOK_TEXTS, DOCTOR_TEXTS, EVENT_TEXTS, i18nOf } from '../../models/i18n';
 import type { EventDoc } from '../../models/Event';
@@ -31,6 +31,7 @@ export function toBookSummary(b: BookDoc): BookSummary {
     category: b.category ?? '',
     language: b.language ?? '',
     isFeatured: b.isFeatured ?? false,
+    awards: awardsOf(b),
   };
 }
 

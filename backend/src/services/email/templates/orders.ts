@@ -69,12 +69,12 @@ export function purchaseConfirmationEmail(p: PurchaseInfo): MailMessage {
           '#fff3cd',
           '#ffeaa7',
           `<h4 style="margin-top: 0;">⏰ Important Notice:</h4><p>Your order is currently <strong>under review</strong>. ${
-            p.kind === 'book_pdf' ? 'Your PDF will be available for download' : 'All course videos will be unlocked'
+            p.kind === 'book_pdf' ? 'Your PDF will be available for download' : 'All lessons of the course will be unlocked'
           } within <strong>24 hours</strong> after admin approval.</p><p>You will receive another email once your order is approved.</p>`,
         ) +
         (p.kind === 'book_pdf'
           ? `<h3>📥 How to Access Your PDF:</h3><ol><li>Login to your account on our website</li><li>Go to <a href="${site()}/my-books">My Books</a></li><li>Click on 'Read Online' or 'Download PDF'</li></ol>`
-          : `<p>After approval, open <a href="${site()}/my-courses">My Courses</a> to start watching.</p>`);
+          : `<p>After approval, open <a href="${site()}/my-courses">My Courses</a> to start learning.</p>`);
 
   const subject = `Order Confirmation - ${p.title}`;
   const html = emailLayout(subject, `<h2 style="margin-top: 0;">${heading}</h2><p>Dear ${escapeHtml(p.name)},</p><p>${thanks}</p>${details}${review}${footer}`);
@@ -107,13 +107,13 @@ export function paymentApprovedEmail(p: { to: string; name: string; kind: Purcha
       ? `Your PDF of <strong>${escapeHtml(p.title)}</strong> is ready. Open <a href="${site()}/my-books">My Books</a> to read or download it.`
       : p.kind === 'book_hardcopy'
         ? `Your hard book order for <strong>${escapeHtml(p.title)}</strong> is approved and is being prepared for shipping. The PDF version is also available in <a href="${site()}/my-books">My Books</a>.`
-        : `All videos of <strong>${escapeHtml(p.title)}</strong> are now unlocked. Open <a href="${site()}/my-courses">My Courses</a> to start learning.${until ? ` You can watch them until <strong>${until}</strong>.` : ''}`;
+        : `All lessons of <strong>${escapeHtml(p.title)}</strong> are now unlocked. Open <a href="${site()}/my-courses">My Courses</a> to start learning.${until ? ` You can open them until <strong>${until}</strong>.` : ''}`;
   const subject = `Payment Approved - ${p.title}`;
   return {
     to: p.to,
     subject,
     html: emailLayout(subject, `<h2 style="margin-top: 0;">✅ Payment Approved</h2><p>Dear ${escapeHtml(p.name)},</p>${box('#4CAF50', `${row('Order Number', p.orderNumber)}<p>${what}</p>`)}${footer}`),
-    text: `Dear ${p.name},\n\nYour payment for ${p.title} (order ${p.orderNumber}) has been approved.${until ? ` You can watch the course until ${until}.` : ''}\n\nSANYOD Team`,
+    text: `Dear ${p.name},\n\nYour payment for ${p.title} (order ${p.orderNumber}) has been approved.${until ? ` You can open the course until ${until}.` : ''}\n\nSANYOD Team`,
   };
 }
 

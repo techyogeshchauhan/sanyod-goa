@@ -214,6 +214,7 @@ Indexes: `{ email: 1 }` unique, `{ legacyId: 1 }` unique sparse.
 | `cover` | StoredFile | public image |
 | `pdf` | StoredFile | **private** |
 | `hardcopyAvailable` | boolean | default `true` |
+| `awards` | [{ name, year, i18n }] | prizes the book has won; shown on the book and on courses based on it |
 | `isPublished` | boolean | default `true` |
 | `sortOrder` | number | |
 
@@ -230,19 +231,23 @@ Indexes: `{ email: 1 }` unique, `{ legacyId: 1 }` unique sparse.
 | `discountPercent` | number | default 40; original price = `floor(price / (1 - discount/100))` |
 | `level` | string | default "All Levels" |
 | `hasCertificate` | boolean | default `true` |
-| `accessType` | `'lifetime'` | display "Lifetime Access" |
+| `type` | `'video' \| 'book' \| 'content'` | kind of course, for the filter on `/courses`; default `video` |
+| `books` | ObjectId[] → books | books the course is based on, in display order |
 | `isNewArrival` / `isPopular` | boolean | drive the home page "🎨 New Arrivals" / "🔥 Most Popular" lists (🔎 selection rule ❓) |
 | `isPublished`, `sortOrder` | | |
-| `videoCount` | number | denormalised count of published videos |
+| `videoCount` | number | denormalised count of published lessons of every kind; 0 = not on sale |
 | `upiId`, `qrImage` | string | optional: the item's own UPI ID and QR picture; empty = site default ([D-31](14-open-questions-and-decisions.md#3-decisions-log)) |
 
-#### `courseVideos`
+#### `courseVideos` (lessons)
 
 | Field | Type | Rules |
 | --- | --- | --- |
 | `course` | ObjectId → courses | required, indexed |
+| `kind` | `'video' \| 'text' \| 'pdf'` | default `video` |
 | `title` | string | required |
-| `youtubeId` | string | store the ID (e.g. `Aye-26h2v4s`); build the embed URL on the client |
+| `youtubeId` | string | videos only (required there); store the ID (e.g. `Aye-26h2v4s`); build the embed URL on the client |
+| `body` | string | text lessons only, with simple formatting; never part of a list |
+| `pdf` | StoredFile | PDF lessons only; **private**, `select: false` |
 | `isFree` | boolean | default `false` |
 | `sortOrder` | number | shown as "1.", "2.", … |
 | `durationSec` | number | optional |

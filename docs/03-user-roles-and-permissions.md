@@ -62,9 +62,9 @@ There is **no doctor, author or instructor role**. Doctors are content records; 
 | --- | --- | --- | --- | --- |
 | Browse public pages, catalogues, doctor list | ✅ | ✅ | ✅ | |
 | Take the Personality Test | ✅ | ✅ | ✅ | Client-side only |
-| View course playlist list | Prompt "Login Required" | ✅ | ✅ | ✅ SweetAlert on live |
-| Play a **free** course video | ❌ (login prompt) | ✅ | ✅ | `isFree` |
-| Play a **paid** course video | ❌ | Entitled only | ✅ (preview) | API sends `youtubeId` only if allowed |
+| View the lessons of a course in the player | Prompt "Login Required" | ✅ | ✅ | ✅ SweetAlert on live |
+| Open a **free** lesson (video, text or PDF) | ❌ (login prompt) | ✅ | ✅ | `isFree` |
+| Open a **paid** lesson | ❌ | Entitled only | ✅ (in the admin panel) | API sends the `youtubeId`, the text or the PDF only if allowed ([D-37](14-open-questions-and-decisions.md#3-decisions-log)) |
 | View book details / purchase options | ❌ | ✅ | ✅ | |
 | Book a programme; see its joining link | ❌ | ✅ (link: confirmed booking) | ✅ | Free programmes are confirmed at once ([D-35](14-open-questions-and-decisions.md#3-decisions-log)) |
 | Submit a book / course / event payment | ❌ | ✅ | ❌ | Amount from the server; one pending payment per item |
@@ -82,7 +82,7 @@ There is **no doctor, author or instructor role**. Doctors are content records; 
 | Approve / reject payments (books, courses, events) | ✅ | ✅ |
 | Update order status / tracking | ✅ | ✅ |
 | CRUD books (incl. cover + PDF upload) | ✅ | ✅ |
-| CRUD courses and videos | ✅ | ✅ |
+| CRUD courses and lessons | ✅ | ✅ |
 | CRUD doctors (photo, CV) | ✅ | ✅ |
 | Manage consultations | ✅ | ✅ |
 | CRUD events, manage bookings | ✅ | ✅ |

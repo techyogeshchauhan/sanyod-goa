@@ -8,8 +8,8 @@ The replica's web client: the public SANYOD website and (later) the `/admin` pan
 | --- | --- |
 | 1 · Foundation | ✅ Vite + React + TS, legacy CSS pipeline with page scoping, layout shell (topbar, navbar, footer, back-to-top), auth pages (login, register, forgot, reset), auth provider + guards, API client with CSRF, all routes registered |
 | 2 · Static pages | ✅ Home, About, Contact, Peace Building, the four Spirituality pages, Personality Test (quiz script ported). The template Blog page was removed (Q7) |
-| 3–5 · Commerce | ✅ Books + purchase (PDF / hard copy with address), My Books, book view, PDF reader, My Orders; courses, course details, playlist (free/locked videos), course payment, success page, My Courses; Health + doctor profile + consultation form; Programmes + booking modal |
-| 6 · Admin | ✅ `/admin`: login, dashboard, payment review (screenshot, approve/reject), orders + tracking, books, courses + videos, doctors, consultations, programmes, bookings, users (+ manual access), messages, newsletter (CSV), settings (UPI IDs, QR codes), admin accounts, activity log |
+| 3–5 · Commerce | ✅ Books + purchase (PDF / hard copy with address), My Books, book view, PDF reader, My Orders; courses, course details, playlist (free/locked lessons: video, text, PDF), course payment, success page, My Courses; Health + doctor profile + consultation form; Programmes + booking modal |
+| 6 · Admin | ✅ `/admin`: login, dashboard, payment review (screenshot, approve/reject), orders + tracking, books, courses + lessons, doctors, consultations, programmes, bookings, users (+ manual access), messages, newsletter (CSV), settings (UPI IDs, QR codes), admin accounts, activity log |
 
 ## Run locally
 

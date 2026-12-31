@@ -65,10 +65,10 @@ function sectionTopics(section: TopicSection) {
 
 const articlesOf = (topicId: Types.ObjectId, fields: string) => Article.find({ topics: topicId, isPublished: true }, fields).sort({ sortOrder: 1, createdAt: 1 });
 
-/** Titles of the linked lessons, in the admin's order. Never their YouTube ids: most are paid. */
+/** Titles of the linked lessons, in the admin's order. Never their content: most are paid. */
 async function lessonsOf(topic: TopicDoc): Promise<TopicLesson[]> {
   if (!topic.lessons.length) return [];
-  const videos = await CourseVideo.find({ _id: { $in: topic.lessons }, isPublished: true }, 'title i18n isFree durationSec course').lean();
+  const videos = await CourseVideo.find({ _id: { $in: topic.lessons }, isPublished: true }, 'kind title i18n.hi.title i18n.en.title isFree durationSec course').lean();
   const courses = await Course.find({ _id: { $in: videos.map((v) => v.course) }, isPublished: true }, 'slug title i18n').lean();
   const courseById = new Map(courses.map((c) => [String(c._id), c]));
   const byId = new Map(videos.map((v) => [String(v._id), v]));
@@ -76,7 +76,7 @@ async function lessonsOf(topic: TopicDoc): Promise<TopicLesson[]> {
     const v = byId.get(String(id));
     const course = v && courseById.get(String(v.course));
     if (!course) return [];
-    return [{ id: String(v._id), title: v.title, ...i18nOf(v, ['title']), durationSec: v.durationSec ?? null, isFree: v.isFree ?? false, course: toRef(course) }];
+    return [{ id: String(v._id), kind: v.kind ?? 'video', title: v.title, ...i18nOf(v, ['title']), durationSec: v.durationSec ?? null, isFree: v.isFree ?? false, course: toRef(course) }];
   });
 }
 

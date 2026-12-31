@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import { booksApi } from '@/api/catalog';
+import { AwardChips } from '@/components/books/AwardChips';
 import { EmptyState, FitImage, PageHero, Spinner } from '@/components/ui';
 
 /** Books (books.php). Opening a book needs a login, as on live. */
@@ -28,6 +29,7 @@ export default function BooksPage() {
                   </div>
                   <h2 className="h5 mt-3 mb-1 deva">{book.title}</h2>
                   <div className="small text-muted">{book.author}</div>
+                  <AwardChips awards={book.awards} className="mt-2" />
                 </Link>
               </div>
             ))}

@@ -65,7 +65,7 @@ frontend/
 │  │  ├─ effects/  TypingText, Particles, RevealOnScroll
 │  │  ├─ books/    BookGalleryCard, PurchaseOptionCard, ShippingAddressForm, OrderSummary
 │  │  ├─ payments/ UpiPayBox (QR code, UPI ID, amount; used by books, courses and programmes)
-│  │  ├─ courses/  CourseCard, CourseCardVibrant, PriceBlock, VideoPlaylistModal, VideoListItem
+│  │  ├─ courses/  CourseCard (with CoursePrice, LessonCount), LessonList (LessonRow), LessonView, PlaylistModal, dialogs
 │  │  ├─ health/   DoctorCard, MedicalNote (on every health page)
 │  │  ├─ programs/ EventCard (grid, price, date and place), BookingPanel (form, free or paid; own booking)
 │  │  ├─ auth/     AuthCard, PasswordInput, PasswordStrengthMeter
@@ -310,5 +310,5 @@ Dev proxy (`vite.config.ts`): `/api` → `http://localhost:4000`. No secrets in 
 
 - Routes under `/admin`; separate `AdminAuthProvider`; layout with sidebar + topbar.
 - Look: the live admin uses SB Admin 2 with a red palette (`#d32f2f`) and Poppins. Release 1 reproduces that look with Bootstrap 5 components (decision D-09).
-- Screens: Dashboard, Payments (queue with screenshot viewer, approve/reject), Orders, Books, Courses + Videos (drag-sort), Doctors, Consultations, Events + Bookings, Users, Messages (contact / guidance / newsletter), Settings, Admins (superadmin).
+- Screens: Dashboard, Payments (queue with screenshot viewer, approve/reject), Orders, Books, Courses + Lessons (video, text, PDF; sortable), Doctors, Consultations, Events + Bookings, Users, Messages (contact / guidance / newsletter), Settings, Admins (superadmin).
 - Tables with server-side pagination, filters and search; forms with the same zod schemas as the API.

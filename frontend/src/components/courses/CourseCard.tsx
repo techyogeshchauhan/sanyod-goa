@@ -1,10 +1,34 @@
 import type { ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import type { CourseSummary } from '@shared/types/course';
 import { formatRupees, previewByBytes } from '@shared/utils/text';
-
 import { FitImage } from '@/components/ui';
-import { videoCountText } from '@/utils/format';
+
+/** "16 lessons". A course without lessons can't be bought yet (the API refuses it). */
+export function LessonCount({ count }: { count: number }) {
+  const { t } = useTranslation('courses');
+  return <>{count > 0 ? t('lessons', { count }) : t('lessonsSoon')}</>;
+}
+
+/** Current price, with the old one and the discount when there is one. */
+export function CoursePrice({ course, large = false }: { course: CourseSummary; large?: boolean }) {
+  const { t } = useTranslation('courses');
+  return (
+    <>
+      <span className="price" style={large ? { fontSize: '2rem' } : undefined}>
+        {formatRupees(course.price)}
+      </span>
+      {course.discountPercent > 0 && (
+        <>
+          <span className="price-old">{formatRupees(course.originalPrice, false)}</span>
+          <span className="chip sage">{t('off', { percent: course.discountPercent })}</span>
+        </>
+      )}
+    </>
+  );
+}
+
 /** Course card: image, title, short description, price and actions. */
 export function CourseCard({
   course,
@@ -28,7 +52,7 @@ export function CourseCard({
       <div className="body">
         <div className="d-flex gap-2 flex-wrap mb-2">
           <span className="chip muted">
-            <i className="fas fa-play-circle"></i> {videoCountText(course.videoCount)}
+            <i className="fas fa-list-ul"></i> <LessonCount count={course.videoCount} />
           </span>
           {course.level && <span className="chip muted">{course.level}</span>}
         </div>
@@ -41,13 +65,7 @@ export function CourseCard({
         <div className="mt-auto">
           {meta ?? (
             <div className="d-flex align-items-baseline gap-2 mb-3">
-              <span className="price">{formatRupees(course.price)}</span>
-              {course.discountPercent > 0 && (
-                <>
-                  <span className="price-old">{formatRupees(course.originalPrice, false)}</span>
-                  <span className="chip sage">{course.discountPercent}% off</span>
-                </>
-              )}
+              <CoursePrice course={course} />
             </div>
           )}
           {children && <div className="d-flex gap-2 flex-wrap">{children}</div>}

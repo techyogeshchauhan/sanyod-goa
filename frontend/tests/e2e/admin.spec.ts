@@ -69,10 +69,10 @@ test('every admin page loads without errors', async ({ page }) => {
     await expect(page.locator('.spinner-border')).toHaveCount(0, { timeout: 10_000 });
     await expect(page.locator('.alert-danger'), `${path} shows an error`).toHaveCount(0);
   }
-  // Course videos (reached from the course list).
+  // Course lessons (reached from the course list).
   await page.goto('/admin/courses');
-  await page.locator('table a:has-text("Videos")').first().click();
-  await expect(heading(page)).toHaveText(/Videos: /);
+  await page.locator('table a:has-text("Lessons")').first().click();
+  await expect(heading(page)).toHaveText(/Lessons: /);
   await expect(page.locator('table tbody tr').first()).toBeVisible();
   expect(errors).toEqual([]);
 });
@@ -229,6 +229,102 @@ test('a free programme: booked in one step, and only the guest sees the joining 
   await modal.getByRole('button', { name: 'Save' }).click();
   await expect(row).toContainText('Draft');
   expect(errors.filter((e) => !e.includes('400'))).toEqual([]);
+});
+
+test('a book-based course: award, text and PDF lessons, and who can open them', async ({ page, browser }) => {
+  const errors = watchErrors(page);
+  await login(page, ADMIN_USER as string, ADMIN_PASSWORD as string);
+  const stamp = Date.now();
+  const modal = page.locator('.modal');
+  const save = () => modal.getByRole('button', { name: 'Save' }).click();
+  const png = { name: 'c.png', mimeType: 'image/png', buffer: PNG };
+
+  const book = `E2E Prize Book ${stamp}`;
+  await page.goto('/admin/books');
+  await page.click('button:has-text("Add Book")');
+  await field(page, 'Title *').fill(book);
+  await modal.getByRole('button', { name: 'Add award' }).click();
+  await modal.getByLabel('Award 1, name in Hindi').fill('परीक्षा पुरस्कार');
+  await modal.getByLabel('Award 1, name in English').fill('E2E Prize');
+  await modal.getByLabel('Award 1, year').fill('2024');
+  await modal.locator('label:has-text("Cover image") + div input[type=file]').setInputFiles(png);
+  await save();
+  await expect(modal).toHaveCount(0);
+
+  const course = `E2E Book Course ${stamp}`;
+  const slug = course.toLowerCase().replace(/ /g, '-');
+  await page.goto('/admin/courses');
+  await page.click('button:has-text("Add Course")');
+  await field(page, 'Title *').fill(course);
+  await field(page, 'Price').fill('100');
+  await modal.getByLabel('Type of course').selectOption('book');
+  await modal.getByLabel('Add a book').selectOption({ label: book });
+  await modal.locator('label:has-text("Course image") + div input[type=file]').setInputFiles(png);
+  await save();
+  const row = page.locator('tr', { hasText: course });
+  await expect(row).toContainText('Book-based course');
+
+  await row.getByRole('link', { name: 'Lessons' }).click();
+  await expect(heading(page)).toHaveText(`Lessons: ${course}`);
+  await page.click('button:has-text("Add Lesson")');
+  await modal.getByLabel('Title *').fill('Welcome text');
+  await modal.getByLabel('Kind').selectOption('text');
+  await save();
+  await expect(modal.locator('.invalid-feedback')).toHaveText('Write the text of the lesson');
+  await modal.getByRole('textbox', { name: 'Text of the lesson' }).fill('A **free** start');
+  await modal.getByLabel(/^Free preview/).check();
+  await save();
+  await expect(page.locator('tr', { hasText: 'Welcome text' })).toContainText('Free');
+  await page.click('button:has-text("Add Lesson")');
+  await modal.getByLabel('Title *').fill('Workbook');
+  await modal.getByLabel('Kind').selectOption('pdf');
+  await modal.locator('input[type=file]').setInputFiles({ name: 'w.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4\n%%EOF') });
+  await save();
+  await expect(page.locator('tr', { hasText: 'Workbook' })).toContainText('PDF');
+
+  const guest = await browser.newPage();
+  const email = await newCustomer(guest, 'E2E Reader');
+  await guest.goto('/courses?type=book');
+  await expect(guest.locator('.segmented .active')).toHaveText('Book-based courses');
+  await guest.locator('.subject-title a', { hasText: course }).click();
+  await expect(guest.locator('#courseBooks')).toContainText(book);
+  await expect(guest.locator('#courseBooks')).toContainText('E2E Prize · 2024');
+  await guest.locator('main .card-flat .video-row', { hasText: 'Welcome text' }).click();
+  const player = guest.locator('#playlistModal');
+  await expect(player.locator('.lesson-text strong')).toHaveText('free');
+  await player.locator('.video-row', { hasText: 'Workbook' }).click();
+  await expect(guest.locator('.swal2-popup')).toContainText('Purchase Required!');
+  await guest.locator('.swal2-cancel').click();
+
+  // Access given by the admin opens the PDF, for this customer only.
+  const { data } = (await (await page.request.get(`/api/admin/users?q=${encodeURIComponent(email)}`)).json()) as { data: { id: string }[] };
+  const found = (await (await page.request.get(`/api/admin/courses?q=${encodeURIComponent(course)}`)).json()) as { data: { id: string }[] };
+  const csrf = (await page.context().cookies()).find((c) => c.name === 'sanyod.csrf')?.value ?? '';
+  const granted = await page.request.post('/api/admin/entitlements', { headers: { 'x-csrf-token': csrf }, data: { userId: data[0]?.id, itemType: 'course', itemId: found.data[0]?.id } });
+  expect(granted.ok()).toBe(true);
+  await guest.reload();
+  await guest.getByRole('button', { name: 'Start Learning' }).click();
+  await player.locator('.video-row', { hasText: 'Workbook' }).click();
+  const url = (await player.getByRole('link', { name: 'Open the PDF' }).getAttribute('href')) as string;
+  const pdf = await guest.request.get(url);
+  expect([pdf.status(), (await pdf.body()).toString().slice(0, 5)]).toEqual([200, '%PDF-']);
+  expect((await page.request.get(url)).status()).toBe(401); // the admin is not a customer
+  await guest.goto(`/hi/courses/${slug}`);
+  await expect(guest.locator('#courseBooks')).toContainText('परीक्षा पुरस्कार');
+  await guest.close();
+
+  // A course with a customer can't be deleted, so unpublish it; the book leaves the course with it.
+  await page.goto('/admin/courses');
+  await row.locator('button:has-text("Edit")').click();
+  await modal.getByLabel('Published').uncheck();
+  await save();
+  await expect(row).toContainText('Draft');
+  await page.goto('/admin/books');
+  await page.locator('input[type=search]').fill(book);
+  await page.locator('tr', { hasText: book }).locator('button[title=Delete]').click();
+  await page.locator('.swal2-confirm').click();
+  await expect(page.locator('tr', { hasText: book })).toHaveCount(0);
+  expect(errors.filter((e) => !/40[01]/.test(e))).toEqual([]);
 });
 
 test('teachings: a topic and its article reach the menu and the site in both languages', async ({ page }) => {

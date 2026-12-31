@@ -2,6 +2,7 @@
 import type { AdminRole } from './auth';
 import type {
   Address,
+  Award,
   BookingStatus,
   ConsultationStatus,
   DoctorCategory,
@@ -13,6 +14,7 @@ import type {
   PreferredTime,
 } from './catalog';
 import type { ArticleKind, TopicKind, TopicSection } from './content';
+import type { CourseType, LessonKind } from './course';
 import type { Translated } from '../utils/i18n';
 
 export interface DashboardStats {
@@ -90,6 +92,7 @@ export interface AdminBook extends Translated {
   reviewCount: number | null;
   cover: string;
   hasPdf: boolean;
+  awards: Award[];
   isPublished: boolean;
   sortOrder: number;
   sales: number;
@@ -147,6 +150,8 @@ export interface AdminCourse extends Translated {
   discountPercent: number;
   level: string;
   hasCertificate: boolean;
+  type: CourseType;
+  bookIds: string[];
   topicIds: string[];
   popularRank: number | null;
   upiId: string;
@@ -158,10 +163,15 @@ export interface AdminCourse extends Translated {
   createdAt: string;
 }
 
+/** A course lesson. */
 export interface AdminVideo extends Translated {
   id: string;
+  kind: LessonKind;
   title: string;
+  /** Empty unless it is a video. */
   youtubeId: string;
+  body: string;
+  hasPdf: boolean;
   isFree: boolean;
   durationSec: number | null;
   isPublished: boolean;

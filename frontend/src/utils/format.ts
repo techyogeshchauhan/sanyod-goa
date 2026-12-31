@@ -1,3 +1,5 @@
+import { LANG } from '@/i18n/lang';
+
 // Display helpers shared by the commerce pages (money arrives in paise).
 
 /** "₹499.00" (as the live course/event cards) or, with decimals=false, "₹300". */
@@ -12,9 +14,10 @@ export function rupeesGrouped(paise: number): string {
   return `₹${(paise / 100).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 }
 
+/** "December 31, 2026", or "31 दिसंबर 2026" on the Hindi site. */
 export function longDate(iso: string | null | undefined): string {
   if (!iso) return '';
-  return new Date(iso).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+  return new Date(iso).toLocaleDateString(LANG === 'hi' ? 'hi-IN' : 'en-US', { month: 'long', day: 'numeric', year: 'numeric' });
 }
 
 export function shortDate(iso: string | null | undefined): string {
@@ -25,11 +28,6 @@ export function shortDate(iso: string | null | undefined): string {
 export function dateTime(iso: string | null | undefined): string {
   if (!iso) return '';
   return new Date(iso).toLocaleString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
-}
-
-/** "16 videos". A course without videos can't be bought yet (the API refuses it). */
-export function videoCountText(count: number): string {
-  return count > 0 ? `${count} ${count === 1 ? 'video' : 'videos'}` : 'Videos coming soon';
 }
 
 /** "10:00" from seconds; nothing when the length is not known. */

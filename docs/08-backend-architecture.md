@@ -153,6 +153,7 @@ Layer rules:
 | `public/doctors` | Doctor photos | Static | 5 MB · images |
 | `public/events` | Event images | Static | 5 MB · images |
 | `private/books/pdf` | Book PDFs | `GET /api/library/books/:id/pdf` (entitled) | 50 MB · pdf |
+| `private/lessons` | PDF lessons of courses | `GET /api/courses/:slug/lessons/:id/pdf` (entitled, or a free lesson) | 50 MB · pdf |
 | `private/payments` | Payment screenshots | `GET /api/admin/payments/:id/screenshot` | 5 MB · jpg/png/webp/gif |
 | `private/doctors/cv` | Doctor CVs | `GET /api/doctors/:id/cv` (user) | 10 MB · pdf/doc/docx |
 
@@ -253,7 +254,7 @@ See [05 § B.6](05-authentication.md#b6-security-checklist) and [12 § 9](12-mig
 
 - Every admin route behind `requireAdmin`; superadmin-only routes behind `requireSuperAdmin`.
 - User-owned queries are always filtered by `req.user.id`.
-- Locked video IDs never leave the server.
+- Locked lessons never leave the server: no YouTube ID, text or PDF.
 - Private files are never placed under a static path.
 - Mongo injection protection (`express-mongo-sanitize`, zod types) and ObjectId validation for params.
 - `helmet` CSP; HSTS at Nginx.

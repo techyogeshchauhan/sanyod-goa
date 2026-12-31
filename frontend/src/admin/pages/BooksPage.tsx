@@ -3,6 +3,7 @@ import { useState } from 'react';
 import type { AdminBook } from '@shared/types/admin';
 import { rupees } from '@/utils/format';
 import { adminApi, toFormData } from '../api';
+import { AwardsInput, useAwards } from '../AwardsInput';
 import { LangMark, LangTabs, useLangTexts } from '../LangTexts';
 import {
   AdminModal,
@@ -134,6 +135,7 @@ function BookForm({ book, onClose }: { book: AdminBook | null; onClose: () => vo
     sortOrder: String(book?.sortOrder ?? 0),
   });
   const tx = useLangTexts({ title: book?.title ?? '', author: book?.author ?? '', description: book?.description ?? '', category: book?.category ?? '', language: book?.language ?? '' }, book?.i18n);
+  const awards = useAwards(book?.awards);
   const [cover, setCover] = useState<File | null>(null);
   const [pdf, setPdf] = useState<File | null>(null);
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -145,7 +147,7 @@ function BookForm({ book, onClose }: { book: AdminBook | null; onClose: () => vo
     setBusy(true);
     setErrors({});
     try {
-      const data = toFormData({ ...v, ...tx.base, i18n: tx.i18n }, { cover, pdf });
+      const data = toFormData({ ...v, ...tx.base, i18n: tx.i18n, awards: awards.value }, { cover, pdf });
       if (book) await adminApi.form('patch', `/books/${book.id}`, data);
       else await adminApi.form('post', '/books', data);
       toast(book ? 'Book saved' : 'Book added');
@@ -175,7 +177,7 @@ function BookForm({ book, onClose }: { book: AdminBook | null; onClose: () => vo
         </>
       }
     >
-      <FormErrors errors={errors} shown={BOOK_INLINE} labels={BOOK_LABELS} />
+      <FormErrors errors={errors} shown={[...BOOK_INLINE, ...Object.keys(errors).filter((k) => k.startsWith('awards'))]} labels={BOOK_LABELS} />
       <LangTabs texts={tx} />
       <div className="row g-3">
         <div className="col-md-8">
@@ -240,6 +242,11 @@ function BookForm({ book, onClose }: { book: AdminBook | null; onClose: () => vo
           <label className="form-label fw-semibold">Review count</label>
           <input className="form-control" inputMode="numeric" value={v.reviewCount} onChange={set('reviewCount')} />
           {err('reviewCount')}
+        </div>
+        <div className="col-12">
+          <span className="form-label fw-semibold d-block">Awards</span>
+          <AwardsInput awards={awards} errors={errors} />
+          <div className="form-text">Only prizes the book has really won. They are shown on the book and on courses based on it.</div>
         </div>
         <div className="col-md-6">
           <ImageInput label="Cover image" required={!book} current={book?.cover} file={cover} onFile={setCover} />

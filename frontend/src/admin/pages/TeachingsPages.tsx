@@ -286,7 +286,7 @@ function LessonPicker({ value, onChange }: { value: string[]; onChange: (ids: st
   const byId = new Map(data?.map((l) => [l.id, l]));
   const courses = [...new Set(data?.map((l) => l.courseTitle))];
   return (
-    <Field className="" group label="Lessons from courses" hint="The page shows the lesson's title and links to its course. Paid videos stay locked.">
+    <Field className="" group label="Lessons from courses" hint="The page shows the lesson's title and links to its course. Paid lessons stay locked.">
       {value.map((id) => (
         <span key={id} className="d-flex align-items-center gap-2 border rounded px-2 py-1 mb-1 bg-white">
           <span className="flex-grow-1 small">

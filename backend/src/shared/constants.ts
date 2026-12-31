@@ -26,6 +26,10 @@ export const TOPIC_SECTIONS = ['darshan', 'health'] as const;
 /** topic: a subject; series: a series of teachings; teacher: a person's page with their teachings. */
 export const TOPIC_KINDS = ['topic', 'series', 'teacher'] as const;
 export const ARTICLE_KINDS = ['article', 'video', 'audio'] as const;
+/** video: recorded lessons; book: based on one or more books; content: texts and PDFs to read. */
+export const COURSE_TYPES = ['video', 'book', 'content'] as const;
+/** What a course lesson consists of. Any course can mix them. */
+export const LESSON_KINDS = ['video', 'text', 'pdf'] as const;
 /** Icons (Font Awesome) a topic without a picture can use. */
 export const TOPIC_ICONS = [
   'fas fa-om', 'fas fa-spa', 'fas fa-dharmachakra', 'fas fa-praying-hands', 'fas fa-book-open', 'fas fa-scroll', 'fas fa-user', 'fas fa-users',

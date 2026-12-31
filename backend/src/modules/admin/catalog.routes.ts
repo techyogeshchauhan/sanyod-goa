@@ -2,7 +2,7 @@ import { Router } from 'express';
 import type { Types } from 'mongoose';
 import { imageField, pdfField, uploadedFile, uploadFields } from '../../middleware/upload';
 import { validate } from '../../middleware/validate';
-import { Book, type BookDoc } from '../../models/Book';
+import { awardsOf, Book, type BookDoc } from '../../models/Book';
 import { Course, type CourseDoc } from '../../models/Course';
 import { BOOK_TEXTS, COURSE_TEXTS, i18nOf } from '../../models/i18n';
 import { CourseVideo, type CourseVideoDoc } from '../../models/CourseVideo';
@@ -54,6 +54,7 @@ function toAdminBook(b: BookDoc, sales: number): AdminBook {
     reviewCount: b.reviewCount ?? null,
     cover: publicUrl(b.cover) ?? '',
     hasPdf: Boolean(b.pdf),
+    awards: awardsOf(b),
     isPublished: b.isPublished ?? true,
     sortOrder: b.sortOrder ?? 0,
     sales,
@@ -115,6 +116,7 @@ function bookFields(input: BookFormInput) {
     publishedYear: input.publishedYear,
     rating: input.rating,
     reviewCount: input.reviewCount,
+    awards: input.awards,
     isPublished: input.isPublished,
     sortOrder: input.sortOrder ?? 0,
     legacyId: input.legacyId ?? undefined,
@@ -180,6 +182,7 @@ catalogRouter.delete(
       throw conflict('HAS_PURCHASES', 'This book has purchases. Unpublish it instead of deleting it.');
     }
     await book.deleteOne();
+    await Course.updateMany({ books: book._id }, { $pull: { books: book._id } });
     if (!isLegacyPath(book.cover)) await deleteStored('public', book.cover);
     await deleteStored('private', book.pdf);
     await audit(req, 'book.delete', 'Book', book._id, { title: book.title });
@@ -202,6 +205,8 @@ function toAdminCourse(c: CourseDoc, students: number): AdminCourse {
     discountPercent: c.discountPercent ?? 0,
     level: c.level ?? '',
     hasCertificate: c.hasCertificate ?? false,
+    type: c.type ?? 'video',
+    bookIds: c.books.map(String),
     topicIds: (c.topics ?? []).map(String),
     popularRank: c.popularRank ?? null,
     upiId: c.upiId ?? '',
@@ -222,7 +227,7 @@ async function studentsByCourse(ids: unknown[]): Promise<Map<string, number>> {
   return new Map(rows.map((r) => [String(r._id), r.n]));
 }
 
-/** Keeps Course.videoCount equal to its published videos. */
+/** Keeps Course.videoCount equal to its published lessons. */
 async function refreshVideoCount(courseId: Types.ObjectId | string) {
   const n = await CourseVideo.countDocuments({ course: courseId, isPublished: true });
   await Course.updateOne({ _id: courseId }, { $set: { videoCount: n } });
@@ -266,6 +271,8 @@ function courseFields(input: CourseFormInput) {
     discountPercent: input.discountPercent ?? 0,
     level: input.level ?? '',
     hasCertificate: input.hasCertificate,
+    type: input.type,
+    books: input.bookIds,
     topics: input.topicIds,
     popularRank: input.popularRank,
     isPublished: input.isPublished,
@@ -336,8 +343,10 @@ catalogRouter.delete(
     if (await Payment.exists({ item: course._id })) {
       throw conflict('HAS_PURCHASES', 'This course has purchases. Unpublish it instead of deleting it.');
     }
+    const lessons = await CourseVideo.find({ course: course._id }, '+pdf');
     await CourseVideo.deleteMany({ course: course._id });
     await course.deleteOne();
+    for (const l of lessons) await deleteStored('private', l.pdf);
     if (!isLegacyPath(course.image)) await deleteStored('public', course.image);
     await deleteStored('public', course.qrImage);
     await audit(req, 'course.delete', 'Course', course._id, { title: course.title });
@@ -345,14 +354,17 @@ catalogRouter.delete(
   }),
 );
 
-// ---- Course videos ----------------------------------------------------------------------
+// ---- Course lessons ---------------------------------------------------------------------
 
 function toAdminVideo(v: CourseVideoDoc): AdminVideo {
   return {
     id: String(v._id),
+    kind: v.kind ?? 'video',
     title: v.title,
-    ...i18nOf(v, ['title']),
-    youtubeId: v.youtubeId,
+    body: v.body ?? '',
+    ...i18nOf(v, ['title', 'body']),
+    youtubeId: v.youtubeId ?? '',
+    hasPdf: Boolean(v.pdf),
     isFree: v.isFree ?? false,
     durationSec: v.durationSec ?? null,
     isPublished: v.isPublished ?? true,
@@ -364,31 +376,53 @@ catalogRouter.get(
   '/courses/:id/videos',
   validate({ params: idParamSchema }),
   asyncHandler(async (req, res) => {
-    const videos = await CourseVideo.find({ course: req.params.id }).sort({ sortOrder: 1, createdAt: 1 });
+    const videos = await CourseVideo.find({ course: req.params.id }).select('+pdf').sort({ sortOrder: 1, createdAt: 1 });
     res.json({ data: videos.map(toAdminVideo) });
   }),
 );
 
 type VideoInput = z.output<typeof videoFormSchema>;
 
+const lessonUpload = uploadFields([pdfField('pdf')]);
+
+/** What the form saves. The content of another kind is cleared, so nothing outdated stays behind. */
+function lessonFields(input: VideoInput) {
+  const isText = input.kind === 'text';
+  const titles = Object.entries(input.i18n ?? {}).map(([lang, texts]) => [lang, { title: texts?.title }]);
+  return {
+    kind: input.kind,
+    title: input.title,
+    i18n: isText ? (input.i18n ?? null) : titles.length ? Object.fromEntries(titles) : null,
+    youtubeId: input.kind === 'video' ? input.youtube : undefined,
+    body: isText ? input.body : '',
+    isFree: input.isFree,
+    isPublished: input.isPublished,
+    // An empty duration clears it.
+    durationSec: input.durationMinutes != null ? Math.round(input.durationMinutes * 60) : undefined,
+  };
+}
+
+const PDF_NEEDED = () => badRequest('Please upload the PDF of the lesson', { pdf: 'Please upload the PDF of the lesson' });
+
 catalogRouter.post(
   '/courses/:id/videos',
+  lessonUpload,
   validate({ params: idParamSchema, body: videoFormSchema }),
   asyncHandler(async (req, res) => {
     const input = req.body as VideoInput;
     const course = await Course.findById(req.params.id, '_id title');
     if (!course) throw notFound('Course not found');
+    const file = input.kind === 'pdf' ? uploadedFile(req, 'pdf') : undefined;
+    if (input.kind === 'pdf' && !file) throw PDF_NEEDED();
     const last = await CourseVideo.findOne({ course: course._id }).sort({ sortOrder: -1 });
-    const video = await CourseVideo.create({
-      course: course._id,
-      title: input.title,
-      i18n: input.i18n ?? null,
-      youtubeId: input.youtube,
-      isFree: input.isFree,
-      isPublished: input.isPublished,
-      durationSec: input.durationMinutes != null ? Math.round(input.durationMinutes * 60) : undefined,
-      sortOrder: input.sortOrder ?? (last?.sortOrder ?? 0) + 1,
-    });
+    const pdf = file && (await saveUpload('private', 'lessons', file, 'lesson'));
+    let video: CourseVideoDoc;
+    try {
+      video = await CourseVideo.create({ ...lessonFields(input), course: course._id, pdf, sortOrder: input.sortOrder ?? (last?.sortOrder ?? 0) + 1 });
+    } catch (err) {
+      await deleteStored('private', pdf);
+      throw err;
+    }
     await refreshVideoCount(course._id);
     await audit(req, 'video.create', 'CourseVideo', video._id, { course: course.title, title: video.title });
     res.status(201).json({ data: toAdminVideo(video) });
@@ -397,20 +431,26 @@ catalogRouter.post(
 
 catalogRouter.patch(
   '/videos/:id',
+  lessonUpload,
   validate({ params: idParamSchema, body: videoFormSchema }),
   asyncHandler(async (req, res) => {
     const input = req.body as VideoInput;
-    const video = await CourseVideo.findById(req.params.id);
-    if (!video) throw notFound('Video not found');
-    video.title = input.title;
-    video.i18n = input.i18n ?? null;
-    video.youtubeId = input.youtube;
-    video.isFree = input.isFree;
-    video.isPublished = input.isPublished;
-    // An empty duration clears it.
-    video.durationSec = input.durationMinutes != null ? Math.round(input.durationMinutes * 60) : undefined;
+    const video = await CourseVideo.findById(req.params.id).select('+pdf');
+    if (!video) throw notFound('Lesson not found');
+    const file = input.kind === 'pdf' ? uploadedFile(req, 'pdf') : undefined;
+    const oldPdf = video.pdf;
+    if (input.kind === 'pdf' && !file && !oldPdf) throw PDF_NEEDED();
+    Object.assign(video, lessonFields(input));
     if (input.sortOrder != null) video.sortOrder = input.sortOrder;
-    await video.save();
+    if (file) video.pdf = await saveUpload('private', 'lessons', file, 'lesson');
+    else if (input.kind !== 'pdf') video.pdf = undefined;
+    try {
+      await video.save();
+    } catch (err) {
+      if (file) await deleteStored('private', video.pdf);
+      throw err;
+    }
+    if (oldPdf && oldPdf !== video.pdf) await deleteStored('private', oldPdf);
     await refreshVideoCount(video.course);
     await audit(req, 'video.update', 'CourseVideo', video._id, { title: video.title });
     res.json({ data: toAdminVideo(video) });
@@ -421,9 +461,10 @@ catalogRouter.delete(
   '/videos/:id',
   validate({ params: idParamSchema }),
   asyncHandler(async (req, res) => {
-    const video = await CourseVideo.findById(req.params.id);
-    if (!video) throw notFound('Video not found');
+    const video = await CourseVideo.findById(req.params.id).select('+pdf');
+    if (!video) throw notFound('Lesson not found');
     await video.deleteOne();
+    await deleteStored('private', video.pdf);
     await refreshVideoCount(video.course);
     await audit(req, 'video.delete', 'CourseVideo', video._id, { title: video.title });
     res.status(204).end();
@@ -439,7 +480,7 @@ catalogRouter.post(
       ids.map((id, i) => ({ updateOne: { filter: { _id: id, course: req.params.id }, update: { $set: { sortOrder: i + 1 } } } })),
     );
     await audit(req, 'video.reorder', 'Course', req.params.id);
-    const videos = await CourseVideo.find({ course: req.params.id }).sort({ sortOrder: 1 });
+    const videos = await CourseVideo.find({ course: req.params.id }).select('+pdf').sort({ sortOrder: 1 });
     res.json({ data: videos.map(toAdminVideo) });
   }),
 );

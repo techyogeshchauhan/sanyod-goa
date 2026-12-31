@@ -197,8 +197,9 @@ Font Awesome 5.15.4 (`fas`/`fab`), plus FA 6.0.0 on Health and 6.4.0 on Doctor p
 | `CourseCard` | image, title, short desc, price, discount, video count, purchased, logged-in | courses | `.subject-card`, `.price-section`, `.action-buttons` |
 | `CourseDetail` | course, purchased, logged-in | course_details | `.course-image-section`, `.course-detail-section` |
 | `PriceBlock` | current, original, discount % | course_details, courses | `.current-price`, `.original-price`, `.discount-badge` |
-| `VideoPlaylistModal` | course, videos, canAccess | courses, course_details | `#playlistModal`, `#mainVideoPlayer`, `#videoPlaylist` |
-| `VideoListItem` | n, title, free/paid, locked | playlist, course content | `.video-item.paid`, `.locked-badge` |
+| `PlaylistModal` + `LessonView` (video, text or PDF) | course, lessons, canAccess | courses, course_details | `#playlistModal`, `#mainVideoPlayer`, `#videoPlaylist` |
+| `LessonRow` | n, title, kind, length, free/paid, locked | playlist, course content | `.video-row.open`, `.locked`, `.current` |
+| `AwardChips` | awards of a book | books, book page, course based on the book | `.award-chips` |
 | `DoctorCategoryTabs` | categories | health | `.category-tab`, `.category-content` |
 | `DoctorCard` | photo, name, specialisations, qualification, experience, fee | health | `.doctor-card`, `.btn-detail` (whole card clickable) |
 | `DoctorProfile` | doctor | doctor_detail | rating, Verified, Available Today, category, qualification, experience, fee, bio |

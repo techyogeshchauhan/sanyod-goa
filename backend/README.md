@@ -7,7 +7,7 @@ The replica's REST API. Specification: [`../docs/08-backend-architecture.md`](..
 | Phase | Done |
 | --- | --- |
 | 1 · Foundation | ✅ Config validation, MongoDB, separate user/admin sessions, CSRF, rate limits, security headers, errors, logging, auth API, admin auth, email service, legacy `.php` 301 redirects |
-| 3–6 · Features | ✅ Books (PDF + hard copy), UPI payments with screenshot upload, orders and shipping, user library (private PDF streaming), courses with videos (paid YouTube IDs only for buyers), doctors + consultations (CV download), programmes + bookings, site settings, purchase/approval/shipping emails, full admin API (dashboard, payment review, orders, books, courses, videos, doctors, consultations, events, bookings, users, manual access, messages, newsletter CSV, settings, admin accounts, activity log) |
+| 3–6 · Features | ✅ Books (PDF + hard copy), UPI payments with screenshot upload, orders and shipping, user library (private PDF streaming), courses with video, text and PDF lessons (paid content only for buyers), doctors + consultations (CV download), programmes + bookings, site settings, purchase/approval/shipping emails, full admin API (dashboard, payment review, orders, books, courses, videos, doctors, consultations, events, bookings, users, manual access, messages, newsletter CSV, settings, admin accounts, activity log) |
 | 7 · Migration | ✅ `migrate:mysql` script (reads the phpMyAdmin export directly) · ⏳ waiting for the live database export and server files |
 
 ## Run locally
