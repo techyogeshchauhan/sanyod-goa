@@ -78,6 +78,7 @@ export function Footer() {
 
   return (
     <footer className="site-footer">
+      <div aria-hidden="true" className="lotus-divider reveal"><span /></div>
       <div className="container">
         <div className="row g-5">
           <div className="col-lg-4">

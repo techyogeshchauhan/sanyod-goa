@@ -1,6 +1,6 @@
 /// <reference types="node" />
-import { expect, test, type Page } from '@playwright/test';
-import { newCustomer } from './helpers';
+import { expect, type Page } from '@playwright/test';
+import { limitOutsideRequests, newCustomer, test } from './helpers';
 
 // Admin panel through the real UI. Run against a throwaway database:
 //   E2E_ADMIN_USER=<superadmin> E2E_ADMIN_PASSWORD=<pw> [E2E_PLAIN_USER=<admin> E2E_PLAIN_PASSWORD=<pw>]
@@ -61,6 +61,7 @@ const ROUTES: [string, RegExp][] = [
 ];
 
 test('every admin page loads without errors', async ({ page }) => {
+  test.setTimeout(120_000); // opens every page of the panel
   const errors = watchErrors(page);
   await login(page, ADMIN_USER as string, ADMIN_PASSWORD as string);
   for (const [path, title] of ROUTES) {
@@ -201,6 +202,7 @@ test('a free programme: booked in one step, and only the guest sees the joining 
   await expect(row).toContainText('Free');
 
   const guest = await browser.newPage();
+  await limitOutsideRequests(guest);
   await guest.goto(`/programs/${slug}`);
   await expect(guest.locator('.prose strong')).toHaveText('hour');
   await expect(guest.locator('#bookingForm')).toHaveCount(0);
@@ -284,6 +286,7 @@ test('a book-based course: award, text and PDF lessons, and who can open them', 
   await expect(page.locator('tr', { hasText: 'Workbook' })).toContainText('PDF');
 
   const guest = await browser.newPage();
+  await limitOutsideRequests(guest);
   const email = await newCustomer(guest, 'E2E Reader');
   await guest.goto('/courses?type=book');
   await expect(guest.locator('.segmented .active')).toHaveText('Book-based courses');

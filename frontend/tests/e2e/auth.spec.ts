@@ -1,5 +1,5 @@
-import { expect, test } from '@playwright/test';
-import { HOME, login, logout, newCustomer, openAccountMenu, register, uniqueEmail } from './helpers';
+import { expect } from '@playwright/test';
+import { HOME, login, logout, newCustomer, openAccountMenu, register, test, uniqueEmail } from './helpers';
 
 test('register → sign in → navbar shows the user → logout → login again', async ({ page }) => {
   await page.goto('/register');

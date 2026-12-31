@@ -50,6 +50,7 @@ const NAV: { section: string; items: NavItem[] }[] = [
       { to: '/admin/courses', icon: 'fas fa-play-circle', label: 'Courses & Videos' },
       { to: '/admin/topics', icon: 'fas fa-om', label: 'Darshan & Health topics' },
       { to: '/admin/articles', icon: 'fas fa-file-alt', label: 'Articles' },
+      { to: '/admin/gallery', icon: 'fas fa-images', label: 'Homepage gallery' },
       { to: '/admin/doctors', icon: 'fas fa-user-md', label: 'Doctors' },
       { to: '/admin/events', icon: 'fas fa-calendar-alt', label: 'Programmes' },
     ],

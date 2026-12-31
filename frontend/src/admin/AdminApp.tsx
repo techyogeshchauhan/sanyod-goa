@@ -3,6 +3,7 @@ import { AdminAuthProvider, RequireAdmin } from './AdminAuth';
 import { AdminLayout } from './AdminLayout';
 import AdminLoginPage from './pages/AdminLoginPage';
 import BooksPage from './pages/BooksPage';
+import GalleryPage from './pages/GalleryPage';
 import CoursesPage, { CourseVideosPage } from './pages/CoursesPage';
 import DashboardPage from './pages/DashboardPage';
 import { BookingsPage, EventsPage } from './pages/EventsPages';
@@ -38,6 +39,7 @@ export default function AdminApp() {
           <Route path="payments" element={<PaymentsPage />} />
           <Route path="orders" element={<OrdersPage />} />
           <Route path="books" element={<BooksPage />} />
+          <Route path="gallery" element={<GalleryPage />} />
           <Route path="courses" element={<CoursesPage />} />
           <Route path="courses/:id/videos" element={<CourseVideosPage />} />
           <Route path="topics" element={<TopicsPage />} />

@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="hi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SANYOD · Homepage concept</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#252044;--indigo:#373275;--line:#dfd1b7;--rust:#98471e;--paper:#fffbf2}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.65 "Nirmala UI", "Segoe UI",sans-serif}
+button,a{font:inherit;color:inherit;cursor:pointer;text-decoration:none}
+button{border:0;background:none;padding:9px}
+:focus-visible{outline:3px solid #b45221;outline-offset:4px}
+.wrap{width:min(1150px,90%);margin:auto}
+header,.brand,nav,.actions,.tabs,footer{display:flex;align-items:center;gap:20px}
+header,footer{justify-content:space-between;padding:15px 0}
+.brand{font: bold 24px Georgia,serif;letter-spacing:.09em;gap:10px}
+.brand img{width:70px;height:46px;object-fit:contain}
+nav,footer{font-size:15px}
+nav button+button{border-left:1px solid var(--line);padding-left:22px}
+.hero{overflow:hidden;background:radial-gradient(ellipse at 79% 74%,#ffe8b8,transparent 51%),linear-gradient(105deg,#fcf5e7,#fff8ea);border-block:1px solid var(--line)}
+.split{display:grid;grid-template-columns:54% 46%;align-items:center;padding:clamp(42px,8vh,90px) 0}
+.copy{z-index:1}
+.kicker{font-weight:600;color:var(--rust);display:flex;gap:13px;align-items:center}
+.kicker:before{content:"";width:36px;height:1px;background:currentColor}
+h1,h2,h3{font-family:Georgia,"Kokila","Nirmala UI",serif;font-weight:500;margin:0;text-wrap:balance}
+h1{font-size:clamp(48px,5.25vw,78px);line-height:1.06;letter-spacing:-.035em;margin:24px 0 19px}
+h1 em{color:var(--rust);font-style:normal}
+html:lang(hi) h1{font-size:clamp(48px,5.6vw,83px);letter-spacing:0;line-height:1.24}
+p{margin:0;max-width:480px;color:#534b59}
+.lead{font-size:clamp(17px,1.5vw,21px)}
+.actions{margin-top:30px;flex-wrap:wrap;gap:20px}
+.primary,.watch{display:inline-flex;align-items:center;gap:12px;min-height:48px;font-weight:600;font-size:16px}
+.primary{padding:13px 24px;border-radius:9px;color:white;background:var(--indigo)}
+.primary:hover{background:#23204e}
+.watch:before{content:"▶";border:1px solid;border-radius:50%;width:29px;height:29px;display:grid;place-items:center;font-size:11px}
+.watch:hover,button:hover{color:var(--rust)}
+.art{position:relative;isolation:isolate;display:grid;place-items:center}
+.poster{width:min(61%,35vh,320px);height:auto;border:4px solid #fffbef;outline:1px solid #bc893b;border-radius:5px;box-shadow:0 18px 38px #73341133}
+.sun,.lotus{position:absolute;width:min(110%,65vh);aspect-ratio:1;z-index:-1;pointer-events:none}
+.sun{width:min(93%,54vh);border-radius:50%;background:linear-gradient(#fbd081a3,#fff2d500);border-top:1px solid #e6b763}
+.lotus{color:#bc772d;opacity:.66;overflow:visible}
+@media(prefers-reduced-motion:no-preference){
+.play .sun{animation:rise 1.6s ease-out both}
+.play .lotus{animation:unfold 2.4s .4s cubic-bezier(.22,.6,.25,1) both}
+@keyframes rise{from{opacity:.08;transform:translateY(11%)}}
+@keyframes unfold{from{transform:scale(.72) rotate(-9deg);opacity:0}}
+}
+section.wrap{padding:45px 0}
+h2{font-size:clamp(32px,3vw,48px);line-height:1.3}
+.tabs{margin:24px 0;gap:0;display:grid;grid-template-columns:repeat(4,1fr);border-block:1px solid var(--line)}
+.tabs button{padding:18px 4px;min-height:52px}
+.tabs [aria-pressed=true]{box-shadow:inset 0 -3px var(--rust);color:var(--rust);font-weight:700;background:#f8edda}
+h3{font-size:30px}
+#detail{min-height:112px}
+#detail p{max-width:700px}
+footer{border-top:1px solid var(--line);color:#63586b}
+footer a{text-decoration:underline}
+@media(max-width:800px){
+.split{grid-template-columns:1fr;gap:62px;padding:36px 0 58px}
+.copy{text-align:center}.kicker,.actions{justify-content:center}.kicker:before{display:none}
+h1,html:lang(hi) h1{font-size:clamp(39px,8vw,56px);margin:16px 0}
+.lead{margin:auto}.actions{margin-top:20px;gap:10px}
+.poster{width:165px}.lotus{width:330px}.sun{width:268px}
+.brand img{display:none}.brand{font-size:18px}
+nav,header{gap:4px}nav button+button{padding-left:12px}
+button{padding:9px 6px}.primary,.watch,nav{font-size:14px}
+.primary{padding:10px 14px}.watch{gap:6px}
+.tabs{grid-template-columns:1fr 1fr}.tabs button{padding:12px 3px}
+footer{flex-wrap:wrap}
+}
+@media(prefers-reduced-motion:reduce){#replay{display:none}}
+</style>
+<header class="wrap">
+  <div class="brand"><img src="../frontend/public/images/WhatsApp-Image-2026-01-20-at-10.04.38-AM-Photoroom.png" alt="">SANYOD</div>
+  <nav><button id="replay" data-en="↻ Replay" data-hi="↻ फिर देखें">↻ फिर देखें</button><button id="language" lang="en">English</button></nav>
+</header>
+<main>
+  <div class="hero">
+    <div class="wrap split">
+      <div class="copy">
+        <div class="kicker" lang="hi">सांख्य · योग · दर्शन</div>
+        <h1><span data-en="Learn Sanskrit and" data-hi="संस्कृत और">संस्कृत और</span> <em data-en="Indian philosophy" data-hi="भारतीय दर्शन">भारतीय दर्शन</em> <span data-en="" data-hi="सीखें">सीखें</span></h1>
+        <p class="lead" data-en="Study the Gita, Yoga Sutras and Sankhya at your own pace, with lessons in Hindi." data-hi="गीता, योगसूत्र और सांख्य का अध्ययन करें। अपनी गति से, हिन्दी में।">गीता, योगसूत्र और सांख्य का अध्ययन करें। अपनी गति से, हिन्दी में।</p>
+        <div class="actions">
+          <a class="primary" href="#subjects"><span data-en="Explore courses" data-hi="कोर्स देखें">कोर्स देखें</span> →</a>
+          <a class="watch" href="https://www.youtube.com/watch?v=ey3lX6OpVps" target="_blank" rel="noopener noreferrer" data-en="Watch introduction" data-hi="परिचय देखें">परिचय देखें</a>
+        </div>
+      </div>
+      <div class="art">
+        <div class="sun"></div>
+        <svg viewBox="-250 -250 500 500" class="lotus" aria-hidden="true" fill="none" stroke="currentColor" stroke-width=".85">
+          <defs>
+            <g id="petal">
+              <path d="M0 -120 Q-54 -169 0 -245 Q54 -169 0 -120Z M0 -142 Q-31 -181 0 -224 Q31 -181 0 -142Z"/>
+              <path d="M0 -147V-205"/><circle cy="-212" r="2" fill="currentColor"/>
+            </g>
+            <g id="quarter"><use href="#petal"/><use href="#petal" transform="rotate(15)"/><use href="#petal" transform="rotate(30)"/><use href="#petal" transform="rotate(45)"/><use href="#petal" transform="rotate(60)"/><use href="#petal" transform="rotate(75)"/></g>
+          </defs>
+          <circle r="231" stroke-dasharray="1 5" stroke-width="2"/><circle r="192"/><circle r="188"/>
+          <use href="#quarter"/><use href="#quarter" transform="rotate(90)"/><use href="#quarter" transform="rotate(180)"/><use href="#quarter" transform="rotate(270)"/>
+        </svg>
+        <img class="poster" src="../frontend/public/images/SanYod.jpg" width="853" height="1280" alt="ध्यानमग्न ऋषि और सांख्य योग दर्शन का शीर्षक">
+      </div>
+    </div>
+  </div>
+  <section class="wrap" id="subjects">
+    <h2 data-en="Where would you like to begin?" data-hi="आप कहाँ से शुरू करना चाहेंगे?">आप कहाँ से शुरू करना चाहेंगे?</h2>
+    <div class="tabs">
+      <button data-en="Courses" data-hi="कोर्स">कोर्स</button>
+      <button data-en="Darshan" data-hi="दर्शन">दर्शन</button>
+      <button data-en="Books" data-hi="पुस्तकें">पुस्तकें</button>
+      <button data-en="Health" data-hi="स्वास्थ्य">स्वास्थ्य</button>
+    </div>
+    <div id="detail" aria-live="polite"><h3></h3><p></p></div>
+  </section>
+</main>
+<footer class="wrap"><span data-en="Homepage concept · Sample content" data-hi="मुखपृष्ठ का प्रस्ताव · उदाहरण सामग्री">मुखपृष्ठ का प्रस्ताव · उदाहरण सामग्री</span><a href="16-homepage-redesign.md" lang="en">Design plan ↗</a></footer>
+<script>
+const $=s=>document.querySelector(s), choices=[...document.querySelectorAll('.tabs button')];
+const content={
+  hi:[['सांख्यकारिका','पाठों के साथ सांख्य दर्शन के मूल सिद्धांतों को समझें।'],['तीन शरीर','स्थूल, सूक्ष्म और कारण शरीर की अवधारणाओं का परिचय।'],['पठन और मनन','आध्यात्मिक अध्ययन के लिए मुद्रित पुस्तकें और पीडीएफ़ खोजें।'],['आहार, विहार और विचार','भोजन, दिनचर्या और मन से जुड़े विषयों का परिचय।']],
+  en:[['Sankhyakarika','Explore the core ideas of Sankhya philosophy, one lesson at a time.'],['The three bodies','An introduction to the gross, subtle and causal bodies in Indian philosophy.'],['Reading and reflection','Explore printed books and PDFs for spiritual study.'],['Food, daily life and thought','Explore topics around food, everyday routines and the mind.']]
+};
+let selected=0,lang='hi';
+function select(i){
+  selected=i;
+  choices.forEach((b,n)=>b.setAttribute('aria-pressed',String(i===n)));
+  const [title,body]=content[lang][i];
+  $('#detail h3').textContent=title;
+  $('#detail p').textContent=body;
+}
+choices.forEach((b,i)=>b.onclick=()=>select(i));
+$('.primary').onclick=()=>select(0);
+$('#language').onclick=()=>{
+  lang=lang==='hi'?'en':'hi';
+  document.documentElement.lang=lang;
+  document.querySelectorAll('[data-hi]').forEach(el=>el.textContent=el.dataset[lang]);
+  $('#language').lang=lang==='hi'?'en':'hi';
+  $('#language').textContent=lang==='hi'?'English':'हिन्दी';
+  $('.poster').alt=lang==='hi'?'ध्यानमग्न ऋषि और सांख्य योग दर्शन का शीर्षक':'Illustration of a meditating sage beneath the Hindi title Sankhya Yoga Darshan';
+  select(selected);
+};
+function play(){
+  const art=$('.art');
+  art.classList.remove('play');
+  void art.offsetWidth;
+  art.classList.add('play');
+}
+$('#replay').onclick=play;
+select(0);
+play();
+</script>
+</html>
