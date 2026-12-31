@@ -355,11 +355,11 @@ export default function BookDetailPage() {
                         <>
                           <div className="summary-line">
                             <span>Hard Book</span>
-                            <span>{rupees(pdfPrice, false)}</span>
+                            <span>{rupees(price, false)}</span>
                           </div>
                           <div className="summary-line">
-                            <span>Shipping (free across India)</span>
-                            <span>{rupees(price - (pdfPrice ?? price), false)}</span>
+                            <span>Shipping (across India)</span>
+                            <span>FREE</span>
                           </div>
                         </>
                       )}
@@ -609,7 +609,7 @@ function SuccessAlert({
               </>
             ) : (
               <>
-                <i className="fas fa-exclamation-triangle me-1"></i> Email notification failed, but your order was saved.
+                <i className="fas fa-exclamation-triangle me-1"></i> Your order was saved, but the confirmation email has not gone out yet.
               </>
             )}{' '}
             {isPdf ? 'Your PDF will be available within 24 hours after approval.' : 'Your book ships 3-5 business days after approval.'}

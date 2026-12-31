@@ -5,6 +5,8 @@ import { createApp } from '../src/app';
 import { connectDb } from '../src/config/db';
 import { env } from '../src/config/env';
 import { closeSessionStores } from '../src/config/session';
+import { Event } from '../src/models/Event';
+import { seedEvents } from '../src/scripts/seed';
 import { CSRF_HEADER_NAME } from '../src/shared/constants';
 
 const testUri = env.MONGODB_URI_TEST ?? env.MONGODB_URI.replace(/\/([^/?]+)(\?|$)/, '/$1_test$2');
@@ -27,6 +29,12 @@ export async function teardownTestApp(): Promise<void> {
   await closeSessionStores();
   await mongoose.connection.dropDatabase();
   await mongoose.disconnect();
+}
+
+/** The seeded programmes, with the dated ones moved into the future (their real dates are fixed and pass). */
+export async function seedUpcomingEvents(): Promise<void> {
+  await seedEvents();
+  await Event.updateMany({ startDate: { $ne: null } }, { $set: { startDate: new Date(Date.now() + 30 * 86_400_000) } });
 }
 
 /** A cookie-keeping client that has fetched a CSRF token. */

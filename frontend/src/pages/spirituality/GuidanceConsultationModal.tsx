@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useForm } from 'react-hook-form';
 import type { PREFERRED_MENTORS } from '@shared/constants';
-import { guidanceRequestSchema, type GuidanceRequestInput, type SessionPlan } from '@shared/schemas/forms';
+import { guidanceRequestSchema, type GuidanceRequestFormValues, type GuidanceRequestInput, type SessionPlan } from '@shared/schemas/forms';
 import { formsApi } from '@/api/forms';
 import { FieldError } from '@/components/common/FieldError';
 import { applyApiError } from '@/utils/forms';
@@ -28,7 +28,7 @@ export function GuidanceConsultationModal({ request, onClose }: { request: Booki
     handleSubmit,
     setError: setFieldError,
     formState: { errors, isSubmitting },
-  } = useForm<GuidanceRequestInput>({
+  } = useForm<GuidanceRequestFormValues, unknown, GuidanceRequestInput>({
     resolver: zodResolver(guidanceRequestSchema),
     defaultValues: { preferredMentor: request.mentor, plan: request.plan },
   });

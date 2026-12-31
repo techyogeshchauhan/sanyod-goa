@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { z } from 'zod';
 import { Course, toCourseSummary } from '../../models/Course';
 import { CourseVideo } from '../../models/CourseVideo';
+import { activeUser } from '../../middleware/auth';
 import { validate } from '../../middleware/validate';
 import type { CourseDetailResponse, CourseVideo as CourseVideoDto } from '../../shared/types/catalog';
 import type { HomeCourses } from '../../shared/types/course';
@@ -71,7 +72,7 @@ coursesRouter.get(
   asyncHandler(async (req, res) => {
     const course = await publishedCourse(req.params.slug);
     if (!course) throw notFound('Course not found');
-    const user = req.session.user;
+    const user = await activeUser(req);
     const data: CourseDetailResponse = {
       course: course.summary,
       purchase: user ? await coursePurchaseStatus(user.id, course.id) : null,
@@ -89,7 +90,7 @@ coursesRouter.get(
   asyncHandler(async (req, res) => {
     const course = await publishedCourse(req.params.slug);
     if (!course) throw notFound('Course not found');
-    const user = req.session.user;
+    const user = await activeUser(req);
     // Ownership and the video list don't depend on each other: one round trip instead of two.
     const [owned, videos] = await Promise.all([
       user ? hasEntitlement(user.id, 'course', course.id) : Promise.resolve(false),

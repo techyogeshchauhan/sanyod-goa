@@ -1,7 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { contactSchema, type ContactInput } from '@shared/schemas/forms';
+import { contactSchema, type ContactFormValues, type ContactInput } from '@shared/schemas/forms';
 import { formsApi } from '@/api/forms';
 import { FieldError } from '@/components/common/FieldError';
 import { applyApiError } from '@/utils/forms';
@@ -15,7 +15,7 @@ export function ContactForm() {
     reset,
     setError,
     formState: { errors, isSubmitting },
-  } = useForm<ContactInput>({ resolver: zodResolver(contactSchema) });
+  } = useForm<ContactFormValues, unknown, ContactInput>({ resolver: zodResolver(contactSchema) });
 
   const onSubmit = handleSubmit(async (values) => {
     setStatus(null);

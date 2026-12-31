@@ -25,12 +25,19 @@ function getTransporter(): Transporter | null {
     requireTLS: security === 'starttls',
     ignoreTLS: security === 'none',
     auth: env.SMTP_USER ? { user: env.SMTP_USER, pass: env.SMTP_PASS } : undefined,
+    // The library's own limits are minutes long.
+    connectionTimeout: 10_000,
+    greetingTimeout: 10_000,
+    socketTimeout: 30_000,
   });
   return transporter;
 }
 
-/** Sends an email. Never throws: a failed email must not fail the user's request. */
-export async function sendMail(message: MailMessage): Promise<boolean> {
+/**
+ * Sends an email, retrying twice. Never throws: a failed email must not fail the user's request.
+ * This can take over a minute with a bad mail server, so requests use the two functions below.
+ */
+async function sendMail(message: MailMessage): Promise<boolean> {
   if (!message.to.trim()) return false;
   const transport = getTransporter();
   if (!transport) {
@@ -53,4 +60,44 @@ export async function sendMail(message: MailMessage): Promise<boolean> {
     }
   }
   return false;
+}
+
+const inProgress = new Set<Promise<boolean>>();
+
+function startMail(message: MailMessage): Promise<boolean> {
+  const sending: Promise<boolean> = sendMail(message)
+    .catch((err) => {
+      logger.error({ err }, 'Email could not be prepared');
+      return false;
+    })
+    .finally(() => inProgress.delete(sending));
+  inProgress.add(sending);
+  return sending;
+}
+
+/** Sends an email without keeping the user waiting for the mail server. Failures are logged. */
+export function sendMailInBackground(message: MailMessage): void {
+  void startMail(message);
+}
+
+/** Resolves when `work` does, or with `fallback` after `ms`. */
+function within<T>(work: Promise<T>, ms: number, fallback: T): Promise<T> {
+  let timer: NodeJS.Timeout | undefined;
+  const limit = new Promise<T>((resolve) => {
+    timer = setTimeout(() => resolve(fallback), ms);
+  });
+  return Promise.race([work, limit]).finally(() => clearTimeout(timer));
+}
+
+/**
+ * Sends an email and reports whether it went out within a few seconds. After that the answer is
+ * false, but sending continues in the background.
+ */
+export function sendMailBriefly(message: MailMessage, maxWaitMs = 3_000): Promise<boolean> {
+  return within(startMail(message), maxWaitMs, false);
+}
+
+/** Gives emails that are still being sent a chance to finish before the server stops. */
+export async function finishSendingMail(maxWaitMs = 10_000): Promise<void> {
+  await within(Promise.all(inProgress).then(() => undefined), maxWaitMs, undefined);
 }

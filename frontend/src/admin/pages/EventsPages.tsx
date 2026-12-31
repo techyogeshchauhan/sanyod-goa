@@ -4,6 +4,7 @@ import { BOOKING_STATUSES, EVENT_CATEGORIES } from '@shared/constants';
 import type { Paginated } from '@shared/types/api';
 import type { AdminBooking, AdminEvent } from '@shared/types/admin';
 import type { BookingStatus } from '@shared/types/catalog';
+import { hasPassed } from '@shared/utils/dates';
 import { dateTime, rupees } from '@/utils/format';
 import { adminApi, toFormData } from '../api';
 import {
@@ -96,7 +97,10 @@ export function EventsPage() {
                     </td>
                     <td>{rupees(e.price, false)}</td>
                     <td>{e.bookings}</td>
-                    <td><StatusBadge status={e.isPublished ? 'published' : 'draft'} /></td>
+                    <td>
+                      <StatusBadge status={e.isPublished ? 'published' : 'draft'} />
+                      {e.isPublished && hasPassed(e.startDate) && <div className="small text-danger">Date passed: not shown on the website</div>}
+                    </td>
                     <td className="text-end text-nowrap">
                       <button className="btn btn-sm btn-admin me-1" onClick={() => setEditing(e)}>Edit</button>
                       <button className="btn btn-sm btn-outline-danger" onClick={() => remove(e)} title="Delete">
@@ -205,6 +209,7 @@ function EventForm({ event, onClose }: { event: AdminEvent | null; onClose: () =
         <div className="col-md-3">
           <label className="form-label fw-semibold">Start date</label>
           <input type="date" className="form-control" value={v.startDate} onChange={set('startDate')} />
+          <div className="form-text">Can be booked until the end of this day. Leave empty for "anytime" programmes.</div>
           {err('startDate')}
         </div>
         <div className="col-md-3">

@@ -13,8 +13,7 @@ import type { SessionAdmin, SessionUser } from '../shared/types/auth';
 import type { BookPurchaseStatus, CoursePurchaseStatus, ItemType, OrderStatus } from '../shared/types/catalog';
 import { formatRupees } from '../shared/utils/text';
 import { AppError, badRequest, conflict, notFound } from '../utils/errors';
-import { logger } from '../utils/logger';
-import { sendMail } from './email/mailer';
+import { sendMailBriefly, sendMailInBackground } from './email/mailer';
 import { adminNotificationEmail } from './email/templates/adminNotification';
 import {
   orderStatusEmail,
@@ -23,6 +22,7 @@ import {
   purchaseConfirmationEmail,
 } from './email/templates/orders';
 import { deleteStored, saveUpload } from './storage';
+import { assertTransactionNotAccepted, assertTransactionUnused, duplicateTransaction } from './transactionIds';
 
 export async function adminNotifyAddress(): Promise<string> {
   const settings = await getSettingsCached();
@@ -114,6 +114,7 @@ export async function createPayment(
       }
     }
     if (!payment) throw new AppError(500, 'ORDER_NUMBER', 'Could not create the order. Please try again.');
+    await assertTransactionUnused(input.upiTransactionId, payment._id);
 
     if (input.itemType === 'book_hardcopy') {
       const order = await Order.create({
@@ -135,15 +136,11 @@ export async function createPayment(
     if (isDuplicateKey(err) && err.keyPattern?.activePurchaseKey) {
       throw conflict('PURCHASE_PENDING', 'A purchase for this item is already being processed. Please check your orders.');
     }
-    if (isDuplicateKey(err) && err.keyPattern?.upiTransactionId) {
-      throw conflict('DUPLICATE_TRANSACTION', 'This transaction ID has already been submitted.', {
-        upiTransactionId: 'This transaction ID has already been submitted.',
-      });
-    }
+    if (isDuplicateKey(err) && err.keyPattern?.upiTransactionId) throw duplicateTransaction();
     throw err;
   }
 
-  const emailSent = await sendMail(
+  const emailSent = await sendMailBriefly(
     purchaseConfirmationEmail({
       to: user.email,
       name: user.name,
@@ -155,7 +152,7 @@ export async function createPayment(
       date: new Date(),
     }),
   );
-  await sendMail(
+  sendMailInBackground(
     adminNotificationEmail(await adminNotifyAddress(), `New Order Received - ${payment.orderNumber}`, {
       Order: payment.orderNumber,
       Customer: `${user.name} (${user.email})`,
@@ -205,13 +202,29 @@ export async function hasEntitlement(userId: string, itemType: 'book_pdf' | 'cou
 
 // ---- Admin review ------------------------------------------------------------
 
+/** What a purchase unlocks: an approved hard copy also unlocks the PDF (D-06). */
+const unlocks = (payment: PaymentDoc) => (payment.itemType === 'course' ? 'course' : 'book_pdf');
+
 async function grantFor(payment: PaymentDoc) {
-  const itemType = payment.itemType === 'course' ? 'course' : 'book_pdf'; // an approved hard copy also unlocks the PDF (D-06)
+  const itemType = unlocks(payment);
   await Entitlement.updateOne(
     { user: payment.user, itemType, item: payment.item },
     { $setOnInsert: { user: payment.user, itemType, item: payment.item, payment: payment._id, grantedAt: new Date(), expiresAt: null } },
     { upsert: true },
   );
+}
+
+/** Removes the access a payment gave, unless another approved payment of the user also covers it. */
+async function withdrawAccess(payment: PaymentDoc) {
+  const other = await Payment.findOne({
+    _id: { $ne: payment._id },
+    user: payment.user,
+    item: payment.item,
+    itemType: { $in: unlocks(payment) === 'course' ? ['course'] : ['book_pdf', 'book_hardcopy'] },
+    status: 'approved',
+  });
+  if (other) await Entitlement.updateOne({ payment: payment._id }, { $set: { payment: other._id } });
+  else await Entitlement.deleteMany({ payment: payment._id });
 }
 
 async function itemTitle(payment: PaymentDoc): Promise<string> {
@@ -223,6 +236,7 @@ export async function approvePayment(paymentId: string, admin: SessionAdmin): Pr
   const payment = await Payment.findById(paymentId);
   if (!payment) throw notFound('Payment not found');
   if (payment.status === 'approved') return payment;
+  await assertTransactionNotAccepted(payment.upiTransactionId, payment._id);
   payment.status = 'approved';
   payment.activePurchaseKey = `${String(payment.user)}:${payment.itemType}:${String(payment.item)}`;
   payment.reviewedBy = admin.id as unknown as Types.ObjectId;
@@ -245,7 +259,7 @@ export async function approvePayment(paymentId: string, admin: SessionAdmin): Pr
   }
   const user = await User.findById(payment.user, 'name email');
   if (user) {
-    await sendMail(
+    sendMailInBackground(
       paymentApprovedEmail({ to: user.email, name: user.name, kind: payment.itemType, title: await itemTitle(payment), orderNumber: payment.orderNumber }),
     );
   }
@@ -262,7 +276,7 @@ export async function rejectPayment(paymentId: string, admin: SessionAdmin, reas
   payment.reviewedAt = new Date();
   payment.rejectionReason = reason || undefined;
   await payment.save();
-  if (wasApproved) await Entitlement.deleteMany({ payment: payment._id });
+  if (wasApproved) await withdrawAccess(payment);
   if (payment.order) {
     await Order.updateOne(
       { _id: payment.order },
@@ -271,7 +285,7 @@ export async function rejectPayment(paymentId: string, admin: SessionAdmin, reas
   }
   const user = await User.findById(payment.user, 'name email');
   if (user) {
-    await sendMail(paymentRejectedEmail({ to: user.email, name: user.name, title: await itemTitle(payment), orderNumber: payment.orderNumber, reason }));
+    sendMailInBackground(paymentRejectedEmail({ to: user.email, name: user.name, title: await itemTitle(payment), orderNumber: payment.orderNumber, reason }));
   }
   return payment;
 }
@@ -299,7 +313,7 @@ export async function updateOrderStatus(
   if (changed && update.notify !== false && ['shipped', 'delivered', 'cancelled'].includes(update.status)) {
     const [user, book] = await Promise.all([User.findById(order.user, 'name email'), Book.findById(order.book, 'title')]);
     if (user) {
-      await sendMail(
+      sendMailInBackground(
         orderStatusEmail({
           to: user.email,
           name: user.name,
@@ -309,7 +323,7 @@ export async function updateOrderStatus(
           courier: order.courier,
           trackingNumber: order.trackingNumber,
         }),
-      ).catch((err) => logger.warn({ err }, 'order status email failed'));
+      );
     }
   }
   return order;

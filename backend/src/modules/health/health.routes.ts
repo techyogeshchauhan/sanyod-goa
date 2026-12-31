@@ -7,7 +7,7 @@ import { Doctor } from '../../models/Doctor';
 import { PREFERRED_TIME_LABELS } from '../../shared/constants';
 import { consultationSchema, type ConsultationInput } from '../../shared/schemas/purchases';
 import type { ConsultationSummary } from '../../shared/types/catalog';
-import { sendMail } from '../../services/email/mailer';
+import { sendMailInBackground } from '../../services/email/mailer';
 import { adminNotificationEmail } from '../../services/email/templates/adminNotification';
 import { consultationReceivedEmail } from '../../services/email/templates/orders';
 import { browserCache, cached } from '../../services/cache';
@@ -83,7 +83,7 @@ consultationsRouter.post(
       additionalNotes: input.additionalNotes,
       consentAccepted: true,
     });
-    await sendMail(
+    sendMailInBackground(
       consultationReceivedEmail({
         to: input.patientEmail,
         name: input.patientName,
@@ -92,7 +92,7 @@ consultationsRouter.post(
         time: PREFERRED_TIME_LABELS[input.preferredTime],
       }),
     );
-    await sendMail(
+    sendMailInBackground(
       adminNotificationEmail(await adminNotifyAddress(), `New consultation request - Dr. ${doctor.name}`, {
         Patient: `${input.patientName} (${input.patientEmail}, ${input.patientPhone})`,
         Age: String(input.patientAge),

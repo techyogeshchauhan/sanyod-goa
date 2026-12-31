@@ -19,9 +19,10 @@ import {
 } from '../../shared/schemas/admin';
 import type { AdminBooking, AdminConsultation, AdminDoctor, AdminEvent, UserRef } from '../../shared/types/admin';
 import type { BookingStatus, ConsultationStatus } from '../../shared/types/catalog';
-import { sendMail } from '../../services/email/mailer';
+import { sendMailInBackground } from '../../services/email/mailer';
 import { consultationStatusEmail, eventBookingEmail } from '../../services/email/templates/orders';
 import { deleteStored, publicUrl, saveUpload, sendPrivateFile } from '../../services/storage';
+import { assertTransactionNotAccepted } from '../../services/transactionIds';
 import { asyncHandler } from '../../utils/asyncHandler';
 import { conflict, notFound } from '../../utils/errors';
 import { audit, createdAt, defined, iso, paged, searchFilter, skip, slugify, uniqueSlug } from './helpers';
@@ -63,7 +64,7 @@ servicesRouter.get(
   validate({ query: listQuerySchema }),
   asyncHandler(async (req, res) => {
     const q = req.query as unknown as ListQuery;
-    const filter = { ...searchFilter(q.q, ['name', 'qualification', 'categories.specialisations']), ...(q.category ? { 'categories.category': q.category } : {}) };
+    const filter: Record<string, unknown> = { ...searchFilter(q.q, ['name', 'qualification', 'categories.specialisations']), ...(q.category ? { 'categories.category': q.category } : {}) };
     const [items, total] = await Promise.all([
       Doctor.find(filter).sort({ sortOrder: 1, createdAt: 1 }).skip(skip(q)).limit(q.pageSize),
       Doctor.countDocuments(filter),
@@ -206,7 +207,7 @@ servicesRouter.get(
   validate({ query: listQuerySchema }),
   asyncHandler(async (req, res) => {
     const q = req.query as unknown as ListQuery;
-    const filter = {
+    const filter: Record<string, unknown> = {
       ...searchFilter(q.q, ['patientName', 'patientEmail', 'patientPhone', 'medicalIssue']),
       ...(q.status ? { status: q.status } : {}),
     };
@@ -232,7 +233,7 @@ servicesRouter.patch(
     await c.save();
     if (changed && notify !== false && status !== 'pending') {
       const doctorName = (c.doctor as unknown as { name?: string } | null)?.name ?? '';
-      await sendMail(consultationStatusEmail({ to: c.patientEmail, name: c.patientName, doctorName, status }));
+      sendMailInBackground(consultationStatusEmail({ to: c.patientEmail, name: c.patientName, doctorName, status }));
     }
     await audit(req, 'consultation.update', 'Consultation', c._id, { status });
     res.json({ data: toAdminConsultation(c) });
@@ -280,7 +281,7 @@ servicesRouter.get(
   validate({ query: listQuerySchema }),
   asyncHandler(async (req, res) => {
     const q = req.query as unknown as ListQuery;
-    const filter = { ...searchFilter(q.q, ['title', 'location']), ...(q.category ? { category: q.category } : {}) };
+    const filter: Record<string, unknown> = { ...searchFilter(q.q, ['title', 'location']), ...(q.category ? { category: q.category } : {}) };
     const [items, total] = await Promise.all([
       Event.find(filter).sort({ category: 1, sortOrder: 1, createdAt: 1 }).skip(skip(q)).limit(q.pageSize),
       Event.countDocuments(filter),
@@ -414,6 +415,7 @@ servicesRouter.patch(
     const b = await EventBooking.findById(req.params.id).populate('event').populate('user', 'name email');
     if (!b) throw notFound('Booking not found');
     const previous = b.status;
+    if (status === 'confirmed' && previous !== 'confirmed') await assertTransactionNotAccepted(b.upiTransactionId, b._id);
     b.status = status;
     b.reviewedAt = new Date();
     b.reviewedBy = req.session.admin?.id as unknown as Types.ObjectId;
@@ -425,7 +427,7 @@ servicesRouter.patch(
       // Never below 0 (the count can also be edited by hand).
       else if (previous === 'confirmed') await Event.updateOne({ _id: ev._id, enrolledCount: { $gt: 0 } }, { $inc: { enrolledCount: -1 } });
       if (notify !== false && status !== 'pending') {
-        await sendMail(
+        sendMailInBackground(
           eventBookingEmail({
             to: b.email,
             name: b.name,

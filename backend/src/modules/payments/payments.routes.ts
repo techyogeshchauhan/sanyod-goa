@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import { z } from 'zod';
 import { requireUser, sessionUser } from '../../middleware/auth';
-import { formLimiter } from '../../middleware/rateLimit';
+import { paymentLimiter } from '../../middleware/rateLimit';
 import { imageField, uploadedFile, uploadFields } from '../../middleware/upload';
 import { validate } from '../../middleware/validate';
 import { Order } from '../../models/Order';
@@ -23,7 +23,7 @@ const objectId = z.object({ id: z.string().regex(/^[a-f0-9]{24}$/i, 'Invalid id'
 paymentsRouter.post(
   '/',
   requireUser,
-  formLimiter,
+  paymentLimiter,
   uploadFields([imageField('screenshot')]),
   validate({ body: createPaymentSchema }),
   asyncHandler(async (req, res) => {

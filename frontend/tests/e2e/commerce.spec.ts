@@ -96,9 +96,11 @@ test('hard copy: address → admin approves and ships → My Orders shows tracki
   await expect(page.locator('#hardbook-address')).toBeVisible();
   await page.fill('#phone', '9876543210');
   await page.fill('#address', '12 MG Road, Near Temple');
-  await page.fill('#city', 'Pune');
-  await page.selectOption('#state', 'Maharashtra');
-  await page.fill('#pincode', '411001');
+  await page.fill('#city', 'Panaji');
+  await page.selectOption('#state', 'Goa');
+  await page.fill('#pincode', '403001');
+  // The printed book costs its own price; shipping is free, not the difference to the PDF price.
+  await expect(page.locator('#payment-section .summary-line')).toHaveText([/Hard Book\s*₹300/, /Shipping.*FREE/, /Platform fee\s*₹0/, /Total\s*₹300/]);
   await page.fill('#transaction_id', utr());
   await page.setInputFiles('#screenshot', screenshot);
   await page.getByRole('button', { name: /Submit Payment/ }).click();
@@ -164,9 +166,11 @@ test('consultation request and event booking', async ({ page }) => {
   await expect(page.locator('.alert-success')).toContainText('Consultation request submitted successfully');
 
   await page.goto('/programs');
-  await page.locator('.btn-booking', { hasText: 'Book Now' }).first().click();
+  // An "anytime" programme: the seeded dated ones pass and are then no longer listed.
+  await page.locator('[data-category="online"]').click();
+  await page.locator('.btn-booking').first().click();
   await expect(page.locator('#bookingModal')).toBeVisible();
-  await expect(page.locator('#event_name')).toHaveValue('3-Day Meditation Retreat');
+  await expect(page.locator('#event_name')).toHaveValue('Online Meditation Course');
   await page.fill('#transaction_id', utr());
   await page.fill('#user_phone', '9876543210');
   await page.getByRole('button', { name: /I Have Paid/ }).click();

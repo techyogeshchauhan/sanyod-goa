@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { z } from 'zod';
 import { Book } from '../../models/Book';
+import { activeUser } from '../../middleware/auth';
 import { validate } from '../../middleware/validate';
 import type { BookDetailResponse } from '../../shared/types/catalog';
 import { browserCache, cached } from '../../services/cache';
@@ -75,7 +76,7 @@ booksRouter.get(
       return doc ? { id: String(doc._id), detail: toBookDetail(doc) } : null;
     });
     if (!book) throw notFound('Book not found!');
-    const user = req.session.user;
+    const user = await activeUser(req);
     const data: BookDetailResponse = {
       book: book.detail,
       purchase: user ? await bookPurchaseStatus(user.id, book.id) : null,

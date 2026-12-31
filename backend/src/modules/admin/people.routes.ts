@@ -167,9 +167,10 @@ peopleRouter.delete(
     if (!grant) throw notFound('Access record not found');
     // Keep the payment record consistent with the removed access, otherwise the user would still
     // show as "purchased" and be refused a new purchase (ALREADY_PURCHASED).
-    const payment = await Payment.findById(grant.payment);
+    // Not only grant.payment: access that began with a hard copy may also have been bought as a PDF.
+    const payments = await Payment.find({ user: grant.user, item: grant.item, itemType: grant.itemType, status: 'approved' });
     let paymentEffect: 'deleted' | 'revoked' | 'kept' = 'kept';
-    if (payment && payment.status === 'approved' && payment.itemType === grant.itemType) {
+    for (const payment of payments) {
       if (payment.amount === 0 && payment.upiTransactionId.startsWith('MANUAL-')) {
         await payment.deleteOne(); // the ₹0 record existed only to log the manual grant
         paymentEffect = 'deleted';
@@ -202,7 +203,7 @@ peopleRouter.get(
     const q = req.query as unknown as ListQuery & { kind: 'contact' | 'guidance' };
     const status = q.status ? { status: q.status } : {};
     if (q.kind === 'contact') {
-      const filter = { ...searchFilter(q.q, ['name', 'email', 'subject', 'message']), ...status };
+      const filter: Record<string, unknown> = { ...searchFilter(q.q, ['name', 'email', 'subject', 'message']), ...status };
       const [items, total] = await Promise.all([
         ContactMessage.find(filter).sort({ createdAt: -1 }).skip(skip(q)).limit(q.pageSize),
         ContactMessage.countDocuments(filter),
@@ -220,7 +221,7 @@ peopleRouter.get(
       }));
       return res.json(paged(data, total, q));
     }
-    const filter = { ...searchFilter(q.q, ['name', 'email', 'goals']), ...status };
+    const filter: Record<string, unknown> = { ...searchFilter(q.q, ['name', 'email', 'goals']), ...status };
     const [items, total] = await Promise.all([
       GuidanceRequest.find(filter).sort({ createdAt: -1 }).skip(skip(q)).limit(q.pageSize),
       GuidanceRequest.countDocuments(filter),

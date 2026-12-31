@@ -55,7 +55,7 @@ const rupees = z
     if (v === undefined || v === '') return null;
     const n = typeof v === 'number' ? v : Number(String(v).replace(/[₹,\s]/g, ''));
     if (!Number.isFinite(n) || n < 0) {
-      ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'Enter a valid amount' });
+      ctx.addIssue({ code: 'custom', message: 'Enter a valid amount' });
       return z.NEVER;
     }
     return Math.round(n * 100);
@@ -69,7 +69,7 @@ const optionalInt = (min: number, max: number) =>
       if (v === undefined || v === '') return null;
       const n = Number(v);
       if (!Number.isInteger(n) || n < min || n > max) {
-        ctx.addIssue({ code: z.ZodIssueCode.custom, message: `Enter a whole number between ${min} and ${max}` });
+        ctx.addIssue({ code: 'custom', message: `Enter a whole number between ${min} and ${max}` });
         return z.NEVER;
       }
       return n;
@@ -82,7 +82,7 @@ const optionalNumber = (min: number, max: number) =>
       if (v === undefined || v === '') return null;
       const n = Number(v);
       if (!Number.isFinite(n) || n < min || n > max) {
-        ctx.addIssue({ code: z.ZodIssueCode.custom, message: `Enter a number between ${min} and ${max}` });
+        ctx.addIssue({ code: 'custom', message: `Enter a number between ${min} and ${max}` });
         return z.NEVER;
       }
       return n;
@@ -149,12 +149,12 @@ export const courseFormSchema = z.object({
 
 /** Accepts a YouTube ID or any YouTube URL and keeps the ID. */
 export const youtubeIdSchema = z
-  .string({ required_error: 'YouTube link or ID is required' })
+  .string({ error: 'YouTube link or ID is required' })
   .trim()
   .transform((v, ctx) => {
     const match = v.match(/(?:youtu\.be\/|embed\/|shorts\/|[?&]v=)([\w-]{6,20})/) ?? v.match(/^([\w-]{6,20})$/);
     if (!match?.[1]) {
-      ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'Enter a YouTube link or video ID' });
+      ctx.addIssue({ code: 'custom', message: 'Enter a YouTube link or video ID' });
       return z.NEVER;
     }
     return match[1];
@@ -181,7 +181,7 @@ export const doctorFormSchema = z.object({
       try {
         return JSON.parse(v) as unknown;
       } catch {
-        ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'Invalid categories' });
+        ctx.addIssue({ code: 'custom', message: 'Invalid categories' });
         return z.NEVER;
       }
     })
@@ -256,7 +256,7 @@ export const settingsFormSchema = z.object({
       try {
         return JSON.parse(v) as unknown;
       } catch {
-        ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'Invalid opening hours' });
+        ctx.addIssue({ code: 'custom', message: 'Invalid opening hours' });
         return z.NEVER;
       }
     })

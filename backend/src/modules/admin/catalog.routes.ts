@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import type { Types } from 'mongoose';
 import { imageField, pdfField, uploadedFile, uploadFields } from '../../middleware/upload';
 import { validate } from '../../middleware/validate';
 import { Book, type BookDoc } from '../../models/Book';
@@ -214,7 +215,7 @@ async function studentsByCourse(ids: unknown[]): Promise<Map<string, number>> {
 }
 
 /** Keeps Course.videoCount equal to its published videos. */
-async function refreshVideoCount(courseId: unknown) {
+async function refreshVideoCount(courseId: Types.ObjectId | string) {
   const n = await CourseVideo.countDocuments({ course: courseId, isPublished: true });
   await Course.updateOne({ _id: courseId }, { $set: { videoCount: n } });
 }

@@ -30,4 +30,10 @@ export const registerLimiter = limiter(HOUR, 5, (req) => ip(req));
 export const forgotPasswordLimiter = limiter(HOUR, 3, (req) => `forgot|${bodyField(req, 'email')}`);
 export const forgotPasswordIpLimiter = limiter(HOUR, 10, (req) => `forgot-ip|${ip(req)}`);
 export const adminLoginLimiter = limiter(MINUTE, 5, (req) => `admin|${ip(req)}`);
+/** Public forms (contact, newsletter…). */
 export const formLimiter = limiter(HOUR, 10, (req) => `form|${ip(req)}`);
+/**
+ * Purchases and programme bookings, after requireUser. Per user, not per IP: the customer has already
+ * paid, and must not be blocked by other people (or other forms) on the same connection.
+ */
+export const paymentLimiter = limiter(HOUR, 20, (req) => `payment|${req.session.user?.id ?? ip(req)}`);

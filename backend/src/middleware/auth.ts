@@ -17,6 +17,15 @@ export const requireUser: RequestHandler = (req, _res, next) => {
     .catch(next);
 };
 
+/**
+ * The logged-in user of a page that visitors may also open, or null for visitors and for users the
+ * admin has deactivated. Pages behind requireUser use sessionUser() instead.
+ */
+export async function activeUser(req: Request): Promise<SessionUser | null> {
+  const user = req.session?.user;
+  return user && (await User.exists({ _id: user.id, isActive: true })) ? user : null;
+}
+
 export const requireAdmin: RequestHandler = (req, _res, next) => {
   const sessionAdmin = req.session?.admin;
   if (!sessionAdmin) return next(unauthenticated('Admin login required', 'ADMIN_UNAUTHENTICATED'));

@@ -6,9 +6,9 @@ import { Event } from '../src/models/Event';
 import { Payment } from '../src/models/Payment';
 import { getSettings } from '../src/models/Settings';
 import { User } from '../src/models/User';
-import { seedBooks, seedCourses, seedCourseVideos, seedDoctors, seedEvents } from '../src/scripts/seed';
+import { seedBooks, seedCourses, seedCourseVideos, seedDoctors } from '../src/scripts/seed';
 import { hashPassword } from '../src/utils/passwords';
-import { csrfAgent, setupTestApp, teardownTestApp } from './helpers';
+import { csrfAgent, seedUpcomingEvents, setupTestApp, teardownTestApp } from './helpers';
 
 // Admin panel API: one regression test per finding in ADMIN_PANEL_AUDIT.md, plus a pass over every
 // admin endpoint the panel calls.
@@ -24,7 +24,7 @@ beforeAll(async () => {
   await seedCourseVideos();
   await seedBooks();
   await seedDoctors();
-  await seedEvents();
+  await seedUpcomingEvents();
   await Admin.create({ username: 'chief', passwordHash: await hashPassword('chief-pass-1'), role: 'superadmin' });
   await Admin.create({ username: 'helper', passwordHash: await hashPassword('helper-pass-1'), role: 'admin' });
   const settings = await getSettings();

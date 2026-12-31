@@ -143,7 +143,7 @@ function PaymentReview({ payment, onClose }: { payment: AdminPayment; onClose: (
       title: wasApproved ? 'Reject an approved payment?' : 'Reject this payment?',
       // Text only: nothing user-supplied goes into this HTML.
       html: wasApproved
-        ? `<small>The customer <b>loses access</b> to this item${payment.itemType === 'book_hardcopy' ? ' and the hard-copy order is <b>cancelled</b>' : ''}.</small>`
+        ? `<small>The customer <b>loses access</b> to this item, unless another approved purchase also covers it${payment.itemType === 'book_hardcopy' ? ' and the hard-copy order is <b>cancelled</b>' : ''}.</small>`
         : undefined,
       input: 'text',
       inputLabel: 'Reason (sent to the customer)',

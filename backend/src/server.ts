@@ -2,6 +2,7 @@ import { createApp } from './app';
 import { connectDb, disconnectDb } from './config/db';
 import { closeSessionStores } from './config/session';
 import { env } from './config/env';
+import { finishSendingMail } from './services/email/mailer';
 import { logger } from './utils/logger';
 
 async function main() {
@@ -14,7 +15,8 @@ async function main() {
   const shutdown = (signal: string) => {
     logger.info({ signal }, 'Shutting down');
     server.close(() => {
-      Promise.all([closeSessionStores(), disconnectDb()])
+      finishSendingMail()
+        .then(() => Promise.all([closeSessionStores(), disconnectDb()]))
         .catch((err) => logger.error({ err }, 'Error while disconnecting MongoDB'))
         .finally(() => process.exit(0));
     });

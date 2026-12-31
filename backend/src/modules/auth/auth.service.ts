@@ -6,7 +6,7 @@ import { User, toSessionUser } from '../../models/User';
 import { RESET_TOKEN_TTL_MINUTES } from '../../shared/constants';
 import type { LoginInput, RegisterInput, ResetPasswordInput } from '../../shared/schemas/auth';
 import type { ResetTokenValidation, SessionUser } from '../../shared/types/auth';
-import { sendMail } from '../../services/email/mailer';
+import { sendMailInBackground } from '../../services/email/mailer';
 import { resetPasswordEmail } from '../../services/email/templates/resetPassword';
 import { AppError } from '../../utils/errors';
 import { hashPassword, sha256, verifyBcrypt } from '../../utils/passwords';
@@ -59,7 +59,7 @@ export async function requestPasswordReset(email: string): Promise<void> {
   await user.save();
 
   const link = `${env.APP_URL.replace(/\/$/, '')}/reset-password#token=${encodeURIComponent(token)}`;
-  await sendMail(resetPasswordEmail(user.email, user.name, link, RESET_TOKEN_TTL_MINUTES));
+  sendMailInBackground(resetPasswordEmail(user.email, user.name, link, RESET_TOKEN_TTL_MINUTES));
 }
 
 async function findByResetToken(token: string) {
