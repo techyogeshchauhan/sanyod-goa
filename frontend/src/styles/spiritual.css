@@ -1,0 +1,240 @@
+/* Public pages share a river landscape. The header and page content remain interactive throughout. */
+#main {
+  --ridge-far: #efbd8b;
+  --ridge-mid: #cc8461;
+  --ridge-near: #96524b;
+  --river: #f5c998;
+  --temple: #562e40;
+  --dawn-light: #ffdda6;
+}
+
+#main:is([data-section="health"], [data-section="peace-building"], [data-section="personality-test"]) {
+  --ridge-far: #c8cbaa;
+  --ridge-mid: #8eb2a1;
+  --ridge-near: #477c73;
+  --river: #b5d7c7;
+  --temple: #234955;
+  --dawn-light: #fce4b4;
+}
+
+#main:is([data-section="darshan"], [data-section="spirituality"], [data-section="programs"]) {
+  --ridge-far: #e3b5a9;
+  --ridge-mid: #b395af;
+  --ridge-near: #72628c;
+  --river: #efc9b8;
+  --temple: #3e325b;
+  --dawn-light: #ffd4bb;
+}
+
+#main .page-hero {
+  background:
+    radial-gradient(ellipse at 76% 75%, var(--dawn-light), transparent 54%),
+    linear-gradient(110deg, #fffbf2, #fcf0db);
+  border-bottom-color: #e3ceb2;
+}
+
+#main .page-hero h1 {
+  line-height: 1.24;
+  text-wrap: balance;
+}
+
+#main .page-hero h1:lang(hi),
+#main .section-head h2:lang(hi) {
+  line-height: 1.4;
+  letter-spacing: normal;
+}
+
+#main .page-hero .lead,
+#main .page-hero .crumbs,
+#main .page-hero .crumbs a {
+  color: #554854;
+}
+
+#main .page-hero .eyebrow,
+#main .page-hero .eyebrow-deva {
+  color: #91451c;
+}
+
+#main .scenic-hero::after {
+  content: none;
+}
+
+.scenic-hero {
+  min-height: clamp(240px, 24vw, 350px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.scenic-hero > .container {
+  padding-right: min(45vw, 550px);
+}
+
+.temple-dawn {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: min(47%, 685px);
+  color: var(--temple);
+  pointer-events: none;
+  mask-image: linear-gradient(to right, transparent 2%, #000 26%);
+}
+
+/* Keep the horizon continuous on wide displays, where the text column ends earlier. */
+@media (min-width: 1600px) {
+  .temple-dawn {
+    width: min(49vw, 800px);
+  }
+  .scenic-hero {
+    min-height: min(25vw, 396px);
+  }
+}
+
+/* The reader, checkout and profile pages keep their existing layout and get a small ornament. */
+#main > :is(.section, .section-sm):first-child,
+#main .auth-wrap {
+  background: radial-gradient(ellipse 80% 320px at 90% 0, #fae7c7, transparent), var(--bg);
+}
+
+#main > :is(.section, .section-sm):first-child::before,
+#main .auth-card::before,
+#main .page-hero:not(.scenic-hero) .crumbs::after,
+#main .section-head:not(.text-start)::after,
+.site-footer .lotus-divider span {
+  content: '';
+  display: block;
+  width: 74px;
+  height: 37px;
+  background: url('./lotus.svg') center / contain no-repeat;
+  pointer-events: none;
+}
+
+#main > :is(.section, .section-sm):first-child::before {
+  margin: 0 auto 12px;
+}
+
+#main .auth-card {
+  position: relative;
+}
+
+#main .auth-card::before {
+  position: absolute;
+  top: clamp(30px, 5vw, 56px);
+  right: clamp(24px, 4vw, 48px);
+}
+
+#main .page-hero:not(.scenic-hero) .crumbs::after {
+  width: 64px;
+  height: 32px;
+  margin-left: auto;
+}
+
+#main .section-head:not(.text-start)::after {
+  width: 52px;
+  height: 26px;
+  margin: 16px auto 0;
+}
+
+.site-footer .lotus-divider {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin: -16px auto 30px;
+  width: min(90%, 1160px);
+}
+
+.site-footer .lotus-divider span {
+  filter: brightness(1.5) saturate(.85);
+}
+
+.site-footer .lotus-divider::before,
+.site-footer .lotus-divider::after {
+  content: '';
+  height: 1px;
+  flex: 1;
+  background: linear-gradient(90deg, transparent, #dcab71);
+}
+
+.site-footer .lotus-divider::after {
+  transform: scaleX(-1);
+}
+
+@media (max-width: 767.98px) {
+  .scenic-hero,
+  .scenic-hero.compact {
+    padding-bottom: 0;
+  }
+  .scenic-hero > .container {
+    padding-right: calc(var(--bs-gutter-x, 1.5rem) * .5);
+  }
+  .temple-dawn {
+    position: relative;
+    align-self: flex-end;
+    order: 1;
+    width: min(100%, 400px);
+    margin-top: 14px;
+  }
+  .scenic-hero.compact .temple-dawn {
+    width: min(78%, 320px);
+  }
+}
+
+@media (max-width: 400px) {
+  .scenic-hero:not(.compact) .temple-dawn {
+    mask-image: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .dawn-sun {
+    animation: dawn-rise 2s var(--ease) both;
+  }
+  .dawn-clouds {
+    animation: dawn-drift 3.7s ease-out both;
+  }
+  .dawn-birds {
+    animation: dawn-flight 3.3s ease-out both;
+  }
+  .dawn-ripples {
+    animation: dawn-water 1.4s ease-in-out 3 alternate;
+  }
+  #main > :is(.section, .section-sm):first-child::before,
+  #main .auth-card::before,
+  #main .page-hero:not(.scenic-hero) .crumbs::after,
+  #main .section-head.in:not(.text-start)::after,
+  .site-footer .lotus-divider.in span {
+    transform-origin: center bottom;
+    animation: lotus-bloom 1s var(--ease) both;
+  }
+  .site-footer .lotus-divider.in::before,
+  .site-footer .lotus-divider.in::after {
+    animation: lotus-line 1.35s var(--ease) both;
+  }
+}
+
+@keyframes dawn-rise {
+  from { opacity: .45; transform: translateY(54px); }
+}
+
+@keyframes dawn-drift {
+  from { transform: translateX(-45px); }
+}
+
+@keyframes dawn-flight {
+  from { opacity: 0; transform: translate(-46px, 24px); }
+  45% { opacity: 1; }
+}
+
+@keyframes dawn-water {
+  from { opacity: .5; transform: translateX(-6px); }
+  to { opacity: 1; transform: translateX(5px); }
+}
+
+@keyframes lotus-bloom {
+  from { opacity: 0; transform: scale(.48, .75) translateY(4px); }
+}
+
+@keyframes lotus-line {
+  from { clip-path: inset(0 50%); }
+  to { clip-path: inset(0); }
+}

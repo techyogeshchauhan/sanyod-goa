@@ -1,84 +1,452 @@
-/* Home page. Scoped to body.page-home. */
+/* Scoped to body.page-home by the page stylesheet plugin. */
+:root {
+  --home-rust: #974619;
+  --home-cream: #fffaf0;
+  --home-rule: #ded0ba;
+}
 
 .home-hero {
-  position: relative;
-  padding: clamp(24px, 5vw, 72px) 0 clamp(36px, 5vw, 64px);
-  background:
-    radial-gradient(900px 420px at 0% 0%, rgba(217, 130, 43, 0.16), transparent 60%),
-    radial-gradient(800px 400px at 100% 30%, rgba(61, 58, 140, 0.12), transparent 60%),
-    var(--bg);
-  border-bottom: 1px solid var(--line);
   overflow: hidden;
+  border-block: 1px solid var(--home-rule);
+  background: radial-gradient(ellipse at 79% 74%, #ffe8b8, transparent 51%), linear-gradient(105deg, #fcf5e7, #fff8ea);
 }
 
-.display-title {
-  font-size: clamp(2.4rem, 5.4vw, 4rem);
-  line-height: 1.08;
-  letter-spacing: -0.02em;
+.home-opening {
+  display: grid;
+  grid-template-columns: 54% 46%;
+  align-items: center;
+  padding-block: clamp(42px, 8vh, 90px);
 }
 
-.hero-visual {
+.home-copy {
   position: relative;
-  max-width: 440px;
-  margin-left: auto;
+  z-index: 1;
 }
 
-/* The founder photo is 2:3 (853×1280): same frame, so it shows whole.
-   height: auto — the width/height attributes only reserve space; CSS decides the size. */
-.hero-visual img {
+.home-kicker {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font: 600 1.15rem/1.6 var(--font-deva);
+  color: var(--home-rust);
+}
+
+.home-kicker::before {
+  content: '';
+  width: 36px;
+  height: 1px;
+  background: currentColor;
+}
+
+.home-copy h1 {
+  margin: 22px 0 18px;
+  color: #252044;
+  font-size: clamp(2.8rem, 5.15vw, 4.6rem);
+  line-height: 1.09;
+  letter-spacing: -0.035em;
+  font-weight: 500;
+  text-wrap: balance;
+}
+
+.home-copy h1:lang(hi) {
+  font-family: var(--font-deva);
+  font-size: clamp(2.8rem, 5vw, 4.25rem);
+  line-height: 1.35;
+  letter-spacing: normal;
+}
+
+.home-copy h1 span {
+  color: var(--home-rust);
+}
+
+.home-copy p {
+  max-width: 490px;
+  margin: 0;
+  text-wrap: balance;
+  font-size: clamp(1.05rem, 1.5vw, 1.3rem);
+  line-height: 1.65;
+  color: #534b59;
+}
+
+.home-actions,
+.home-more {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+  margin-top: 28px;
+}
+
+.home-button {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  background: var(--indigo);
+  color: white;
+  border-radius: 9px;
+  padding: 13px 24px;
+  min-height: 48px;
+}
+
+.home-button:hover,
+.home-button:focus-visible {
+  background: var(--indigo-600);
+  color: white;
+}
+
+.watch-link,
+.home-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 600;
+  color: var(--indigo-600);
+  min-height: 44px;
+}
+
+.watch-link i {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  padding-left: 2px;
+  border: 1px solid;
+  border-radius: 50%;
+  font-size: 11px;
+}
+
+.watch-link:hover,
+.home-link:hover {
+  color: var(--home-rust);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+main :focus-visible {
+  outline: 3px solid var(--home-rust);
+  outline-offset: 3px;
+}
+
+/* Size the ornament from the poster so its petals always fit around the frame. */
+.sunrise {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  width: min(57%, clamp(200px, 35vh, 320px));
+  margin-inline: auto;
+}
+
+.sunrise img {
   width: 100%;
   height: auto;
   aspect-ratio: 2 / 3;
-  object-fit: contain;
-  background: var(--surface-2);
-  border-radius: 28px;
-  box-shadow: var(--shadow-lg);
+  border: 4px solid #fffbef;
+  outline: 1px solid #bc893b;
+  border-radius: 5px;
+  box-shadow: 0 18px 38px #73341133;
 }
 
-.hero-visual::before {
-  content: '';
+.sunrise-disc,
+.sunrise-lotus {
   position: absolute;
-  inset: -18px -18px auto auto;
-  width: 60%;
-  height: 60%;
-  border-radius: 32px;
-  border: 1.5px solid var(--saffron-100);
   z-index: -1;
+  pointer-events: none;
+  aspect-ratio: 1;
 }
 
-@media (max-width: 991.98px) {
-  .hero-visual {
-    margin-inline: auto;
-    max-width: 420px;
+.sunrise-disc {
+  width: 156%;
+  border-radius: 50%;
+  background: linear-gradient(#fbd081a3, #fff2d500);
+  border-top: 1px solid #e6b763;
+}
+
+.sunrise-lotus {
+  width: 184%;
+  color: #bc772d;
+  opacity: .66;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .sunrise-disc {
+    animation: sunrise 1.6s ease-out both;
+  }
+  .sunrise-lotus {
+    animation: unfold 2.4s .4s cubic-bezier(.22, .6, .25, 1) both;
   }
 }
 
-/* Phones: a smaller photo so the page doesn't open on one huge image. */
-@media (max-width: 767.98px) {
-  .hero-visual {
-    max-width: 300px;
+@keyframes sunrise {
+  from { opacity: .08; transform: translateY(11%); }
+}
+
+@keyframes unfold {
+  from { transform: scale(.72) rotate(-9deg); opacity: 0; }
+}
+
+main h2 {
+  margin: 0;
+  line-height: 1.35;
+  text-wrap: balance;
+  font-weight: 500;
+}
+
+.home-gallery {
+  padding-top: clamp(32px, 4vw, 56px);
+}
+
+.gallery-controls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-variant-numeric: tabular-nums;
+  color: var(--indigo-600);
+}
+
+.gallery-controls button {
+  border: 1px solid var(--home-rule);
+  background: var(--home-cream);
+  color: inherit;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+}
+
+.gallery-controls button:hover,
+.gallery-controls button:focus-visible {
+  background: var(--indigo);
+  color: white;
+}
+
+.home-gallery figure {
+  margin: 0;
+  overflow: hidden;
+  background: var(--ink);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-sm);
+}
+
+.gallery-stage {
+  position: relative;
+  overflow: hidden;
+  height: clamp(230px, 46vw, 530px);
+  touch-action: pan-y pinch-zoom;
+}
+
+.gallery-slide,
+.gallery-slide img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.gallery-slide[aria-hidden="true"] {
+  opacity: 0;
+}
+
+.gallery-backdrop {
+  object-fit: cover;
+  filter: blur(24px);
+  opacity: .45;
+  transform: scale(1.12);
+}
+
+.gallery-photo {
+  object-fit: contain;
+}
+
+.home-gallery figcaption {
+  padding: 16px 22px;
+  color: var(--home-cream);
+  text-align: center;
+  font: 500 1.2rem/1.55 var(--font-serif);
+  overflow-wrap: anywhere;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .gallery-slide {
+    transition: opacity .65s ease, transform .75s var(--ease);
+  }
+  .gallery-slide[aria-hidden="true"] {
+    transform: translateX(18px);
   }
 }
 
-/* Laptops and desktops: the whole hero (heading, buttons, photo) fits the first screen.
-   The photo is sized by the screen height, so it never runs under the header or off the screen. */
-@media (min-width: 992px) {
+.home-subjects {
+  padding-block: clamp(32px, 4vw, 56px);
+}
+
+.subject-links {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  margin-top: 24px;
+  border-block: 1px solid var(--home-rule);
+}
+
+.subject-links a {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  padding: 22px;
+  color: var(--text);
+}
+
+.subject-links a + a {
+  border-left: 1px solid var(--home-rule);
+}
+
+.subject-links span {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  color: var(--indigo-600);
+  font: 600 1.3rem/1.5 var(--font-serif);
+}
+
+.subject-links i,
+.learning-details li::marker {
+  color: var(--home-rust);
+}
+
+.subject-links a:hover,
+.subject-links a:focus-visible {
+  background: #f8edda;
+  box-shadow: inset 0 -3px var(--home-rust);
+}
+
+.home-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 24px;
+}
+
+#introduction p {
+  margin: 14px 0;
+  font-size: 1.1rem;
+}
+
+.learning-details {
+  padding-inline-start: 20px;
+  line-height: 1.9;
+}
+
+.extra-video summary {
+  color: var(--indigo-600);
+  padding: 14px 0;
+  font-weight: 600;
+}
+
+.extra-video video {
+  display: block;
+  width: 100%;
+  max-height: 70vh;
+  border-radius: var(--r);
+}
+
+.free-study {
+  text-align: center;
+  background: radial-gradient(ellipse at 50% 106%, #ffe8bd, transparent 68%), var(--home-cream);
+  border-top: 1px solid var(--home-rule);
+}
+
+.free-study ul {
+  display: flex;
+  list-style: none;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px 32px;
+  padding: 0;
+  margin: 22px 0 28px;
+  font: 500 1.23rem/1.6 var(--font-serif);
+}
+
+.free-study li::before {
+  content: '';
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  background-color: var(--home-rust);
+  transform: rotate(45deg);
+  margin: 0 12px 3px 0;
+}
+
+.home-more {
+  justify-content: center;
+  margin-top: 16px;
+}
+
+@media (max-width: 850px) {
   .home-hero {
-    padding: clamp(20px, 3.5vh, 44px) 0 clamp(36px, 5vh, 60px);
+    background: radial-gradient(ellipse at 50% 90%, #ffe8b8, transparent 65%), var(--home-cream);
   }
-  .display-title {
-    font-size: clamp(2.6rem, min(4.3vw, 7.4vh), 4.1rem);
+  .home-opening {
+    grid-template-columns: 1fr;
+    padding-block: 36px 52px;
+    gap: 54px;
+    text-align: center;
   }
-  .home-hero .lead {
-    max-width: 560px;
+  .home-copy h1,
+  .home-copy h1:lang(hi) {
+    font-size: clamp(2.25rem, 8.6vw, 3.4rem);
+    margin: 16px auto;
+    max-width: 620px;
   }
-  .hero-visual {
-    max-width: none;
-    width: fit-content;
-    margin-left: auto;
+  .home-copy p {
+    margin-inline: auto;
   }
-  .hero-visual img {
-    width: auto;
-    height: clamp(360px, calc(100vh - var(--header-h) - 200px), 540px);
+  .home-kicker,
+  .home-actions {
+    justify-content: center;
+  }
+  .home-actions {
+    margin-top: 20px;
+    gap: 10px 16px;
+  }
+  .home-kicker::before {
+    display: none;
+  }
+  .sunrise {
+    width: clamp(144px, 43vw, 210px);
+  }
+  .subject-links {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .subject-links a {
+    padding: 16px 12px;
+  }
+  .subject-links a:nth-child(odd) {
+    border-left: none;
+  }
+  .subject-links a:nth-child(n+3) {
+    border-top: 1px solid var(--home-rule);
+  }
+  .subject-links a:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 575px) {
+  .home-button,
+  .watch-link {
+    font-size: .9rem;
+    gap: 7px;
+  }
+  .home-button {
+    padding: 10px 14px;
+  }
+  .free-study ul {
+    flex-direction: column;
+  }
+  .subject-links span {
+    font-size: 1.1rem;
+    gap: 8px;
   }
 }

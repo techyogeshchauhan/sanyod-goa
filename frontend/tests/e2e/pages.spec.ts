@@ -1,5 +1,5 @@
-import { expect, test, type Page } from '@playwright/test';
-import { HOME, newCustomer } from './helpers';
+import { expect, type Page } from '@playwright/test';
+import { HOME, newCustomer, test } from './helpers';
 
 // Every route renders real content (no placeholder), without script errors and without
 // sideways scrolling, on desktop and mobile.

@@ -5,12 +5,14 @@
 // Keep every id and those class names. Elements that are empty here get their text from that script. Styles: src/styles/pages/personality-test.page.css
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
+import { TempleDawn } from '@/components/ui/TempleDawn';
 
 function TestHero() {
   const { t } = useTranslation('health');
   const { t: tc } = useTranslation();
   return (
-    <section className="page-hero compact">
+    <section className="page-hero scenic-hero compact">
+      <TempleDawn />
       <div className="container position-relative" style={{ zIndex: 1 }}>
         <nav className="crumbs" aria-label={tc('breadcrumb')}>
           <Link to="/">{tc('home')}</Link>

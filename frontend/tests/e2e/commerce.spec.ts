@@ -1,6 +1,6 @@
 /// <reference types="node" />
-import { expect, test, type Browser, type Page } from '@playwright/test';
-import { newCustomer } from './helpers';
+import { expect, type Browser, type Page } from '@playwright/test';
+import { limitOutsideRequests, newCustomer, test } from './helpers';
 
 // Full purchase flows through the real UI: customer pays → admin approves in the admin panel
 // → customer gets access. Needs an admin account:
@@ -24,6 +24,7 @@ test.describe.configure({ mode: 'serial' });
 async function adminPage(browser: Browser) {
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
   const page = await ctx.newPage();
+  await limitOutsideRequests(page);
   await page.goto('/admin/login');
   await page.fill('#username', ADMIN_USER as string);
   await page.fill('#password', ADMIN_PASSWORD as string);

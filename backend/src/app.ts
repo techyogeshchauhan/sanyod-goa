@@ -22,6 +22,7 @@ import { legacyRouter, registerLegacyResolver } from './modules/legacy/legacyRed
 import { libraryRouter } from './modules/library/library.routes';
 import { ordersRouter, paymentsRouter } from './modules/payments/payments.routes';
 import { settingsRouter } from './modules/settings/settings.routes';
+import { galleryRouter } from './modules/gallery/gallery.routes';
 import { siteRouter } from './modules/site/site';
 import { topicsRouter } from './modules/topics/topics.routes';
 import { visitsRouter } from './modules/visits/visits.routes';
@@ -105,6 +106,7 @@ export function createApp({ mongoUri, siteDir }: AppOptions) {
   api.use(createUserSession(mongoUri), csrfProtection);
   api.use('/auth', authRouter);
   api.use('/settings', settingsRouter);
+  api.use('/gallery', galleryRouter);
   api.use('/books', booksRouter);
   api.use('/courses', coursesRouter);
   api.use('/payments', paymentsRouter);

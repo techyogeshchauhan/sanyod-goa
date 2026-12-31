@@ -1,172 +1,49 @@
 {
-  "why": {
-    "items": [
-      {
-        "title": "Recorded Sessions",
-        "text": "Learn at your pace with vibrant video classes"
-      },
-      {
-        "title": "Affordable",
-        "text": "Quality education that fits every budget"
-      },
-      {
-        "title": "Authentic Courses",
-        "text": "Traditional knowledge taught authentically"
-      },
-      {
-        "title": "Community",
-        "text": "Active WhatsApp groups for support"
-      },
-      {
-        "title": "1 Year Access",
-        "text": "Learn anytime for a full year"
-      },
-      {
-        "title": "Notes & Quizzes",
-        "text": "Comprehensive study materials"
-      },
-      {
-        "title": "Certification",
-        "text": "On selected courses, upon completion"
-      },
-      {
-        "title": "Live Q&A",
-        "text": "Interactive sessions with experts"
-      }
-    ],
-    "lead": "Discover the advantages of learning with us.",
-    "title": "Everything you need to learn with joy",
-    "eyebrow": "Why SANYOD"
-  },
-  "quick": {
-    "items": [
-      {
-        "title": "Programmes",
-        "text": "Specialized learning programs and courses",
-        "cta": "View details"
-      },
-      {
-        "title": "Personality Test",
-        "text": "Discover your personality type and traits",
-        "cta": "Take the test"
-      },
-      {
-        "title": "Books",
-        "text": "Spiritual and educational books collection",
-        "cta": "Explore books"
-      },
-      {
-        "title": "Courses",
-        "text": "Comprehensive learning courses",
-        "cta": "Browse courses"
-      },
-      {
-        "title": "Spirituality",
-        "text": "Spiritual guidance and practices",
-        "cta": "Explore spirituality"
-      },
-      {
-        "title": "Health",
-        "text": "Programmes, guidance and online consultation",
-        "cta": "View details"
-      },
-      {
-        "title": "Contact",
-        "text": "Get in touch with us",
-        "cta": "Contact us"
-      }
-    ],
-    "darshan": {
-      "title": "Darshan",
-      "text": "Teachings on life, mind and self",
-      "cta": "Read the teachings"
-    },
-    "lead": "Direct access to all our important sections.",
-    "title": "Where would you like to go?",
-    "eyebrow": "Quick access"
-  },
-  "study": {
-    "items": [
-      {
-        "title": "Understand Rituals Deeply",
-        "text": "Explanations help grasp profound reasons behind Hindu rituals and traditions."
-      },
-      {
-        "title": "Decode Mythology",
-        "text": "Vibrant illustrations uncover hidden meanings in ancient stories."
-      },
-      {
-        "title": "Identify Misinterpretations",
-        "text": "Learning helps recognize distorted interpretations easily."
-      },
-      {
-        "title": "Practical Application",
-        "text": "Examples show how to apply wisdom in daily life."
-      }
-    ],
-    "title": "Learning that makes ancient wisdom come alive",
-    "eyebrow": "Why study in SANYOD"
-  },
-  "free": {
-    "items": [
-      {
-        "title": "संस्कृत परिचय",
-        "text": "Introduction to Sanskrit language"
-      },
-      {
-        "title": "गीता प्रथम अध्याय",
-        "text": "Vibrant discussion of Bhagavad Gita"
-      },
-      {
-        "title": "योग सूत्र संवाद",
-        "text": "Exploration of Yoga Sutras"
-      }
-    ],
-    "title": "Experience our teaching for free",
-    "eyebrow": "Free masterclasses",
-    "join": "Join free class",
-    "tag": "FREE"
-  },
   "hero": {
-    "title": "Learn Sanskrit & Indian Wisdom <a>online, in Hindi</a>",
-    "for": "Courses for <w/>",
-    "seekers": [
-      "Housewives",
-      "Students",
-      "Professionals",
-      "Seekers"
-    ],
-    "lead": "Master ancient knowledge through expert-led video classes.",
-    "imageAlt": "Sadhaka Jamwant, founder of SANYOD",
+    "title": "Learn Sanskrit and <accent>Indian philosophy</accent>",
+    "lead": "Study the Gita, Yoga Sutras and Sankhya at your own pace, with lessons in Hindi.",
+    "find": "Explore courses",
     "watch": "Watch introduction",
-    "find": "Find your course"
+    "imageAlt": "A meditating sage beneath the Hindi title Sankhya Yoga Darshan"
   },
-  "closing": "<w/> students learn with SANYOD.",
-  "countries": [
-    "American",
-    "Nepali",
-    "UAE",
-    "English",
-    "Australian"
-  ],
-  "intro": {
-    "lead": "Watch our introduction to understand the depth and beauty of Sanskrit learning.",
-    "title": "Experience wisdom in colour",
-    "video": "SANYOD introduction",
-    "eyebrow": "Introduction",
-    "start": "Start your journey"
+  "gallery": {
+    "title": "SANYOD in pictures",
+    "previous": "Previous photo",
+    "next": "Next photo",
+    "pause": "Pause slideshow",
+    "play": "Play slideshow"
+  },
+  "subjects": {
+    "title": "Where would you like to begin?",
+    "courses": "Choose a subject and learn at your own pace.",
+    "darshan": "Read teachings on the mind and the self.",
+    "books": "Explore printed books and PDFs.",
+    "health": "Find programmes and consultations."
   },
   "courses": {
-    "lead": "Thoughtfully designed for every level, from first steps to deep study.",
-    "allLogin": "Log in to view all courses",
-    "title": "Explore our courses",
-    "all": "View all courses",
-    "eyebrow": "Courses",
-    "details": "View details",
-    "new": "New arrivals",
-    "popular": "Most popular",
-    "enroll": "Enroll now",
-    "popularTag": "POPULAR",
-    "newTag": "NEW"
+    "title": "Featured courses",
+    "all": "View all courses"
+  },
+  "intro": {
+    "title": "Meet SANYOD",
+    "lead": "How do you bring an idea from a Sanskrit text into daily life? See how our teachers connect the verses to everyday questions.",
+    "language": "Lessons are taught in Hindi.",
+    "format": "Courses can include videos, readings and PDFs.",
+    "access": "You have one year to revisit your course.",
+    "about": "About SANYOD",
+    "video": "SANYOD introduction",
+    "more": "Watch a second video from SANYOD"
+  },
+  "free": {
+    "title": "Free classes",
+    "classes": [
+      "Introduction to Sanskrit",
+      "Bhagavad Gita, Chapter One",
+      "Exploring the Yoga Sutras"
+    ]
+  },
+  "more": {
+    "books": "Explore books",
+    "programmes": "View programmes"
   }
 }
