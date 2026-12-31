@@ -14,6 +14,9 @@ export function rupeesGrouped(paise: number): string {
   return `₹${(paise / 100).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 }
 
+/** "12,34,567": Indian digit grouping. */
+export const grouped = (n: number): string => n.toLocaleString('en-IN');
+
 /** "December 31, 2026", or "31 दिसंबर 2026" on the Hindi site. */
 export function longDate(iso: string | null | undefined): string {
   if (!iso) return '';

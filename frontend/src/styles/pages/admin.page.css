@@ -302,6 +302,141 @@ body {
   font-size: 14px;
 }
 
+/* Dashboard: visitors per day. New is orange, returning is blue, everywhere. */
+.visits-figures {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 32px;
+  margin-bottom: 16px;
+}
+.visits-figures dt {
+  color: var(--adm-muted);
+  font-size: 13px;
+  font-weight: 400;
+}
+.visits-figures dd {
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.2;
+  margin: 0;
+}
+.visits-legend {
+  display: flex;
+  gap: 18px;
+  font-size: 13px;
+  margin-bottom: 14px;
+}
+.visits-key {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  margin-right: 6px;
+}
+.visits-key.new,
+.visits-bar.new {
+  background: #f47230;
+}
+.visits-key.back,
+.visits-bar.back {
+  background: #257de0;
+}
+.visits-chart {
+  display: flex;
+  height: 220px;
+  padding-bottom: 26px;
+}
+.visits-axis {
+  position: relative;
+  flex: 0 0 40px;
+  color: var(--adm-muted);
+  font-size: 12px;
+}
+.visits-axis span {
+  position: absolute;
+  right: 8px;
+  transform: translateY(50%);
+  line-height: 1;
+}
+.visits-plot {
+  position: relative;
+  flex: 1;
+  display: flex;
+  min-width: 0;
+  border-radius: 4px;
+}
+.visits-plot:focus-visible {
+  outline: 2px solid #257de0;
+  outline-offset: 4px;
+}
+.visits-grid {
+  position: absolute;
+  left: 0;
+  right: 0;
+  border-top: 1px solid #ececec;
+}
+.visits-day {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+}
+.visits-day.active {
+  background: rgba(0, 0, 0, 0.05);
+}
+.visits-bar {
+  position: relative;
+  width: calc(100% - 2px);
+  max-width: 24px;
+}
+/* Only the top of the column is rounded; the parts are 2px apart. */
+.visits-bar:first-child {
+  border-radius: 4px 4px 0 0;
+}
+.visits-bar.new + .visits-bar.back {
+  border-top: 2px solid #fff;
+}
+.visits-date {
+  position: absolute;
+  top: 100%;
+  margin-top: 8px;
+  color: var(--adm-muted);
+  font-size: 12px;
+  line-height: 1;
+  white-space: nowrap;
+}
+.visits-tip-area {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.visits-tip {
+  position: absolute;
+  top: 0;
+  z-index: 2;
+  margin-left: 14px;
+  padding: 8px 12px;
+  background: #fff;
+  border: 1px solid #e0e0e0;
+  border-radius: 8px;
+  box-shadow: var(--adm-shadow);
+  font-size: 13px;
+  white-space: nowrap;
+}
+.visits-tip.left {
+  margin-left: -14px;
+  transform: translateX(-100%);
+}
+.visits-tip-day {
+  color: var(--adm-muted);
+}
+.visits-table {
+  max-height: 320px;
+}
+
 .admin-table th {
   font-weight: 600;
   white-space: nowrap;

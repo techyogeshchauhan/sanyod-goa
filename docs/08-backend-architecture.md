@@ -123,7 +123,7 @@ Layer rules:
 7. `session` (user cookie on `/api`; admin cookie on `/api/admin`)
 8. `csrf` (skip for GET/HEAD/OPTIONS)
 9. `pino-http`
-10. Routes: `/api/auth`, `/api/books`, `/api/courses`, `/api/payments`, `/api/library`, `/api/orders`, `/api/doctors`, `/api/consultations`, `/api/events`, `/api/event-bookings`, `/api/contact`, `/api/guidance-requests`, `/api/newsletter`, `/api/settings`, `/api/admin/*`, legacy `*.php` redirects
+10. Routes: `/api/auth`, `/api/books`, `/api/courses`, `/api/payments`, `/api/library`, `/api/orders`, `/api/doctors`, `/api/consultations`, `/api/events`, `/api/event-bookings`, `/api/contact`, `/api/guidance-requests`, `/api/newsletter`, `/api/settings`, `/api/visits`, `/api/admin/*`, legacy `*.php` redirects
 11. `notFound` → `error`
 
 ---

@@ -6,6 +6,7 @@ import { settingsApi } from '@/api/catalog';
 import { formsApi } from '@/api/forms';
 import { ABOUT, HEALTH, SPIRITUALITY, type MenuLink } from '@/components/layout/menu';
 import { useLinkText, useMenu } from '@/components/layout/useMenu';
+import { VisitorLine } from '@/components/layout/VisitorCount';
 import { SITE } from '@/config/site';
 import { LANG } from '@/i18n/lang';
 import { optimizedSrc } from '@/utils/images';
@@ -148,7 +149,10 @@ export function Footer() {
         </div>
 
         <div className="footer-bottom d-flex flex-column flex-md-row justify-content-between align-items-center gap-3">
-          <span>{t('footer.rights', { year: new Date().getFullYear() })}</span>
+          <div className="text-center text-md-start">
+            <VisitorLine />
+            <div>{t('footer.rights', { year: new Date().getFullYear() })}</div>
+          </div>
           <div className="d-flex align-items-center gap-3">
             {social.length > 0 && (
               <div className="social d-flex gap-2">

@@ -36,6 +36,10 @@
     "label": "भाषा",
     "switchTo": "यह पेज {{language}} में पढ़ें"
   },
+  "visitors": {
+    "all": "अब तक के आगंतुक",
+    "since": "{{date}} से अब तक के आगंतुक"
+  },
   "footer": {
     "explore": "देखें",
     "spirituality": "अध्यात्म",

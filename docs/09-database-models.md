@@ -405,8 +405,9 @@ Unique index `{ user: 1, itemType: 1, item: 1 }`. Created when an admin approves
 | `contactMessages` | name, email, phone, project, subject, message, status (`new`/`read`/`replied`) |
 | `guidanceRequests` | name, email, preferredMentor (`swami` \| `priya` \| `rajan` \| `any`, the live option values), goals (text, optional), plan (optional, if wired to the session plans), status |
 | `newsletterSubscribers` | email (unique), subscribedAt, isActive |
+| `visitDays` | `_id` (the day in India, `2026-12-31`), visitors (browsers seen that day), newVisitors (those never seen before). The sum of `newVisitors` is the public number ([D-38](14-open-questions-and-decisions.md#3-decisions-log)) |
 | `auditLogs` | actor (admin id), action, entity, entityId, before/after (diff), ip, at |
-| `settings` | single document `{ key: "site" }`: phone, email, address, workingHours[], socialLinks{}, `upiIdBooks`, `upiIdDefault`, `qrImageBooks`, `qrImageCourses` (`upiIdPdf` and `upiIdHardcopy` are used only until `upiIdBooks` is saved), hardcopySurcharge, courseDiscountDefault |
+| `settings` | single document `{ key: "site" }`: phone, email, address, workingHours[], socialLinks{}, `visitorsBefore` (visitors before the counter started), `upiIdBooks`, `upiIdDefault`, `qrImageBooks`, `qrImageCourses` (`upiIdPdf` and `upiIdHardcopy` are used only until `upiIdBooks` is saved), hardcopySurcharge, courseDiscountDefault |
 | `sessions` | managed by `connect-mongo` (TTL index on `expires`); user and admin sessions |
 
 ### B.5 Example Mongoose model (pattern for all models)

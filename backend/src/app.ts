@@ -23,6 +23,7 @@ import { libraryRouter } from './modules/library/library.routes';
 import { ordersRouter, paymentsRouter } from './modules/payments/payments.routes';
 import { settingsRouter } from './modules/settings/settings.routes';
 import { topicsRouter } from './modules/topics/topics.routes';
+import { visitsRouter } from './modules/visits/visits.routes';
 import { Book } from './models/Book';
 import { Course } from './models/Course';
 import { Doctor } from './models/Doctor';
@@ -109,6 +110,7 @@ export function createApp({ mongoUri }: AppOptions) {
   api.use('/events', eventsRouter);
   api.use('/event-bookings', eventBookingsRouter);
   api.use('/topics', topicsRouter);
+  api.use('/visits', visitsRouter);
   api.use('/', formsRouter);
   app.use('/api', api);
 

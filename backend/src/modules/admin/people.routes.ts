@@ -322,6 +322,7 @@ async function adminSettings(): Promise<AdminSettings> {
       linkedin: s.socialLinks?.linkedin ?? '',
     },
     adminNotifyEmail: s.adminNotifyEmail ?? '',
+    visitorsBefore: s.visitorsBefore ?? 0,
   };
 }
 
@@ -342,7 +343,7 @@ peopleRouter.put(
     const input = req.body as SettingsFormInput;
     const s = await getSettings();
     const { facebookUrl, twitterUrl, instagramUrl, linkedinUrl, removeQrImageBooks, removeQrImageCourses, upiIdDefault, upiIdBooks, ...fields } = input;
-    const before = { upiIdDefault: s.upiIdDefault ?? '', upiIdBooks: s.upiIdBooks ?? '' };
+    const before = { upiIdDefault: s.upiIdDefault ?? '', upiIdBooks: s.upiIdBooks ?? '', visitors: s.visitorsBefore ?? 0 };
     const after = { upiIdDefault: upiIdDefault ?? before.upiIdDefault, upiIdBooks: upiIdBooks ?? before.upiIdBooks };
     const changed = { default: after.upiIdDefault !== before.upiIdDefault, books: after.upiIdBooks !== before.upiIdBooks };
     // The older per-format IDs follow the shared one, so the previous version of the site also uses it.
@@ -353,6 +354,7 @@ peopleRouter.put(
       contactEmail: input.contactEmail ?? '',
       contactPhone: input.contactPhone ?? '',
       location: input.location ?? '',
+      visitorsBefore: input.visitorsBefore ?? 0,
       workingHours: input.workingHours,
       socialLinks: {
         facebook: facebookUrl ?? '',
@@ -378,6 +380,7 @@ peopleRouter.put(
     await audit(req, 'settings.update', 'Settings', s._id, {
       ...(changed.default ? { upiIdDefault: { from: before.upiIdDefault, to: after.upiIdDefault } } : {}),
       ...(changed.books ? { upiIdBooks: { from: before.upiIdBooks, to: after.upiIdBooks } } : {}),
+      ...(before.visitors !== s.visitorsBefore ? { visitorsBefore: { from: before.visitors, to: s.visitorsBefore } } : {}),
     });
     res.json({ data: await adminSettings() });
   }),

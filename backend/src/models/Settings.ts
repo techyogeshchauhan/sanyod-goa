@@ -37,6 +37,8 @@ const settingsSchema = new Schema(
       instagram: { type: String, trim: true, default: '' },
       linkedin: { type: String, trim: true, default: '' },
     },
+    /** Visitors counted before this site's own counter, e.g. in the old hosting's statistics. */
+    visitorsBefore: { type: Number, default: 0, min: 0 },
     /** Admin notifications go to this configured address; blank disables email notifications. */
     adminNotifyEmail: { type: String, trim: true },
   },

@@ -381,6 +381,7 @@ export const settingsFormSchema = z.object({
     .optional()
     .transform((v) => v || undefined)
     .pipe(z.string().email().optional()),
+  visitorsBefore: optionalInt(0, 1_000_000_000),
   /** Clear a QR image (no new file uploaded for it). */
   removeQrImageBooks: bool,
   removeQrImageCourses: bool,

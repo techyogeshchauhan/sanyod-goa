@@ -4,6 +4,7 @@ import type { DashboardStats } from '@shared/types/admin';
 import { dateTime, rupees } from '@/utils/format';
 import { adminApi } from '../api';
 import { Loading, PageTitle, QueryError, StatusBadge } from '../ui';
+import { VisitorsPanel } from '../VisitorsPanel';
 
 const TYPE = { book_pdf: 'Book (PDF)', book_hardcopy: 'Book (Hard copy)', course: 'Course' } as const;
 
@@ -48,6 +49,8 @@ export default function DashboardPage() {
         <Card label="New messages" value={s.newMessages} icon="fas fa-envelope" color="#ad1457" to="/admin/messages" />
         <Card label="Total revenue" value={rupees(s.revenueTotal, false)} icon="fas fa-chart-line" color="#37474f" />
       </div>
+
+      <VisitorsPanel />
 
       <div className="row g-3">
         <div className="col-lg-8">

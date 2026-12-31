@@ -16,3 +16,4 @@ export { Payment } from './Payment';
 export { Settings } from './Settings';
 export { Topic } from './Topic';
 export { User } from './User';
+export { VisitDay } from './VisitDay';

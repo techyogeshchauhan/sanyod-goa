@@ -43,6 +43,13 @@ export interface PublicSettings {
   socialLinks: { facebook: string; twitter: string; instagram: string; linkedin: string };
 }
 
+/** Visitor counter: each browser counts once. */
+export interface VisitorCount {
+  total: number;
+  /** First day of the count ("2027-01-05"); null when a figure from before is included. */
+  since: string | null;
+}
+
 // ---- Books -------------------------------------------------------------
 
 /** A prize the book has won. */

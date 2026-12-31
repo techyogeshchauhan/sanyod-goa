@@ -36,6 +36,10 @@
     "label": "Language",
     "switchTo": "Read this page in {{language}}"
   },
+  "visitors": {
+    "all": "Visitors so far",
+    "since": "Visitors since {{date}}"
+  },
   "footer": {
     "explore": "Explore",
     "spirituality": "Spirituality",

@@ -472,7 +472,8 @@ export function SettingsPage() {
   const { admin: me } = useAdminAuth();
   const isSuper = me?.role === 'superadmin';
   const { data, error, refetch } = useQuery({ queryKey: ['admin', 'settings'], queryFn: () => adminApi.get<AdminSettings>('/settings'), enabled: isSuper });
-  const [v, setV] = useState<AdminSettings | null>(null);
+  // The visitors field can be empty while it is being typed.
+  const [v, setV] = useState<(Omit<AdminSettings, 'visitorsBefore'> & { visitorsBefore: number | '' }) | null>(null);
   const [qrBooks, setQrBooks] = useState<File | null>(null);
   const [qrCourses, setQrCourses] = useState<File | null>(null);
   const [removeQr, setRemoveQr] = useState({ books: false, courses: false });
@@ -628,6 +629,17 @@ export function SettingsPage() {
           </div>
         </div>
       </div>
+      <div className="admin-panel">
+        <h5>Visitor counter</h5>
+        <div className="row g-3">
+          <div className="col-md-4">
+            <label className="form-label fw-semibold" htmlFor="visitors-before">Visitors before the counter started</label>
+            <input id="visitors-before" className="form-control" type="number" min={0} step={1} value={v.visitorsBefore} onChange={(e) => setV({ ...v, visitorsBefore: e.target.value === '' ? '' : Number(e.target.value) })} />
+            <div className="form-text">Added to the number shown on the site. Enter only a real figure from the old site&apos;s statistics; leave it at 0 if you don&apos;t have one.</div>
+            {err('visitorsBefore')}
+          </div>
+        </div>
+      </div>
       <button className="btn btn-admin px-4" disabled={busy} onClick={save}>
         {busy ? <span className="spinner-border spinner-border-sm"></span> : 'Save settings'}
       </button>
@@ -638,7 +650,7 @@ export function SettingsPage() {
 /** Settings fields with an inline error; the rest (opening hours rows) are listed at the top. */
 const SETTINGS_INLINE = [
   'upiIdDefault', 'upiIdBooks', 'qrImageBooks', 'qrImageCourses', 'contactEmail', 'contactPhone', 'location',
-  'facebookUrl', 'twitterUrl', 'instagramUrl', 'linkedinUrl', 'adminNotifyEmail',
+  'facebookUrl', 'twitterUrl', 'instagramUrl', 'linkedinUrl', 'adminNotifyEmail', 'visitorsBefore',
 ];
 function settingsErrorLabels(rows: number): Record<string, string> {
   const labels: Record<string, string> = { workingHours: 'Opening hours' };

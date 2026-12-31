@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 import type { HomeCourses } from '@shared/types/course';
 import { YouTubeFacade } from '@/components/common/YouTubeFacade';
 import { CourseCard } from '@/components/courses/CourseCard';
+import { VisitorBand } from '@/components/layout/VisitorCount';
 import { FeatureCard, Section, type Tone } from '@/components/ui';
 import { optimizedSrc } from '@/utils/images';
 
@@ -229,6 +230,8 @@ export default function HomeContent({ courses, loggedIn }: { courses?: HomeCours
           ))}
         </div>
       </Section>
+
+      <VisitorBand />
 
       {/* Video + closing line */}
       <Section>

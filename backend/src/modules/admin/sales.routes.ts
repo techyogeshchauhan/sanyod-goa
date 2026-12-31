@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import type { Types } from 'mongoose';
+import { z } from 'zod';
 import { sessionAdmin } from '../../middleware/auth';
 import { validate } from '../../middleware/validate';
 import { Book } from '../../models/Book';
@@ -18,10 +19,11 @@ import {
   updateOrderSchema,
   type ListQuery,
 } from '../../shared/schemas/admin';
-import type { AdminOrder, AdminPayment, DashboardStats, UserRef } from '../../shared/types/admin';
+import type { AdminOrder, AdminPayment, AdminVisits, DashboardStats, UserRef } from '../../shared/types/admin';
 import type { ItemType, OrderStatus } from '../../shared/types/catalog';
 import { approvePayment, rejectPayment, updateOrderStatus } from '../../services/purchases';
 import { sendPrivateFile } from '../../services/storage';
+import { visitHistory, visitorCount } from '../../services/visits';
 import { asyncHandler } from '../../utils/asyncHandler';
 import { notFound } from '../../utils/errors';
 import { toAddress } from '../catalog/serializers';
@@ -89,6 +91,15 @@ const populatePayment = (q: ReturnType<typeof Payment.find> | ReturnType<typeof 
   q.populate('user', 'name email').populate('item', 'title').populate('reviewedBy', 'username');
 
 // ---- Dashboard -----------------------------------------------------------------
+
+salesRouter.get(
+  '/visits',
+  validate({ query: z.object({ days: z.coerce.number().int().min(7).max(366).default(30) }) }),
+  asyncHandler(async (req, res) => {
+    const [{ total }, days] = await Promise.all([visitorCount(true), visitHistory(Number(req.query.days))]);
+    res.json({ data: { total, days } satisfies AdminVisits });
+  }),
+);
 
 salesRouter.get(
   '/dashboard',

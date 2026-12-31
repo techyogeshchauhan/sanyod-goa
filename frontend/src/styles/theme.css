@@ -1010,6 +1010,24 @@ img.fit-img {
   color: #b9b2c6;
 }
 
+/* Visitor counter */
+.visitor-band .value {
+  font-size: clamp(2.4rem, 6vw, 3.8rem);
+  font-variant-numeric: tabular-nums;
+}
+.visitor-band .label {
+  font-size: 1rem;
+}
+.visitor-line {
+  display: block;
+  margin-bottom: 0.35rem;
+  color: #d9d4e2;
+}
+.visitor-line strong {
+  color: #fff;
+  font-variant-numeric: tabular-nums;
+}
+
 /* Quote */
 .quote-card {
   position: relative;

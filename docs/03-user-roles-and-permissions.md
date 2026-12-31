@@ -72,6 +72,7 @@ There is **no doctor, author or instructor role**. Doctors are content records; 
 | View own payments, orders, bookings, consultations | ❌ | Owner | ✅ | |
 | Request a consultation | ❌ | ✅ | — | User from the session |
 | Send contact message / guidance request / newsletter | ✅ | ✅ | — | Rate-limited |
+| See the visitor counter | ✅ | ✅ | ✅ (with a chart per day) | The starting figure is a site setting: super admin only ([D-38](14-open-questions-and-decisions.md#3-decisions-log)) |
 | Update own profile / password | — | ✅ (🔎 new; live has no profile page) | — | Optional |
 
 ### 3.2 Admin actions

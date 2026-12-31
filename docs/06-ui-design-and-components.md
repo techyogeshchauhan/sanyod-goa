@@ -181,6 +181,7 @@ Font Awesome 5.15.4 (`fas`/`fab`), plus FA 6.0.0 on Health and 6.4.0 on Doctor p
 | --- | --- | --- | --- |
 | `Layout` | `bodyClass`, `pageClass` | All | header.php + footer.php |
 | `TopBar`, `NavBar`, `Footer`, `CopyrightBar`, `BackToTop` | auth state | All | header/footer |
+| `VisitorLine`, `VisitorBand` | visitor counter | All (footer), Home | new ([D-38](14-open-questions-and-decisions.md#3-decisions-log)); the number counts up, except with reduced motion |
 | `HeroSection` | `theme` = `vibrant` \| `divine` \| `library` \| `satsang` \| `guidance` \| `peace`; title, subtitle, buttons, stats | index, ind_know, lab, counity, presonal, Peace | `.hero-vibrant`, `.hero-divine`, `.library-hero`, `.satsang-hero`, `.guidance-hero`, `.hero` |
 | `SectionTitle` | text + highlighted span, theme | Most pages | `<h2>Why <span>SANYOD?</span></h2>` |
 | `IconFeatureCard` | icon, title, text, colour | index (Why SANYOD, Why Study), ind_know, lab, counity, presonal | `.category-card-vibrant`, etc. |

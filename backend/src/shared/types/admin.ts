@@ -30,6 +30,19 @@ export interface DashboardStats {
   recentPayments: AdminPayment[];
 }
 
+/** Visitors of one day ("2026-12-31", India). */
+export interface VisitorDay {
+  day: string;
+  visitors: number;
+  /** Of these, here for the first time. */
+  newVisitors: number;
+}
+
+export interface AdminVisits {
+  total: number;
+  days: VisitorDay[];
+}
+
 export interface UserRef {
   id: string;
   name: string;
@@ -313,6 +326,7 @@ export interface AdminSettings {
   workingHours: { label: string; value: string }[];
   socialLinks: { facebook: string; twitter: string; instagram: string; linkedin: string };
   adminNotifyEmail: string;
+  visitorsBefore: number;
 }
 
 export interface AdminAccount {
