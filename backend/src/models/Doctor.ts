@@ -25,6 +25,8 @@ const doctorSchema = new Schema(
       ],
       validate: { validator: (v: unknown[]) => v.length > 0, message: 'At least one category is required' },
     },
+    /** Health topics whose pages show this doctor. */
+    topics: { type: [{ type: Schema.Types.ObjectId, ref: 'Topic' }], default: [], index: true },
     qualification: { type: String, trim: true }, // BNYS, BHMS, Traditional Vaidya …
     experienceYears: { type: Number, min: 0 },
     fee: { type: Number, required: true, min: 0 }, // paise

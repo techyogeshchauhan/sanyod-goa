@@ -44,6 +44,12 @@ export function fileSize(bytes: number | null | undefined): string {
   return `${(bytes / 1024 / 1024).toFixed(1)} MB`;
 }
 
+/** The 10 digits of an Indian mobile number as it is typed or pasted ("+91 98765 43210", "098765 43210"). */
+export function mobileDigits(text: string): string {
+  const digits = text.replace(/\D/g, '');
+  return (digits.length > 10 ? digits.replace(/^(?:91|0)/, '') : digits).slice(0, 10);
+}
+
 /** Text with line breaks preserved, like PHP nl2br(htmlspecialchars()). */
 export function nl2lines(text: string): string[] {
   return text.replace(/\r\n/g, '\n').split('\n');

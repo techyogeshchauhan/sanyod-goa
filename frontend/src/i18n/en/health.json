@@ -1,0 +1,34 @@
+{
+  "title": "Health",
+  "heroTitle": "Health of body and mind",
+  "lead": "Understand your health, join our programmes, and consult naturopathy, Ayurveda and homeopathy specialists online.",
+  "consult": "Consult a doctor",
+  "topicsTitle": "Health topics",
+  "topicsLead": "Choose what you want to understand or improve.",
+  "programmesTitle": "Health programmes",
+  "programmesLead": "Retreats, seminars and online classes.",
+  "doctorsTitle": "Consult a doctor online",
+  "doctorsLead": "Book a teleconsultation in a few minutes.",
+  "topicDoctorsTitle": "Doctors for this topic",
+  "categories": "Doctor categories",
+  "physical": {
+    "label": "Physical Health",
+    "title": "Physical health specialists"
+  },
+  "mental": {
+    "label": "Mental Health",
+    "title": "Mental health specialists"
+  },
+  "chronical": {
+    "label": "Chronic Disease",
+    "title": "Chronic disease specialists"
+  },
+  "noneTitle": "No specialists yet",
+  "noneText": "No specialists are listed in this category yet.",
+  "doctor": "Dr. {{name}}",
+  "experience_one": "{{count}} year experience",
+  "experience_other": "{{count}} years experience",
+  "fee": "Fee",
+  "viewProfile": "View profile",
+  "note": "The information on this page is for general education. It is not a substitute for advice, diagnosis or treatment from a qualified doctor. In an emergency, call 112 or go to the nearest hospital."
+}

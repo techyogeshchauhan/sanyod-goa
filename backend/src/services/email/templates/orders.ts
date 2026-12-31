@@ -189,7 +189,10 @@ export function eventBookingEmail(p: {
   timeText: string;
   location: string;
   amount: number;
+  /** Empty for a free programme. */
   transactionId: string;
+  /** Private joining link; only put into the confirmation. */
+  joinUrl: string;
   status: 'pending' | 'confirmed' | 'cancelled';
 }): MailMessage {
   const heading = p.status === 'pending' ? '🧘 Booking Received' : p.status === 'confirmed' ? '✅ Booking Confirmed' : 'Booking Cancelled';
@@ -198,15 +201,20 @@ export function eventBookingEmail(p: {
     p.status === 'pending'
       ? 'We have received your booking. It will be confirmed after we verify your payment (usually within 24 hours).'
       : p.status === 'confirmed'
-        ? 'Your payment is verified and your seat is confirmed. We look forward to seeing you!'
+        ? `${p.transactionId ? 'Your payment is verified and your seat is confirmed.' : 'Your seat is confirmed.'} We look forward to seeing you!`
         : 'Your booking has been cancelled. If you have questions, please contact us.';
+  const amount = p.transactionId ? formatRupees(p.amount) : 'Free';
+  const link = p.status === 'confirmed' ? p.joinUrl : '';
+  const join = link
+    ? notice('#e8f5e9', '#c8e6c9', `<h4 style="margin-top: 0;">Joining link</h4><p><a href="${escapeHtml(link)}">${escapeHtml(link)}</a></p><p>This link is only for you. Please do not share it.</p>`)
+    : '';
   return {
     to: p.to,
     subject,
     html: emailLayout(
       subject,
-      `<h2 style="margin-top: 0;">${heading}</h2><p>Dear ${escapeHtml(p.name)},</p>${box('#4B0082', `${row('Event', p.eventTitle)}${row('Date', p.dateText)}${row('Time', p.timeText)}${row('Location', p.location)}${row('Amount', formatRupees(p.amount))}${row('Transaction ID', p.transactionId)}`)}<p>${message}</p>${footer}`,
+      `<h2 style="margin-top: 0;">${heading}</h2><p>Dear ${escapeHtml(p.name)},</p>${box('#4B0082', `${row('Event', p.eventTitle)}${row('Date', p.dateText)}${row('Time', p.timeText)}${row('Location', p.location)}${row('Amount', amount)}${p.transactionId ? row('Transaction ID', p.transactionId) : ''}`)}<p>${message}</p>${join}${footer}`,
     ),
-    text: `Dear ${p.name},\n\n${message}\n\nEvent: ${p.eventTitle}\nDate: ${p.dateText} ${p.timeText}\nLocation: ${p.location}\nAmount: ${formatRupees(p.amount)}\nTransaction ID: ${p.transactionId}\n\nSANYOD Team`,
+    text: `Dear ${p.name},\n\n${message}\n\nEvent: ${p.eventTitle}\nDate: ${p.dateText} ${p.timeText}\nLocation: ${p.location}\nAmount: ${amount}${p.transactionId ? `\nTransaction ID: ${p.transactionId}` : ''}${link ? `\nJoining link (only for you): ${link}` : ''}\n\nSANYOD Team`,
   };
 }

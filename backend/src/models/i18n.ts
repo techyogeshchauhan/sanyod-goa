@@ -23,6 +23,8 @@ export function i18nOf(doc: { i18n?: unknown } | null | undefined, fields: reado
 export const BOOK_TEXTS = ['title', 'author', 'description', 'category', 'language'] as const;
 export const COURSE_TEXTS = ['title', 'description', 'level'] as const;
 export const EVENT_TEXTS = ['title', 'description', 'badge', 'dateText', 'timeText', 'durationText', 'location'] as const;
+/** With the full description, for the programme's own page. */
+export const EVENT_PAGE_TEXTS = [...EVENT_TEXTS, 'details'] as const;
 /** Topics and articles; `body` only where the whole text is shown. */
 export const TEACHING_TEXTS = ['title', 'summary', 'body'] as const;
 export const DOCTOR_TEXTS = ['name', 'qualification', 'bio', 'availabilityText'] as const;

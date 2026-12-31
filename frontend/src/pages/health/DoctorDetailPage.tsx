@@ -10,6 +10,7 @@ import type { DoctorDetail } from '@shared/types/catalog';
 import { healthApi } from '@/api/catalog';
 import { ApiError } from '@/api/client';
 import { DoctorPhoto } from '@/components/common/DoctorPhoto';
+import { MedicalNote } from '@/components/health/MedicalNote';
 import { FieldError } from '@/components/common/FieldError';
 import { PageError } from '@/components/common/PageState';
 import { Spinner } from '@/components/ui';
@@ -190,6 +191,7 @@ function DoctorView({ doctor }: { doctor: DoctorDetail }) {
               </div>
             </div>
           </div>
+          <MedicalNote className="mt-5" />
         </div>
       </section>
     </>

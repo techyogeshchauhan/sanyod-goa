@@ -8,8 +8,11 @@ import { connectDb, disconnectDb } from '../config/db';
 import { env } from '../config/env';
 import { Course } from '../models/Course';
 import { CourseVideo } from '../models/CourseVideo';
+import { Doctor } from '../models/Doctor';
+import { Event } from '../models/Event';
 import { Topic } from '../models/Topic';
 import type { TOPIC_ICONS } from '../shared/constants';
+import type { DoctorCategory } from '../shared/types/catalog';
 import type { TopicKind, TopicSection } from '../shared/types/content';
 import { initDb } from './init-db';
 import topics from './seed-data/topics.json';
@@ -26,6 +29,10 @@ interface SeedTopic {
   courses?: number[];
   /** Linked lessons: old course id and lesson number. */
   lessons?: [number, number][];
+  /** Old ids of the programmes shown on the page. */
+  events?: number[];
+  /** Doctors of these categories are shown on the page. */
+  doctors?: DoctorCategory[];
 }
 
 export async function seedTopics(): Promise<string[]> {
@@ -55,6 +62,8 @@ export async function seedTopics(): Promise<string[]> {
     });
     const linked = (t.courses ?? []).map((id) => courses.get(id)).filter((id) => id !== undefined);
     if (linked.length) await Course.updateMany({ _id: { $in: linked } }, { $addToSet: { topics: topic._id } });
+    if (t.events) await Event.updateMany({ legacyId: { $in: t.events } }, { $addToSet: { topics: topic._id } });
+    if (t.doctors) await Doctor.updateMany({ 'categories.category': { $in: t.doctors } }, { $addToSet: { topics: topic._id } });
     added.push(t.slug);
   }
   return added;

@@ -12,6 +12,7 @@ import type {
 } from '../constants';
 import type { Translated } from '../utils/i18n';
 import type { PayTo } from '../utils/upi';
+import type { TopicLink } from './content';
 import type { CourseSummary } from './course';
 
 export type PaymentStatus = (typeof PAYMENT_STATUSES)[number];
@@ -208,20 +209,51 @@ export interface EventSummary extends Translated {
   timeText: string;
   durationText: string;
   location: string;
+  /** 0 = free: booked without payment. */
   price: number;
   image: string | null;
   enrolledCount: number;
   rating: number | null;
   ctaLabel: string;
-  payTo: PayTo;
+  topicIds: string[];
 }
 
-export interface EventBookingSummary extends Translated {
-  id: string;
-  eventTitle: string;
-  dateText: string;
-  amount: number;
-  upiTransactionId: string;
+export interface EventDetail extends EventSummary {
+  /** Full description with simple formatting. */
+  details: string;
+  topics: TopicLink[];
+}
+
+export interface EventDetailResponse {
+  event: EventDetail;
+  payTo: PayTo;
+  /** closed: the start day is over; full: every seat is taken. */
+  state: 'open' | 'full' | 'closed';
+  /** The viewer's booking (a confirmed one first); null when there is none. */
+  booking: MyBooking | null;
+}
+
+export interface MyBooking {
   status: BookingStatus;
   createdAt: string;
+  /** Private link of an online programme, once the booking is confirmed. */
+  joinUrl: string | null;
+}
+
+export interface EventBookingSummary extends Translated, MyBooking {
+  id: string;
+  eventSlug: string;
+  eventTitle: string;
+  dateText: string;
+  timeText: string;
+  amount: number;
+  /** Empty for a free programme. */
+  upiTransactionId: string;
+}
+
+export interface BookingCreated {
+  id: string;
+  /** confirmed at once for a free programme. */
+  status: BookingStatus;
+  message: string;
 }

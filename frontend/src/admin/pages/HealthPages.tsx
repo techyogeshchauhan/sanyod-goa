@@ -7,6 +7,7 @@ import type { Lang } from '@shared/utils/i18n';
 import { DoctorPhoto } from '@/components/common/DoctorPhoto';
 import { dateTime, longDate, rupees } from '@/utils/format';
 import { adminApi, toFormData } from '../api';
+import { TopicPicker } from '../TopicPicker';
 import { LangMark, LangTabs, useLangTexts } from '../LangTexts';
 import {
   AdminModal,
@@ -123,7 +124,7 @@ export function DoctorsPage() {
 }
 
 /** Fields that show their error next to the input; any other error is listed above the form. */
-const DOCTOR_INLINE = ['name', 'qualification', 'experienceYears', 'fee', 'categories', 'photo', 'cv', 'rating', 'availabilityText', 'sortOrder'];
+const DOCTOR_INLINE = ['name', 'qualification', 'experienceYears', 'fee', 'categories', 'photo', 'cv', 'rating', 'availabilityText', 'sortOrder', 'topicIds'];
 
 function DoctorForm({ doctor, onClose }: { doctor: AdminDoctor | null; onClose: () => void }) {
   const qc = useQueryClient();
@@ -149,6 +150,7 @@ function DoctorForm({ doctor, onClose }: { doctor: AdminDoctor | null; onClose: 
   const [photo, setPhoto] = useState<File | null>(null);
   const [cv, setCv] = useState<File | null>(null);
   const [removeCv, setRemoveCv] = useState(false);
+  const [topicIds, setTopicIds] = useState(doctor?.topicIds ?? []);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
   const set = (k: keyof typeof v) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
@@ -161,7 +163,7 @@ function DoctorForm({ doctor, onClose }: { doctor: AdminDoctor | null; onClose: 
     const text = (l: Lang, c: DoctorCategory) => (diseases.i18n[l]?.[c] ? { [l]: { specialisations: diseases.i18n[l][c] } } : {});
     const categories = DOCTOR_CATEGORIES.filter((c) => cats.includes(c)).map((c) => ({ category: c, specialisations: diseases.base[c], i18n: { ...text('hi', c), ...text('en', c) } }));
     try {
-      const data = toFormData({ ...v, ...tx.base, i18n: tx.i18n, categories: JSON.stringify(categories), removeCv }, { photo, cv });
+      const data = toFormData({ ...v, ...tx.base, i18n: tx.i18n, categories: JSON.stringify(categories), topicIds, removeCv }, { photo, cv });
       if (doctor) await adminApi.form('patch', `/doctors/${doctor.id}`, data);
       else await adminApi.form('post', '/doctors', data);
       toast('Doctor saved');
@@ -238,6 +240,11 @@ function DoctorForm({ doctor, onClose }: { doctor: AdminDoctor | null; onClose: 
         <div className="col-12">
           <label className="form-label fw-semibold">About the doctor <LangMark /></label>
           <textarea className="form-control" rows={4} {...tx.input('bio')} />
+        </div>
+        <div className="col-12">
+          <span className="form-label fw-semibold d-block">Shown on these Health pages</span>
+          <TopicPicker value={topicIds} onChange={setTopicIds} sections={['health']} />
+          {err('topicIds')}
         </div>
         <div className="col-md-6">
           <ImageInput label="Photo" current={doctor?.photo} file={photo} onFile={setPhoto} />

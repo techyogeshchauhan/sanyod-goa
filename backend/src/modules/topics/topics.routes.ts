@@ -5,6 +5,7 @@ import { validate } from '../../middleware/validate';
 import { Article, type ArticleDoc } from '../../models/Article';
 import { Course, toCourseSummary } from '../../models/Course';
 import { CourseVideo } from '../../models/CourseVideo';
+import { Doctor } from '../../models/Doctor';
 import { i18nOf, TEACHING_TEXTS } from '../../models/i18n';
 import { Topic, type TopicDoc } from '../../models/Topic';
 import { TOPIC_SECTIONS } from '../../shared/constants';
@@ -13,6 +14,8 @@ import { browserCache, cached } from '../../services/cache';
 import { publicUrl } from '../../services/storage';
 import { asyncHandler } from '../../utils/asyncHandler';
 import { notFound } from '../../utils/errors';
+import { toDoctorSummary, toEventSummary } from '../catalog/serializers';
+import { bookableEvents } from '../events/bookable';
 
 export const topicsRouter = Router();
 
@@ -96,10 +99,12 @@ topicsRouter.get(
       const [topic, all] = await Promise.all([Topic.findOne({ section, slug, isPublished: true }), sectionTopics(section)]);
       const summary = all.find((t) => t.slug === slug);
       if (!topic || !summary) return null;
-      const [articles, lessons, courses] = await Promise.all([
+      const [articles, lessons, courses, events, doctors] = await Promise.all([
         articlesOf(topic._id, '-body'),
         lessonsOf(topic),
         Course.find({ topics: topic._id, isPublished: true }).sort({ sortOrder: 1, createdAt: -1 }),
+        bookableEvents({ topics: topic._id }),
+        Doctor.find({ topics: topic._id, isActive: true }).sort({ sortOrder: 1, createdAt: 1 }),
       ]);
       const parent = all.find((t) => t.slug === summary.parentSlug);
       return {
@@ -109,6 +114,8 @@ topicsRouter.get(
         articles: articles.map(toArticleSummary),
         lessons,
         courses: courses.map(toCourseSummary),
+        events: events.map(toEventSummary),
+        doctors: doctors.map(toDoctorSummary),
       };
     });
     if (!data) throw notFound('Topic not found');

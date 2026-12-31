@@ -9,6 +9,8 @@ import type {
   DoctorDetail,
   DoctorSummary,
   EventBookingSummary,
+  BookingCreated,
+  EventDetailResponse,
   EventSummary,
   ItemType,
   LibraryBook,
@@ -91,6 +93,7 @@ export const healthApi = {
 
 export const eventsApi = {
   list: () => unwrap<EventSummary[]>(api.get('/events')),
-  book: (input: EventBookingInput) => unwrap<Message>(api.post('/event-bookings', input)),
+  get: (slug: string) => unwrap<EventDetailResponse>(api.get(`/events/${encodeURIComponent(slug)}`)),
+  book: (input: EventBookingInput) => unwrap<BookingCreated>(api.post('/event-bookings', input)),
   myBookings: () => unwrap<EventBookingSummary[]>(api.get('/event-bookings')),
 };

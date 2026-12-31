@@ -39,7 +39,7 @@ There is **no doctor, author or instructor role**. Doctors are content records; 
 | `/courses`, `/courses/:slug` | courses, course_details | ✅ | ✅ | ✅ | ✅ public |
 | `/courses/:slug/payment` | payment | → login | ✅ | — | ✅ redirects to login |
 | `/payment/success` | payment_success | → login | ✅ (after submit) | — | ✅ direct visit → courses |
-| `/programs` | programes | → login | ✅ | ✅ | ✅ redirects to login |
+| `/programs`, `/programs/:slug` | programes | ✅ | ✅ | ✅ | login only on live; public since D-35 |
 | `/health` | health | ✅ | ✅ | ✅ | ✅ public |
 | `/darshan`, `/darshan/:topic`, `/darshan/:topic/:article`, `/health/:topic`, `/health/:topic/:article` | (new) | ✅ | ✅ | ✅ | |
 | `/health/doctors/:slug` | doctor_detail | → login | ✅ | ✅ | ✅ redirects to login |
@@ -66,6 +66,7 @@ There is **no doctor, author or instructor role**. Doctors are content records; 
 | Play a **free** course video | ❌ (login prompt) | ✅ | ✅ | `isFree` |
 | Play a **paid** course video | ❌ | Entitled only | ✅ (preview) | API sends `youtubeId` only if allowed |
 | View book details / purchase options | ❌ | ✅ | ✅ | |
+| Book a programme; see its joining link | ❌ | ✅ (link: confirmed booking) | ✅ | Free programmes are confirmed at once ([D-35](14-open-questions-and-decisions.md#3-decisions-log)) |
 | Submit a book / course / event payment | ❌ | ✅ | ❌ | Amount from the server; one pending payment per item |
 | Read / download a purchased PDF | ❌ | Entitled | ✅ | Streamed through the API |
 | View own payments, orders, bookings, consultations | ❌ | Owner | ✅ | |

@@ -4,13 +4,13 @@ import { PageError } from '@/components/common/PageState';
 import { Seo } from '@/components/common/Seo';
 import { TopicGrid } from '@/components/topics/cards';
 import { EmptyState, PageHero, Section, Spinner } from '@/components/ui';
-import { useDarshanTopics } from '@/hooks/useDarshanTopics';
+import { useTopics } from '@/hooks/useTopics';
 import { topicPath } from '@/utils/topics';
 
 /** Darshan: every published topic. A topic with sub-topics gets its own section. */
 export default function DarshanPage() {
   const { t } = useTranslation('topics');
-  const { data: topics, isLoading, error } = useDarshanTopics();
+  const { data: topics, isLoading, error } = useTopics('darshan');
   const top = topics?.filter((x) => !x.parentSlug) ?? [];
   const childrenOf = (slug: string) => topics?.filter((x) => x.parentSlug === slug) ?? [];
   const single = top.filter((x) => !childrenOf(x.slug).length);

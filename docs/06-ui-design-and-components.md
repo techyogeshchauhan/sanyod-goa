@@ -207,7 +207,8 @@ Font Awesome 5.15.4 (`fas`/`fab`), plus FA 6.0.0 on Health and 6.4.0 on Doctor p
 | `ShippingAddressForm` | Address | books_details | `#hardbook-address`, `#address-form` |
 | `OrderSummary` | item, type, amount | books_details | |
 | `UpiPaymentPanel` | amount, upiId, qr, onSubmit | books_details, payment, programes | `.payment-section`, `.qr-container`, copy UPI button, transaction ID, screenshot |
-| `EventTabs` + `EventCard` + `BookingModal` | events by category | programes | `.content-section`, `#bookingModal`, `.upi-section` |
+| `EventGrid`, `BookingPanel` | programmes; one programme with its booking | programes, health, topics | `.btn-booking`, `#bookingForm`, `.booking-status` |
+| `MedicalNote` | — | every health page | `.medical-note` |
 | `AuthCard` | theme login/register/forgot/reset | auth pages | `.login-card`, `.register-card`, `.forget-card`, `.reset-card` |
 | `PasswordStrengthMeter` + requirements list | | reset_password | `.password-meter`, `.requirement-list` |
 | `FlashAlert` | success/error, dismissible | books_details, auth | Bootstrap `.alert` |
@@ -225,7 +226,8 @@ Font Awesome 5.15.4 (`fas`/`fab`), plus FA 6.0.0 on Health and 6.4.0 on Doctor p
 | Legacy URL | New route (proposal) | Access | React page | UI source |
 | --- | --- | --- | --- | --- |
 | `/index.php` | `/` | Public | `HomePage` | Live (local has a duplicate header) |
-| `/programes.php` | `/programs` | **User** | `ProgramsPage` | Local saved copy (live needs login) |
+| `/programes.php` | `/programs` | Public | `ProgramsPage` | Local saved copy (live needs login) |
+| — (new) | `/programs/:slug` | Public | `ProgramPage` | [D-35](14-open-questions-and-decisions.md#3-decisions-log) |
 | `/Personality_Test.php` | `/personality-test` | Public | `PersonalityTestPage` | Live = local |
 | `/books.php` | `/books` | Public | `BooksPage` | Live = local |
 | `/books_details.php?books=:id` | `/books/:slug` | **User** | `BookDetailPage` | Local saved copy (book 26) |
@@ -283,7 +285,9 @@ Section lists follow the live order. CSS and JS line numbers refer to the local 
 
 Behaviour: `createColorParticles()`, `createTypingAnimation()`/`type()`, IntersectionObserver reveal (cards start `opacity:0; translateY(30px)` and animate in over 0.6 s), hover effects.
 
-### 6.2 Programmes (`programes.php`, CSS 21–450, JS 1511) (login required; local copy)
+### 6.2 Programmes (`programes.php`, CSS 21–450, JS 1511) (login required on live; local copy)
+
+> Since [D-35](14-open-questions-and-decisions.md#3-decisions-log) the list is public and booking happens on the programme's own page (`/programs/:slug`) instead of a modal. The rest of this section describes the live site.
 
 - Category tabs switching `.content-section` panels: `#retreat` "Retreat Programs", `#seminar` "Seminars & Workshops", `#online` "Online Classes".
 - Event card: image, H5 title, date, time, location, price, button "Book Now" (retreat/seminar) or "Enroll Now" (online), with `data-event-*` attributes.

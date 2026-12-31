@@ -89,7 +89,7 @@ Server rules:
 | Method | Path | Auth | Response |
 | --- | --- | --- | --- |
 | GET | `/topics/:section` | Public | published topics of `darshan` or `health` in menu order: `[{ slug, kind, title, summary, icon, image, parentSlug, articleCount }]` |
-| GET | `/topics/:section/:slug` | Public | `{ topic (with body), parent, children, articles, lessons, courses }`. `lessons` never contain a `youtubeId` |
+| GET | `/topics/:section/:slug` | Public | `{ topic (with body), parent, children, articles, lessons, courses, events, doctors }`. `lessons` never contain a `youtubeId`; `events` are those that can still be booked |
 | GET | `/topics/:section/:slug/:article` | Public | `{ article (with body, youtubeId, audio), topic, previous, next }` |
 
 ## 7. Doctors and consultations
@@ -108,10 +108,10 @@ Validation: phone `^[0-9]{10}$`; age 1–120; `appointmentDate` ≥ today (Asia/
 
 | Method | Path | Auth | Response |
 | --- | --- | --- | --- |
-| GET | `/events` | User (live requires login) | `{ retreat: Event[], seminar: Event[], online: Event[] }` |
-| GET | `/events/:slug` | User | event |
-| — | booking | User | via `POST /payments` with `itemType=event` + `eventBooking` |
-| GET | `/event-bookings` | User | own bookings |
+| GET | `/events` | Public | programmes that can still be booked, by category and order; no UPI IDs |
+| GET | `/events/:slug` | Public | `{ event (with details, topics), payTo, state: 'open' \| 'full' \| 'closed', booking }`. `booking` is the viewer's own: `{ status, createdAt, joinUrl }`, with `joinUrl` only when confirmed. Past programmes keep their page |
+| POST | `/event-bookings` | User | `{ eventSlug, name, email, phone, upiTransactionId? }` → `201 { id, status, message }`. With a price: 400 without `upiTransactionId`, saved as `pending`. Free: `confirmed` at once; 409 `ALREADY_BOOKED` or `EVENT_FULL`. 409 `EVENT_PASSED` after the start day |
+| GET | `/event-bookings` | User | own bookings, with `joinUrl` when confirmed |
 
 ## 9. Forms (new: currently nothing is saved)
 
@@ -146,7 +146,7 @@ All three: rate-limited, spam check (honeypot field / Turnstile), admin email no
 | Articles | `GET /admin/articles?topicId=&status=&q=` · `POST /admin/articles` · `PATCH/DELETE /admin/articles/:id` (multipart `image`, `audio`) |
 | Doctors | `GET/POST /admin/doctors` · `PATCH/DELETE /admin/doctors/:id` (multipart `photo`, `cv`) |
 | Consultations | `GET /admin/consultations?status=` · `PATCH /admin/consultations/:id { status, adminNotes }` |
-| Events | `GET/POST /admin/events` · `PATCH/DELETE /admin/events/:id` (multipart `image`) · `GET /admin/event-bookings?eventId=` |
+| Events | `GET/POST /admin/events` · `PATCH/DELETE /admin/events/:id` (multipart `image`; `details`, `topicIds`, `joinUrl`) · `GET /admin/event-bookings?eventId=` · `PATCH /admin/event-bookings/:id { status, notify? }` |
 | Users | `GET /admin/users?q=` · `GET /admin/users/:id` (purchases, orders) · `PATCH /admin/users/:id { isActive }` |
 | Entitlements | `POST /admin/entitlements { userId, itemType, itemId }` (manual grant) · `DELETE /admin/entitlements/:id` |
 | Messages | `GET /admin/contact-messages` · `GET /admin/guidance-requests` · `GET /admin/newsletter-subscribers` (CSV export) · `PATCH …/:id { status }` |

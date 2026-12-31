@@ -5,9 +5,11 @@ import { Admin } from '../src/models/Admin';
 import { Article } from '../src/models/Article';
 import { Course } from '../src/models/Course';
 import { CourseVideo } from '../src/models/CourseVideo';
+import { Doctor } from '../src/models/Doctor';
+import { Event } from '../src/models/Event';
 import { Topic } from '../src/models/Topic';
 import { decodeTitles } from '../src/scripts/init-db';
-import { seedCourses, seedCourseVideos } from '../src/scripts/seed';
+import { seedCourses, seedCourseVideos, seedDoctors, seedEvents } from '../src/scripts/seed';
 import { seedTopics } from '../src/scripts/seed-topics';
 import type { ArticleDetail, TopicDetail, TopicSummary } from '../src/shared/types/content';
 import type { AdminArticle, AdminTopic } from '../src/shared/types/admin';
@@ -39,7 +41,7 @@ beforeAll(async () => {
   admin = await csrfAgent(app);
   await admin.post('/api/admin/auth/login', { username: 'editor', password: 'editor-pass-1' }).expect(200);
   await seedCourses();
-  await seedCourseVideos();
+  await Promise.all([seedCourseVideos(), seedDoctors(), seedEvents()]);
 });
 afterAll(async () => {
   await teardownTestApp();
@@ -177,6 +179,13 @@ describe('npm run seed:topics', () => {
     const lessons = await CourseVideo.find({ _id: { $in: subtle.lessons } }).sort({ sortOrder: 1 });
     expect(lessons.map((l) => l.sortOrder)).toEqual([34, 35, 37]);
     expect((await Course.findOne({ slug: 'sankhyakarika' }))!.topics.map(String)).toContain(String(subtle._id));
+
+    // Health topics: programmes, and doctors by their category.
+    const mental = (await Topic.findOne({ slug: 'mental-health' }))!;
+    expect(mental).toMatchObject({ section: 'health', parent: null });
+    expect((await Event.find({ topics: mental._id }).sort({ legacyId: 1 })).map((e) => e.legacyId)).toEqual([1, 3, 5, 6]);
+    expect((await Doctor.find({ topics: mental._id })).map((d) => d.slug)).toEqual(['suharidia-sharma']);
+    expect(await Topic.countDocuments({ parent: (await Topic.findOne({ slug: 'physical-health' }))!._id })).toBe(3);
 
     await Topic.deleteOne({ slug: 'greed' });
     expect(await seedTopics()).toEqual(['greed']);

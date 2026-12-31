@@ -69,8 +69,7 @@ beforeEach(async () => {
 
 const bookPayTo = async () => (await request(app).get('/api/books/gita').expect(200)).body.data.payTo;
 const coursePayTo = async (slug: string) => (await request(app).get(`/api/courses/${slug}`).expect(200)).body.data.payTo;
-const eventPayTo = async (slug: string) =>
-  (await customer.agent.get('/api/events').expect(200)).body.data.find((e: { slug: string }) => e.slug === slug).payTo;
+const eventPayTo = async (slug: string) => (await request(app).get(`/api/events/${slug}`).expect(200)).body.data.payTo;
 
 describe('books', () => {
   it('keep their old UPI IDs and picture until the shared one is saved', async () => {

@@ -8,15 +8,18 @@ import { PageError } from '@/components/common/PageState';
 import { RichText } from '@/components/common/RichText';
 import { Seo } from '@/components/common/Seo';
 import { CourseCard } from '@/components/courses/CourseCard';
+import { DoctorGrid } from '@/components/health/DoctorCard';
+import { MedicalNote } from '@/components/health/MedicalNote';
+import { EventGrid } from '@/components/programs/EventCard';
 import { ArticleGrid, TopicGrid } from '@/components/topics/cards';
 import { EmptyState, FitImage, PageHero, Section, Spinner } from '@/components/ui';
 import NotFoundPage from '@/pages/NotFoundPage';
 import { duration } from '@/utils/format';
 import { topicPath } from '@/utils/topics';
 
-/** One Darshan or Health topic: its text, sub-topics, teachings, and the courses that go deeper. */
+/** One Darshan or Health topic: its text, sub-topics, teachings, and the programmes, courses and doctors for it. */
 export default function TopicPage({ section }: { section: TopicSection }) {
-  const { t } = useTranslation('topics');
+  const { t } = useTranslation(['topics', 'health']);
   const { topic: slug = '' } = useParams();
   const { data, isLoading, error } = useQuery({ queryKey: ['topic', section, slug], queryFn: () => topicsApi.get(section, slug) });
   const { data: all } = useQuery({ queryKey: ['topics', section], queryFn: () => topicsApi.list(section) });
@@ -24,9 +27,9 @@ export default function TopicPage({ section }: { section: TopicSection }) {
   if (isLoading) return <Spinner />;
   if (error instanceof ApiError && error.status === 404) return <NotFoundPage />;
   if (error || !data) return <PageError error={error} />;
-  const { topic, parent, children, articles, lessons, courses } = data;
+  const { topic, parent, children, articles, lessons, courses, events, doctors } = data;
   const siblings = parent ? (all ?? []).filter((x) => x.parentSlug === parent.slug && x.slug !== slug) : [];
-  const isEmpty = !topic.body && !children.length && !articles.length && !lessons.length && !courses.length;
+  const isEmpty = !topic.body && !children.length && !articles.length && !lessons.length && !courses.length && !events.length && !doctors.length;
 
   return (
     <>
@@ -70,6 +73,11 @@ export default function TopicPage({ section }: { section: TopicSection }) {
           <ArticleGrid section={section} topic={slug} articles={articles} />
         </Section>
       )}
+      {events.length > 0 && (
+        <Section title={t('programmesTitle')}>
+          <EventGrid events={events} />
+        </Section>
+      )}
       {lessons.length > 0 && (
         <Section title={t('lessonsTitle')} lead={t('lessonsLead')}>
           <div className="card-flat container-narrow">
@@ -94,6 +102,11 @@ export default function TopicPage({ section }: { section: TopicSection }) {
           </div>
         </Section>
       )}
+      {doctors.length > 0 && (
+        <Section title={t('health:topicDoctorsTitle')}>
+          <DoctorGrid doctors={doctors} />
+        </Section>
+      )}
       {siblings.length > 0 && parent && (
         <Section title={t('more', { title: parent.title })} size="sm">
           <div className="d-flex flex-wrap justify-content-center gap-2">
@@ -104,6 +117,11 @@ export default function TopicPage({ section }: { section: TopicSection }) {
             ))}
           </div>
         </Section>
+      )}
+      {section === 'health' && (
+        <div className="container pb-5">
+          <MedicalNote />
+        </div>
       )}
     </>
   );

@@ -335,6 +335,7 @@ Unique index `{ user: 1, itemType: 1, item: 1 }`. Created when an admin approves
 | `qualification` | string | BNYS, BHMS, Traditional Vaidya … |
 | `experienceYears` | number | |
 | `fee` | Money | ₹299 / ₹499 |
+| `topics` | ObjectId[] → topics | Health topics whose pages show the doctor |
 | `bio` | string | |
 | `photo` | StoredFile | public |
 | `cv` | StoredFile | downloadable |
@@ -367,13 +368,16 @@ Unique index `{ user: 1, itemType: 1, item: 1 }`. Created when an admin approves
 | `legacyId`, `slug` | | |
 | `title` | string | |
 | `category` | EventCategory | tab: Retreat Programs / Seminars & Workshops / Online Classes |
-| `description` | string | |
+| `description` | string | short, for the card |
+| `details` | string | full description with simple formatting, for `/programs/:slug` |
+| `topics` | ObjectId[] → topics | Darshan and Health topics whose pages show the programme |
+| `joinUrl` | string | private joining link; `select: false`, only sent with a confirmed booking |
 | `startDate`, `endDate` | Date | optional for "Online - Anytime" |
 | `dateText`, `timeText` | string | display text as on the current UI ("October 15, 2026", "9:00 AM - 5:00 PM", "Flexible") |
 | `location` | string | |
-| `price` | Money | |
+| `price` | Money | 0 = free, booked without payment |
 | `image` | StoredFile | |
-| `capacity` | number | optional |
+| `capacity` | number | optional number of seats; pending and confirmed bookings count |
 | `ctaLabel` | `'Book Now' \| 'Enroll Now'` | |
 | `isPublished`, `sortOrder` | | |
 | `upiId`, `qrImage` | string | optional: the item's own UPI ID and QR picture; empty = site default ([D-31](14-open-questions-and-decisions.md#3-decisions-log)) |
@@ -385,7 +389,8 @@ Unique index `{ user: 1, itemType: 1, item: 1 }`. Created when an admin approves
 | `event` | ObjectId | |
 | `user` | ObjectId | |
 | `name`, `email`, `phone` | string | phone 10 digits |
-| `payment` | ObjectId → payments | itemType `event` |
+| `amount` | Money | copied from the programme |
+| `upiTransactionId` | string | missing on bookings of free programmes; unique among pending and confirmed bookings |
 | `status` | `'pending' \| 'confirmed' \| 'cancelled'` | |
 
 #### Other collections (new features, settings, sessions, audit)

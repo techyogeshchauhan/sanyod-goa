@@ -174,6 +174,7 @@ export interface AdminDoctor extends Translated {
   slug: string;
   name: string;
   categories: ({ category: DoctorCategory; specialisations: string } & Translated)[];
+  topicIds: string[];
   qualification: string;
   experienceYears: number | null;
   fee: number;
@@ -213,6 +214,9 @@ export interface AdminEvent extends Translated {
   title: string;
   category: EventCategory;
   description: string;
+  details: string;
+  topicIds: string[];
+  joinUrl: string;
   badge: string;
   startDate: string | null;
   dateText: string;
@@ -241,6 +245,7 @@ export interface AdminBooking {
   email: string;
   phone: string;
   amount: number;
+  /** Empty for a free programme. */
   upiTransactionId: string;
   /** UPI ID the customer was asked to pay; empty for older records. */
   paidToUpiId: string;

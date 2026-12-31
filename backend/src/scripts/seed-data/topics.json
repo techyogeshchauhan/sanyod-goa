@@ -489,5 +489,362 @@
         "body": "Vedanta describes the causal body as ignorance (avidya) in seed form. As a whole tree lies hidden in a seed, our impressions rest here unmanifest.\n\nIn deep sleep both the gross body and the mind become quiet. Yet on waking we say, “I slept happily.” Tradition connects this experience with the causal body. The self is beyond even this."
       }
     }
+  },
+  {
+    "slug": "clinical-health",
+    "section": "health",
+    "kind": "topic",
+    "icon": "fas fa-stethoscope",
+    "i18n": {
+      "hi": {
+        "title": "चिकित्सकीय स्वास्थ्य",
+        "summary": "रोग की पहचान, जाँच और उपचार: डॉक्टर से कब और कैसे मिलें।",
+        "body": "शरीर कोई नया या असामान्य संकेत दे, तो पहला कदम है सही पहचान। अनुमान से दवा लेने के बजाय योग्य चिकित्सक से मिलें, ताकि कारण समझकर उपचार हो सके।\n\n## मिलने से पहले क्या लिख लें\n\n- लक्षण कब शुरू हुए और कब बढ़ते या घटते हैं\n- पहले की बीमारियाँ, ऑपरेशन और एलर्जी\n- जो दवाएँ, जड़ी-बूटियाँ या सप्लीमेंट आप ले रहे हैं\n- पुरानी जाँच की रिपोर्ट\n\n## कब प्रतीक्षा न करें\n\nसीने में दर्द, साँस लेने में कठिनाई, अचानक कमज़ोरी या बोलने में लड़खड़ाहट, बेहोशी या तेज़ रक्तस्राव हो, तो तुरंत नज़दीकी अस्पताल जाएँ या आपातकालीन नंबर **112** पर फ़ोन करें। ऐसे में ऑनलाइन परामर्श की प्रतीक्षा न करें।\n\nयोग, आहार और ध्यान उपचार के सहायक हैं। चल रही दवा अपने चिकित्सक से पूछे बिना बंद न करें।"
+      },
+      "en": {
+        "title": "Clinical health",
+        "summary": "Finding out what is wrong, tests and treatment: when and how to see a doctor.",
+        "body": "When the body gives a new or unusual sign, the first step is to find out what it is. Instead of guessing at a medicine, see a qualified doctor, so that the treatment fits the cause.\n\n## What to note down before the visit\n\n- When the symptoms began, and what makes them better or worse\n- Earlier illnesses, operations and allergies\n- Medicines, herbs or supplements you are taking\n- Reports of earlier tests\n\n## When not to wait\n\nFor chest pain, trouble breathing, sudden weakness or slurred speech, fainting or heavy bleeding, go to the nearest hospital at once or call the emergency number **112**. Do not wait for an online consultation.\n\nYoga, diet and meditation support treatment. Do not stop a medicine you have been given without asking your doctor."
+      }
+    },
+    "courses": [
+      6
+    ],
+    "lessons": [
+      [
+        6,
+        14
+      ],
+      [
+        6,
+        15
+      ],
+      [
+        6,
+        22
+      ],
+      [
+        6,
+        23
+      ],
+      [
+        6,
+        24
+      ]
+    ],
+    "doctors": [
+      "physical",
+      "chronical"
+    ]
+  },
+  {
+    "slug": "physical-health",
+    "section": "health",
+    "kind": "topic",
+    "icon": "fas fa-child",
+    "i18n": {
+      "hi": {
+        "title": "शारीरिक स्वास्थ्य",
+        "summary": "आहार, विहार और विचार: रोज़ की तीन आदतें जिन पर शरीर का स्वास्थ्य टिका है।",
+        "body": "> युक्ताहारविहारस्य युक्तचेष्टस्य कर्मसु।\n> युक्तस्वप्नावबोधस्य योगो भवति दुःखहा॥\n\nभगवद्गीता (6.17) कहती है कि जिसका आहार-विहार, कर्म, सोना और जागना संतुलित है, उसके लिए योग दुःख को दूर करने वाला होता है।\n\nशरीर का स्वास्थ्य किसी एक बड़े प्रयास से नहीं, रोज़ की छोटी आदतों से बनता है। यहाँ उन्हें तीन भागों में समझाया गया है:\n\n- **आहार**: क्या, कितना और कब खाएँ\n- **विहार**: दिनचर्या, व्यायाम, विश्राम और नींद\n- **मानसिक विचार**: मन की वे आदतें जिनका असर शरीर पर पड़ता है"
+      },
+      "en": {
+        "title": "Physical health",
+        "summary": "Food, daily routine and thought: three everyday habits on which the health of the body rests.",
+        "body": "> Yuktahara-viharasya yukta-cheshtasya karmasu\n> yukta-svapnavabodhasya yogo bhavati duhkha-ha\n\nThe Bhagavad Gita (6.17) says that yoga ends the sorrow of one whose food and recreation, work, sleep and waking are all in balance.\n\nThe health of the body is not built by one great effort but by small daily habits. They are explained here in three parts:\n\n- **Aahar**: what, how much and when to eat\n- **Vihar**: daily routine, exercise, rest and sleep\n- **Mansik Vichar**: habits of the mind that affect the body"
+      }
+    },
+    "courses": [
+      6
+    ],
+    "lessons": [
+      [
+        6,
+        1
+      ],
+      [
+        6,
+        25
+      ],
+      [
+        7,
+        10
+      ]
+    ],
+    "doctors": [
+      "physical"
+    ],
+    "events": [
+      4
+    ]
+  },
+  {
+    "slug": "aahar",
+    "section": "health",
+    "kind": "topic",
+    "parent": "physical-health",
+    "icon": "fas fa-utensils",
+    "i18n": {
+      "hi": {
+        "title": "आहार",
+        "summary": "भोजन: क्या, कितना और कब खाएँ, और विरुद्ध आहार किसे कहते हैं।",
+        "body": "आयुर्वेद में आहार को स्वास्थ्य का पहला आधार माना गया है। अच्छा भोजन महँगा या कठिन नहीं होता। वह ताज़ा, सादा और अपनी भूख के अनुसार होता है।\n\n## रोज़ के लिए सरल नियम\n\n- भूख लगने पर खाएँ और पेट भरने से थोड़ा पहले रुकें\n- भोजन का समय नियमित रखें, रात का भोजन हल्का रखें\n- अनाज, दाल, सब्ज़ी और फल, सब थाली में हों\n- बिना टीवी या मोबाइल के, चबाकर खाएँ\n\n## विरुद्ध आहार\n\nआयुर्वेद कुछ भोजनों को साथ खाने से मना करता है, जैसे दूध के साथ मछली। इन्हें विरुद्ध आहार कहते हैं। हमारे कोर्स का एक पूरा पाठ इसी विषय पर है।\n\nमधुमेह, गुर्दे की बीमारी, गर्भावस्था या किसी एलर्जी में आहार बदलने से पहले अपने चिकित्सक से पूछें।"
+      },
+      "en": {
+        "title": "Aahar: food",
+        "summary": "What, how much and when to eat, and which foods Ayurveda says do not go together.",
+        "body": "Ayurveda counts food as the first support of health. Good food need not be costly or complicated. It is fresh, simple and suited to your hunger.\n\n## Simple rules for every day\n\n- Eat when you are hungry, and stop a little before you are full\n- Keep regular meal times and a light dinner\n- Have grain, dal, vegetables and fruit on the plate\n- Eat slowly, without the television or phone\n\n## Foods that do not go together\n\nAyurveda advises against certain combinations, such as milk with fish. They are called viruddha aahar, and one full lesson of our course is about them.\n\nIf you have diabetes, kidney disease or an allergy, or are pregnant, ask your doctor before changing your diet."
+      }
+    },
+    "courses": [
+      6
+    ],
+    "lessons": [
+      [
+        6,
+        9
+      ],
+      [
+        6,
+        8
+      ],
+      [
+        6,
+        16
+      ],
+      [
+        6,
+        20
+      ]
+    ]
+  },
+  {
+    "slug": "vihar",
+    "section": "health",
+    "kind": "topic",
+    "parent": "physical-health",
+    "icon": "fas fa-running",
+    "i18n": {
+      "hi": {
+        "title": "विहार",
+        "summary": "दिनचर्या: चलना-फिरना, विश्राम, नींद और दिन का क्रम।",
+        "body": "विहार का अर्थ है हम दिन कैसे बिताते हैं: कब उठते हैं, कितना चलते हैं, कब विश्राम करते हैं और कब सोते हैं। भोजन अच्छा हो पर दिनचर्या बिगड़ी हो, तो उसका पूरा लाभ नहीं मिलता।\n\n## एक संतुलित दिन\n\n- उठने और सोने का समय लगभग एक रखें\n- रोज़ कुछ देर पैदल चलें या अपनी क्षमता के अनुसार आसन करें\n- लंबे समय तक बैठना पड़े, तो बीच-बीच में उठें\n- सोने से एक घंटा पहले स्क्रीन बंद करें\n- अधिकांश वयस्कों को सात घंटे या अधिक नींद चाहिए\n\nशुरुआत किसी एक बात से करें और उसे कुछ सप्ताह निभाएँ। हृदय रोग, जोड़ों का दर्द या कोई पुरानी बीमारी हो, तो नया व्यायाम चिकित्सक से पूछकर शुरू करें।"
+      },
+      "en": {
+        "title": "Vihar: daily routine",
+        "summary": "Movement, rest, sleep and the order of the day.",
+        "body": "Vihar means the way we spend the day: when we rise, how much we move, when we rest and when we sleep. Good food does not give its full benefit when the routine is disturbed.\n\n## A balanced day\n\n- Rise and go to bed at about the same time\n- Walk for a while every day, or practise asanas within your ability\n- If you must sit for long, stand up now and then\n- Put screens away an hour before bed\n- Most adults need seven hours of sleep or more\n\nBegin with one habit and keep it for a few weeks. If you have heart disease, joint pain or a long illness, ask your doctor before starting a new exercise."
+      }
+    },
+    "lessons": [
+      [
+        7,
+        10
+      ],
+      [
+        7,
+        11
+      ]
+    ]
+  },
+  {
+    "slug": "mansik-vichar",
+    "section": "health",
+    "kind": "topic",
+    "parent": "physical-health",
+    "icon": "fas fa-lightbulb",
+    "i18n": {
+      "hi": {
+        "title": "मानसिक विचार",
+        "summary": "विचारों की आदतें और शरीर पर उनका असर।",
+        "body": "लंबे समय का तनाव केवल मन में नहीं रहता। वह नींद, पाचन और रक्तचाप पर भी असर डालता है। इसलिए शरीर की देखभाल में विचारों की देखभाल भी आती है।\n\n## छोटा दैनिक अभ्यास\n\n1. दिन में एक बार पाँच मिनट शांत बैठें और केवल साँस को आते-जाते देखें।\n2. जो विचार बार-बार लौटता है, उसे एक वाक्य में लिख लें।\n3. पूछें: क्या यह मेरे हाथ में है? यदि हाँ, तो अगला छोटा कदम लिखें। यदि नहीं, तो उसे छोड़ने का अभ्यास करें।\n\nसांख्य मन को साक्षी भाव से देखना सिखाता है: विचार मैं नहीं हूँ, विचार मुझे दिखाई देता है। यही दूरी मन को हल्का करती है।"
+      },
+      "en": {
+        "title": "Mansik Vichar: thought",
+        "summary": "Habits of thought and what they do to the body.",
+        "body": "Long-lasting stress does not stay in the mind. It also affects sleep, digestion and blood pressure. Caring for the body therefore includes caring for our thoughts.\n\n## A short daily practice\n\n1. Once a day, sit quietly for five minutes and simply watch the breath come and go.\n2. Write down in one sentence the thought that keeps returning.\n3. Ask: is this in my hands? If yes, write the next small step. If no, practise letting it go.\n\nSamkhya teaches us to watch the mind as a witness: I am not the thought, the thought is something I see. That distance makes the mind lighter."
+      }
+    },
+    "lessons": [
+      [
+        7,
+        12
+      ],
+      [
+        7,
+        13
+      ]
+    ]
+  },
+  {
+    "slug": "mental-health",
+    "section": "health",
+    "kind": "topic",
+    "icon": "fas fa-brain",
+    "i18n": {
+      "hi": {
+        "title": "मानसिक स्वास्थ्य",
+        "summary": "चिंता, अवसाद और नींद की समस्या: सहायता कब और कहाँ लें।",
+        "body": "उदासी, चिंता या थकान कभी-कभी सबको होती है। पर यदि यह दो सप्ताह से अधिक रहे और नींद, काम या संबंधों पर असर डाले, तो सहायता लेना समझदारी है। मानसिक रोग कमज़ोरी नहीं है, और उसका उपचार संभव है।\n\n## क्या मदद करता है\n\n- किसी भरोसेमंद व्यक्ति से बात करना\n- नियमित नींद, हल्का व्यायाम और ध्यान\n- मनोचिकित्सक, मनोवैज्ञानिक या परामर्शदाता से मिलना\n\nध्यान और योग सहायक हैं, पर वे उपचार का स्थान नहीं लेते।\n\n## तुरंत सहायता\n\nयदि आपको या आपके किसी परिचित को स्वयं को हानि पहुँचाने के विचार आएँ, तो अकेले न रहें। भारत सरकार की निःशुल्क सेवा **टेली-मानस** को **14416** पर दिन या रात कभी भी फ़ोन करें। तत्काल खतरे में **112** पर फ़ोन करें।"
+      },
+      "en": {
+        "title": "Mental health",
+        "summary": "Anxiety, depression and trouble sleeping: when to seek help, and where.",
+        "body": "Everyone feels sad, worried or tired at times. If it lasts more than two weeks and affects sleep, work or relationships, it is wise to seek help. Mental illness is not weakness, and it can be treated.\n\n## What helps\n\n- Talking to someone you trust\n- Regular sleep, light exercise and meditation\n- Seeing a psychiatrist, psychologist or counsellor\n\nMeditation and yoga are a support. They do not replace treatment.\n\n## Immediate help\n\nIf you or someone you know has thoughts of self-harm, do not stay alone with them. Call **Tele-MANAS**, the free service of the Government of India, on **14416** at any hour. In immediate danger, call **112**."
+      }
+    },
+    "courses": [
+      7
+    ],
+    "lessons": [
+      [
+        6,
+        28
+      ],
+      [
+        7,
+        12
+      ]
+    ],
+    "doctors": [
+      "mental"
+    ],
+    "events": [
+      1,
+      3,
+      5,
+      6
+    ]
+  },
+  {
+    "slug": "emotional-health",
+    "section": "health",
+    "kind": "topic",
+    "icon": "fas fa-heart",
+    "i18n": {
+      "hi": {
+        "title": "भावनात्मक स्वास्थ्य",
+        "summary": "अपनी भावनाओं को पहचानना, सहना और सही दिशा देना।",
+        "body": "भावनाएँ शत्रु नहीं हैं। क्रोध बताता है कि कोई सीमा टूटी है, भय बताता है कि कुछ बचाना है। कठिनाई तब होती है जब भावना हमारी जगह निर्णय लेने लगे।\n\n## तीन कदम\n\n1. **नाम दें**: “मुझे इस समय क्रोध आ रहा है।”\n2. **रुकें**: उत्तर देने से पहले कुछ धीमी साँसें लें।\n3. **चुनें**: अब क्या करना उचित है?\n\nकाम, क्रोध, भय, मोह, अहंकार, लोभ, ईर्ष्या और नशा, इन आठ विकारों को [भावनात्मक दृष्टिकोण](/darshan/emotional-perspective) में अलग-अलग समझाया गया है। Emotional Command कोर्स इन्हीं पर अभ्यास सहित आगे ले जाता है।"
+      },
+      "en": {
+        "title": "Emotional health",
+        "summary": "Recognising our feelings, bearing them and giving them the right direction.",
+        "body": "Feelings are not enemies. Anger tells us that a limit was crossed, fear that something needs protection. The difficulty begins when a feeling makes our decisions for us.\n\n## Three steps\n\n1. **Name it**: “I am feeling angry now.”\n2. **Pause**: take a few slow breaths before you answer.\n3. **Choose**: what is the right thing to do now?\n\nDesire, anger, fear, attachment, ego, greed, jealousy and addiction are each explained under [Emotional perspective](/darshan/emotional-perspective). The Emotional Command course goes further, with practice."
+      }
+    },
+    "courses": [
+      7
+    ],
+    "lessons": [
+      [
+        6,
+        29
+      ],
+      [
+        7,
+        1
+      ],
+      [
+        7,
+        2
+      ],
+      [
+        7,
+        5
+      ]
+    ],
+    "doctors": [
+      "mental"
+    ],
+    "events": [
+      3
+    ]
+  },
+  {
+    "slug": "ayurvedic-health",
+    "section": "health",
+    "kind": "topic",
+    "icon": "fas fa-mortar-pestle",
+    "i18n": {
+      "hi": {
+        "title": "आयुर्वेदिक स्वास्थ्य",
+        "summary": "वात, पित्त, कफ और दिनचर्या: आयुर्वेद स्वास्थ्य को कैसे देखता है।",
+        "body": "आयुर्वेद का अर्थ है आयु का ज्ञान। वह शरीर को तीन दोषों के संतुलन से समझाता है:\n\n- **वात**: गति, जैसे साँस और चलना-फिरना\n- **पित्त**: ताप और पाचन\n- **कफ**: स्थिरता और स्निग्धता\n\nधातु शरीर को धारण करते हैं और मल का समय पर निकलना भी उतना ही आवश्यक है। हर व्यक्ति की प्रकृति अलग होती है, इसलिए एक ही उपाय सबके लिए नहीं होता।\n\nजड़ी-बूटियाँ भी औषधि हैं। उनकी मात्रा होती है और वे दूसरी दवाओं के साथ मिलकर असर बदल सकती हैं। उन्हें योग्य वैद्य की सलाह से लें और अपने डॉक्टर को भी बताएँ।"
+      },
+      "en": {
+        "title": "Ayurvedic health",
+        "summary": "Vata, pitta, kapha and daily routine: how Ayurveda looks at health.",
+        "body": "Ayurveda means the knowledge of life. It explains the body through the balance of three doshas:\n\n- **Vata**: movement, such as breathing and walking\n- **Pitta**: heat and digestion\n- **Kapha**: stability and lubrication\n\nThe dhatus sustain the body, and timely removal of waste is just as important. Each person has their own nature, so one remedy does not suit everyone.\n\nHerbs are medicines too. They have a dose, and they can change the effect of other medicines. Take them on the advice of a qualified vaidya, and tell your doctor about them as well."
+      }
+    },
+    "courses": [
+      6
+    ],
+    "lessons": [
+      [
+        6,
+        3
+      ],
+      [
+        6,
+        4
+      ],
+      [
+        6,
+        5
+      ],
+      [
+        6,
+        6
+      ],
+      [
+        6,
+        7
+      ]
+    ]
+  },
+  {
+    "slug": "overall-health",
+    "section": "health",
+    "kind": "topic",
+    "icon": "fas fa-balance-scale",
+    "i18n": {
+      "hi": {
+        "title": "समग्र मानव स्वास्थ्य",
+        "summary": "शरीर, मन, इंद्रियों और आत्मा का एक साथ स्वस्थ होना।",
+        "body": "> समदोषः समाग्निश्च समधातुमलक्रियः।\n> प्रसन्नात्मेन्द्रियमनाः स्वस्थ इत्यभिधीयते॥\n\nसुश्रुत संहिता के अनुसार वही स्वस्थ है जिसके दोष, अग्नि, धातु और मल की क्रियाएँ संतुलित हों, और जिसकी आत्मा, इंद्रियाँ और मन प्रसन्न हों। स्वास्थ्य केवल रोग का न होना नहीं है।\n\nइसीलिए इस भाग में शरीर, मन, भावना, चिकित्सा और आयुर्वेद को साथ रखा गया है। एक भाग की देखभाल दूसरे को भी सहारा देती है।\n\n## कहाँ से शुरू करें\n\n- कोई लक्षण है: [चिकित्सकीय स्वास्थ्य](/health/clinical-health)\n- आदतें सुधारनी हैं: [शारीरिक स्वास्थ्य](/health/physical-health)\n- मन भारी है: [मानसिक स्वास्थ्य](/health/mental-health)"
+      },
+      "en": {
+        "title": "Overall human health",
+        "summary": "Body, mind, senses and self, well together.",
+        "body": "> Sama-doshah samagnish cha sama-dhatu-mala-kriyah\n> prasannatmendriya-manah svastha ity abhidhiyate\n\nThe Sushruta Samhita calls a person healthy when the doshas, digestion, tissues and removal of waste are in balance, and when the self, senses and mind are content. Health is more than the absence of disease.\n\nThat is why this part of the site keeps body, mind, emotion, medicine and Ayurveda together. Caring for one supports the others.\n\n## Where to begin\n\n- You have a symptom: [Clinical health](/health/clinical-health)\n- You want better habits: [Physical health](/health/physical-health)\n- Your mind is heavy: [Mental health](/health/mental-health)"
+      }
+    },
+    "courses": [
+      6
+    ],
+    "lessons": [
+      [
+        6,
+        1
+      ],
+      [
+        6,
+        2
+      ],
+      [
+        6,
+        15
+      ]
+    ],
+    "doctors": [
+      "physical",
+      "mental",
+      "chronical"
+    ],
+    "events": [
+      2
+    ]
   }
 ]

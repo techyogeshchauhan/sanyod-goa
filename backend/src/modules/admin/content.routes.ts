@@ -4,6 +4,8 @@ import { validate } from '../../middleware/validate';
 import { Article, type ArticleDoc } from '../../models/Article';
 import { Course } from '../../models/Course';
 import { CourseVideo } from '../../models/CourseVideo';
+import { Doctor } from '../../models/Doctor';
+import { Event } from '../../models/Event';
 import { i18nOf, TEACHING_TEXTS } from '../../models/i18n';
 import { Topic, type TopicDoc } from '../../models/Topic';
 import { articleFormSchema, idParamSchema, listQuerySchema, topicFormSchema, type ArticleFormInput, type ListQuery, type TopicFormInput } from '../../shared/schemas/admin';
@@ -144,7 +146,8 @@ contentRouter.delete(
     if (await Topic.exists({ parent: topic._id })) throw conflict('HAS_SUBTOPICS', 'This topic has sub-topics. Delete or move them first.');
     if (await Article.exists({ topics: topic._id })) throw conflict('HAS_ARTICLES', 'This topic has articles. Delete or move them first, or unpublish the topic.');
     await topic.deleteOne();
-    await Course.updateMany({ topics: topic._id }, { $pull: { topics: topic._id } });
+    const unlink = [{ topics: topic._id }, { $pull: { topics: topic._id } }] as const;
+    await Promise.all([Course.updateMany(...unlink), Event.updateMany(...unlink), Doctor.updateMany(...unlink)]);
     await deleteStored('public', topic.image);
     await audit(req, 'topic.delete', 'Topic', topic._id, { title: topic.title });
     res.status(204).end();

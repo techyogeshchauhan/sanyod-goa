@@ -33,6 +33,7 @@ const MyCoursesPage = lazy(() => import('@/pages/courses/MyCoursesPage'));
 const HealthPage = lazy(() => import('@/pages/health/HealthPage'));
 const DoctorDetailPage = lazy(() => import('@/pages/health/DoctorDetailPage'));
 const ProgramsPage = lazy(() => import('@/pages/programs/ProgramsPage'));
+const ProgramPage = lazy(() => import('@/pages/programs/ProgramPage'));
 const DarshanPage = lazy(() => import('@/pages/topics/DarshanPage'));
 const TopicPage = lazy(() => import('@/pages/topics/TopicPage'));
 const ArticlePage = lazy(() => import('@/pages/topics/ArticlePage'));
@@ -68,7 +69,8 @@ export const router = createBrowserRouter([
     errorElement: <RouteErrorPage />,
     children: [
       { index: true, element: page(<HomePage />) },
-      { path: 'programs', element: userOnly(<ProgramsPage />) },
+      { path: 'programs', element: page(<ProgramsPage />) },
+      { path: 'programs/:slug', element: page(<ProgramPage />) },
       { path: 'personality-test', element: page(<PersonalityTestPage />) },
       { path: 'books', element: page(<BooksPage />) },
       { path: 'books/:slug', element: userOnly(<BookDetailPage />) },

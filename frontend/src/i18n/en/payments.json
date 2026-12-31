@@ -1,0 +1,11 @@
+{
+  "scanOrPay": "Scan with any UPI app, or pay to:",
+  "scan": "Scan with a UPI app:",
+  "qrAlt": "UPI QR code",
+  "copy": "Copy",
+  "copied": "Copied!",
+  "copyFailed": "Failed to copy UPI ID. Please copy manually: {{id}}",
+  "amount": "Amount:",
+  "openApp": "Open UPI app",
+  "notConfigured": "Payment details are not configured yet. Please contact the site administrator."
+}

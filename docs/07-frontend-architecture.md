@@ -66,8 +66,8 @@ frontend/
 │  │  ├─ books/    BookGalleryCard, PurchaseOptionCard, ShippingAddressForm, OrderSummary
 │  │  ├─ payments/ UpiPayBox (QR code, UPI ID, amount; used by books, courses and programmes)
 │  │  ├─ courses/  CourseCard, CourseCardVibrant, PriceBlock, VideoPlaylistModal, VideoListItem
-│  │  ├─ health/   DoctorCategoryTabs, DoctorCard, DoctorProfile, ConsultationForm
-│  │  ├─ events/   EventTabs, EventCard, BookingModal
+│  │  ├─ health/   DoctorCard, MedicalNote (on every health page)
+│  │  ├─ programs/ EventCard (grid, price, date and place), BookingPanel (form, free or paid; own booking)
 │  │  ├─ auth/     AuthCard, PasswordInput, PasswordStrengthMeter
 │  │  └─ quiz/     PersonalityQuiz, QuizProgress, ResultCard, GunaScores, KundliForm
 │  ├─ pages/                      # one folder per route: Page.tsx + sections/ + page.css
@@ -76,7 +76,7 @@ frontend/
 │  │  ├─ courses/ CoursesPage.tsx, CourseDetailPage.tsx, CoursePaymentPage.tsx, PaymentSuccessPage.tsx
 │  │  ├─ library/ MyBooksPage.tsx, ReadBookPage.tsx, MyCoursesPage.tsx, MyOrdersPage.tsx
 │  │  ├─ health/ HealthPage.tsx, DoctorDetailPage.tsx
-│  │  ├─ programs/ ProgramsPage.tsx
+│  │  ├─ programs/ ProgramsPage.tsx, ProgramPage.tsx (one programme, public)
 │  │  ├─ spirituality/ IndianKnowledgePage.tsx, SpiritualLibraryPage.tsx, CommunityPage.tsx, PersonalGuidancePage.tsx
 │  │  ├─ static/ AboutPage.tsx, ContactPage.tsx, PeaceBuildingPage.tsx, NotFoundPage.tsx
 │  │  ├─ personality/ PersonalityTestPage.tsx
@@ -234,7 +234,7 @@ Mutations invalidate the related queries (e.g. a payment submit invalidates `['b
 | Shipping address | `addressSchema` | "10 digit phone number", "6 digit pincode", "Please fill all required fields: …" |
 | Payment proof | `createPaymentSchema` + file check (≤ 5 MB, image) | "Please enter your Transaction ID.", "Please upload your payment screenshot.", "File size must be less than 5MB." |
 | Consultation | `consultationSchema` | "Please enter a valid 10-digit phone number", "Please enter a valid age (1-120)" |
-| Event booking | `eventBookingSchema` | placeholders "Enter your UPI transaction ID", "10-digit phone number" |
+| Programme booking | `paidBookingSchema`, `freeBookingSchema` (the API uses `eventBookingSchema`) | placeholders "Enter your UPI transaction ID", "10-digit phone number" |
 | Contact / newsletter / guidance | `contactSchema`, `newsletterSchema`, `guidanceSchema` | Same field placeholders |
 
 Server errors (`fields`) are mapped back with `setError`.

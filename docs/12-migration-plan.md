@@ -122,7 +122,7 @@ Front-end routes and guards:
   <Route path="courses" element={<CoursesPage />} />
   <Route path="courses/:slug" element={<CourseDetailPage />} />
   <Route path="courses/:slug/payment" element={<RequireAuth><CoursePaymentPage /></RequireAuth>} />
-  <Route path="programs" element={<RequireAuth><ProgramsPage /></RequireAuth>} />
+  <Route path="programs" element={<ProgramsPage />} />
   <Route path="health" element={<HealthPage />} />
   <Route path="health/doctors/:slug" element={<RequireAuth><DoctorDetailPage /></RequireAuth>} />
   <Route path="my-books" element={<RequireAuth><MyBooksPage /></RequireAuth>} />

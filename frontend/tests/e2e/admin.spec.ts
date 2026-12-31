@@ -167,7 +167,7 @@ test('programmes: a Hindi title shows on the Hindi site and English stays as it 
   await expect(field(page, 'Title *')).toHaveValue(`शिविर ${title}`);
   await page.locator('.modal button:has-text("Cancel")').click();
 
-  await newCustomer(page);
+  // Public: no login needed to look.
   await page.goto('/programs');
   await expect(page.locator('h3', { hasText: title })).toHaveText(title);
   await page.goto('/hi/programs');
@@ -177,6 +177,58 @@ test('programmes: a Hindi title shows on the Hindi site and English stays as it 
   await row.locator('button[title="Delete"]').click();
   await page.locator('.swal2-confirm').click();
   await expect(row).toHaveCount(0);
+});
+
+test('a free programme: booked in one step, and only the guest sees the joining link', async ({ page, browser }) => {
+  const errors = watchErrors(page);
+  await login(page, ADMIN_USER as string, ADMIN_PASSWORD as string);
+  await page.goto('/admin/events');
+  const title = `E2E Free Talk ${Date.now()}`;
+  const slug = title.toLowerCase().replace(/ /g, '-');
+  const link = 'https://meet.example.com/e2e-room';
+  const modal = page.locator('.modal');
+  await page.click('button:has-text("Add Programme")');
+  await field(page, 'Title *').fill(title);
+  await modal.locator('select').first().selectOption('online');
+  await modal.getByRole('textbox', { name: 'Full description' }).fill('## Plan\n\n- First **hour**');
+  await field(page, 'Price').fill('0');
+  await modal.getByLabel('Private joining link').fill('meet.example.com/e2e-room');
+  await modal.getByRole('button', { name: 'Save' }).click();
+  await expect(modal.locator('.invalid-feedback')).toHaveText('Enter a full link that starts with https://');
+  await modal.getByLabel('Private joining link').fill(link);
+  await modal.getByRole('button', { name: 'Save' }).click();
+  const row = page.locator('tr', { hasText: title });
+  await expect(row).toContainText('Free');
+
+  const guest = await browser.newPage();
+  await guest.goto(`/programs/${slug}`);
+  await expect(guest.locator('.prose strong')).toHaveText('hour');
+  await expect(guest.locator('#bookingForm')).toHaveCount(0);
+  await guest.getByRole('link', { name: 'Log in to book' }).click();
+  await guest.getByRole('link', { name: /Register|Sign up|Create/ }).first().click();
+  // Signing up leads back to the programme.
+  await newCustomer(guest, 'E2E Guest', new RegExp(`/programs/${slug}$`));
+  await expect(guest.locator('#bookingForm')).toBeVisible();
+  expect(await guest.content()).not.toContain(link);
+  await expect(guest.locator('#transaction_id')).toHaveCount(0);
+  await guest.fill('#user_phone', '9876543210');
+  await guest.getByRole('button', { name: 'Book my free seat' }).click();
+  await expect(guest.locator('.booking-status')).toContainText('Your seat is confirmed');
+  await expect(guest.getByRole('link', { name: 'Join online' })).toHaveAttribute('href', link);
+  await guest.goto('/hi/programs');
+  await expect(guest.locator('.booking-row')).toContainText('पक्की');
+  await expect(guest.locator('.booking-row a.btn')).toHaveAttribute('href', link);
+  await guest.close();
+
+  await page.goto('/admin/bookings');
+  await expect(page.locator('tr', { hasText: title })).toContainText('Free');
+  // A programme with bookings can't be deleted, so unpublish it.
+  await page.goto('/admin/events');
+  await row.locator('button:has-text("Edit")').click();
+  await modal.getByLabel('Published (shown on the Programmes page)').uncheck();
+  await modal.getByRole('button', { name: 'Save' }).click();
+  await expect(row).toContainText('Draft');
+  expect(errors.filter((e) => !e.includes('400'))).toEqual([]);
 });
 
 test('teachings: a topic and its article reach the menu and the site in both languages', async ({ page }) => {
@@ -198,7 +250,7 @@ test('teachings: a topic and its article reach the menu and the site in both lan
   await page.goto('/admin/articles');
   await page.click('button:has-text("Add Article")');
   await modal.getByLabel('Title *').fill('First teaching');
-  await modal.getByLabel('Text').fill('## A heading\n\nSome **bold** words');
+  await modal.getByRole('textbox', { name: 'Text', exact: true }).fill('## A heading\n\nSome **bold** words');
   await modal.getByRole('button', { name: 'Preview' }).click();
   await expect(modal.locator('.prose h2')).toHaveText('A heading');
   await modal.getByRole('button', { name: 'Save' }).click();

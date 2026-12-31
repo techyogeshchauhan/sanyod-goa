@@ -5,7 +5,6 @@ import { BOOK_TEXTS, DOCTOR_TEXTS, EVENT_TEXTS, i18nOf } from '../../models/i18n
 import type { EventDoc } from '../../models/Event';
 import type { OrderDoc } from '../../models/Order';
 import type { PaymentDoc } from '../../models/Payment';
-import type { SettingsAttrs } from '../../models/Settings';
 import type {
   Address,
   BookDetail,
@@ -16,7 +15,6 @@ import type {
   OrderSummary,
   PaymentSummary,
 } from '../../shared/types/catalog';
-import { payToForEvent } from '../../services/payTo';
 import { publicUrl } from '../../services/storage';
 
 const iso = (d: Date | null | undefined) => (d ? new Date(d).toISOString() : null);
@@ -129,7 +127,8 @@ export function toDoctorDetail(d: DoctorDoc): DoctorDetail {
   return { ...toDoctorSummary(d), bio: d.bio ?? '', ...i18nOf(d, DOCTOR_TEXTS), hasCv: Boolean(d.cv) };
 }
 
-export function toEventSummary(e: EventDoc, settings: Readonly<SettingsAttrs>): EventSummary {
+/** For public lists: no UPI ID, and never the joining link. */
+export function toEventSummary(e: EventDoc): EventSummary {
   return {
     id: String(e._id),
     legacyId: e.legacyId ?? null,
@@ -148,6 +147,6 @@ export function toEventSummary(e: EventDoc, settings: Readonly<SettingsAttrs>): 
     enrolledCount: e.enrolledCount ?? 0,
     rating: e.rating ?? null,
     ctaLabel: e.ctaLabel ?? 'Book Now',
-    payTo: payToForEvent(e, settings),
+    topicIds: (e.topics ?? []).map(String),
   };
 }

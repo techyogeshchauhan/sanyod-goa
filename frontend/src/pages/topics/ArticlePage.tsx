@@ -7,6 +7,7 @@ import { topicsApi } from '@/api/topics';
 import { PageError } from '@/components/common/PageState';
 import { RichText } from '@/components/common/RichText';
 import { Seo } from '@/components/common/Seo';
+import { MedicalNote } from '@/components/health/MedicalNote';
 import { YouTubeFacade } from '@/components/common/YouTubeFacade';
 import { FitImage, PageHero, Section, Spinner } from '@/components/ui';
 import NotFoundPage from '@/pages/NotFoundPage';
@@ -55,6 +56,7 @@ export default function ArticlePage({ section }: { section: TopicSection }) {
               <RichText text={article.body} />
             </div>
           )}
+          {section === 'health' && <MedicalNote className="mt-4" />}
           <nav className="row g-3 mt-4" aria-label={topic.title}>
             {previous && <Neighbour label={t('previous')} icon="fas fa-arrow-left" to={topicPath(section, topic.slug, previous.slug)} item={previous} />}
             {next && <Neighbour label={t('next')} icon="fas fa-arrow-right" to={topicPath(section, topic.slug, next.slug)} item={next} />}

@@ -7,6 +7,8 @@ import type { BookingStatus } from '@shared/types/catalog';
 import { hasPassed } from '@shared/utils/dates';
 import { dateTime, rupees } from '@/utils/format';
 import { adminApi, toFormData } from '../api';
+import { RichTextInput } from '../RichTextInput';
+import { TopicPicker } from '../TopicPicker';
 import { LangMark, LangTabs, useLangTexts } from '../LangTexts';
 import { UpiFields, useUpiFields } from '../UpiFields';
 import {
@@ -98,7 +100,7 @@ export function EventsPage() {
                       {e.dateText}
                       <div className="text-muted">{e.timeText}</div>
                     </td>
-                    <td>{rupees(e.price, false)}</td>
+                    <td>{e.price > 0 ? rupees(e.price, false) : 'Free'}</td>
                     <td>{e.bookings}</td>
                     <td>
                       <StatusBadge status={e.isPublished ? 'published' : 'draft'} />
@@ -125,12 +127,13 @@ export function EventsPage() {
 }
 
 /** Fields that show their error next to the input; any other error is listed above the form. */
-const EVENT_INLINE = ['title', 'badge', 'startDate', 'dateText', 'timeText', 'durationText', 'location', 'price', 'capacity', 'image', 'enrolledCount', 'rating', 'sortOrder', 'upiId', 'qrImage'];
+const EVENT_INLINE = ['title', 'badge', 'startDate', 'dateText', 'timeText', 'durationText', 'location', 'price', 'capacity', 'image', 'enrolledCount', 'rating', 'sortOrder', 'upiId', 'qrImage', 'slug', 'details', 'topicIds', 'joinUrl'];
 
 function EventForm({ event, onClose }: { event: AdminEvent | null; onClose: () => void }) {
   const qc = useQueryClient();
   const [v, setV] = useState({
     slug: event?.slug ?? '',
+    joinUrl: event?.joinUrl ?? '',
     category: event?.category ?? 'retreat',
     startDate: event?.startDate ? event.startDate.slice(0, 10) : '',
     price: rupeesInput(event?.price),
@@ -146,6 +149,7 @@ function EventForm({ event, onClose }: { event: AdminEvent | null; onClose: () =
     {
       title: event?.title ?? '',
       description: event?.description ?? '',
+      details: event?.details ?? '',
       badge: event?.badge ?? '',
       dateText: event?.dateText ?? '',
       timeText: event?.timeText ?? '',
@@ -154,6 +158,7 @@ function EventForm({ event, onClose }: { event: AdminEvent | null; onClose: () =
     },
     event?.i18n,
   );
+  const [topicIds, setTopicIds] = useState(event?.topicIds ?? []);
   const upi = useUpiFields(event);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
@@ -166,7 +171,7 @@ function EventForm({ event, onClose }: { event: AdminEvent | null; onClose: () =
     setBusy(true);
     setErrors({});
     try {
-      const data = toFormData({ ...v, ...tx.base, i18n: tx.i18n, ...upi.values }, { image, ...upi.files });
+      const data = toFormData({ ...v, ...tx.base, i18n: tx.i18n, topicIds, ...upi.values }, { image, ...upi.files });
       if (event) await adminApi.form('patch', `/events/${event.id}`, data);
       else await adminApi.form('post', '/events', data);
       toast('Programme saved');
@@ -216,6 +221,12 @@ function EventForm({ event, onClose }: { event: AdminEvent | null; onClose: () =
         <div className="col-12">
           <label className="form-label fw-semibold">Short description <LangMark /></label>
           <textarea className="form-control" rows={2} {...tx.input('description')} />
+          <div className="form-text">Shown on the card and at the top of the programme's page.</div>
+        </div>
+        <div className="col-12">
+          <span className="form-label fw-semibold d-block">Full description <LangMark /></span>
+          <RichTextInput aria-label="Full description" rows={8} {...tx.input('details', 'Daily plan, what to bring, who it is for…')} />
+          {err('details')}
         </div>
         <div className="col-md-3">
           <label className="form-label fw-semibold">Start date</label>
@@ -246,11 +257,13 @@ function EventForm({ event, onClose }: { event: AdminEvent | null; onClose: () =
         <div className="col-md-2">
           <label className="form-label fw-semibold">Price (₹) *</label>
           <input className="form-control" inputMode="decimal" value={v.price} onChange={set('price')} />
+          <div className="form-text">0 = free: no payment, booked at once.</div>
           {err('price')}
         </div>
         <div className="col-md-2">
           <label className="form-label fw-semibold">Capacity</label>
           <input className="form-control" inputMode="numeric" value={v.capacity} onChange={set('capacity')} />
+          <div className="form-text">Seats. Empty = no limit.</div>
           {err('capacity')}
         </div>
         <div className="col-md-3">
@@ -278,6 +291,23 @@ function EventForm({ event, onClose }: { event: AdminEvent | null; onClose: () =
           <label className="form-label fw-semibold">Sort</label>
           <input className="form-control" inputMode="numeric" value={v.sortOrder} onChange={set('sortOrder')} />
           {err('sortOrder')}
+        </div>
+        <div className="col-md-6">
+          <label className="form-label fw-semibold" htmlFor="joinUrl">Private joining link</label>
+          <input id="joinUrl" className="form-control" value={v.joinUrl} onChange={set('joinUrl')} placeholder="https://… (Zoom, Google Meet, WhatsApp group)" autoComplete="off" />
+          <div className="form-text">Only people with a confirmed booking get it: in the confirmation email and on the programme's page.</div>
+          {err('joinUrl')}
+        </div>
+        <div className="col-md-6">
+          <label className="form-label fw-semibold" htmlFor="eventSlug">URL slug</label>
+          <input id="eventSlug" className="form-control" value={v.slug} onChange={set('slug')} placeholder="auto from title" />
+          <div className="form-text">Address of the page: /programs/{v.slug || '…'}</div>
+          {err('slug')}
+        </div>
+        <div className="col-12">
+          <span className="form-label fw-semibold d-block">Shown on these Darshan and Health pages</span>
+          <TopicPicker value={topicIds} onChange={setTopicIds} />
+          {err('topicIds')}
         </div>
         <UpiFields upi={upi} error={err} />
         <div className="col-12">
@@ -357,9 +387,9 @@ export function BookingsPage() {
                       </div>
                     </td>
                     <td>{b.eventTitle}</td>
-                    <td>{rupees(b.amount, false)}</td>
+                    <td>{b.upiTransactionId ? rupees(b.amount, false) : 'Free'}</td>
                     <td>
-                      <code>{b.upiTransactionId}</code>
+                      {b.upiTransactionId ? <code>{b.upiTransactionId}</code> : '—'}
                       {b.paidToUpiId && <div className="small text-muted">to {b.paidToUpiId}</div>}
                     </td>
                     <td><StatusBadge status={b.status} /></td>

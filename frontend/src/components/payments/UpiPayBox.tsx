@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { canPay, upiLink, type PayTo } from '@shared/utils/upi';
 import { rupees } from '@/utils/format';
 
@@ -22,6 +23,7 @@ function useQrCode(text: string | null): string | null {
 
 /** Where and how much to pay: QR code, UPI ID and, on phones, a button that opens a UPI app. */
 export function UpiPayBox({ payTo, amount, note }: { payTo: PayTo | null | undefined; amount: number | null; note: string }) {
+  const { t } = useTranslation('payments');
   const [copied, setCopied] = useState(false);
   const upiId = payTo?.upiId ?? '';
   const link = upiId && amount != null ? upiLink(upiId, amount, note) : null;
@@ -29,7 +31,7 @@ export function UpiPayBox({ payTo, amount, note }: { payTo: PayTo | null | undef
   const qr = payTo?.qrImage ?? drawn;
 
   if (!canPay(payTo)) {
-    return <div className="alert alert-warning">Payment details are not configured yet. Please contact the site administrator.</div>;
+    return <div className="alert alert-warning">{t('notConfigured')}</div>;
   }
 
   async function copy() {
@@ -38,7 +40,7 @@ export function UpiPayBox({ payTo, amount, note }: { payTo: PayTo | null | undef
       setCopied(true);
       window.setTimeout(() => setCopied(false), 2000);
     } catch {
-      window.alert(`Failed to copy UPI ID. Please copy manually: ${upiId}`);
+      window.alert(t('copyFailed', { id: upiId }));
     }
   }
 
@@ -46,30 +48,30 @@ export function UpiPayBox({ payTo, amount, note }: { payTo: PayTo | null | undef
     <div className="d-flex gap-3 flex-wrap align-items-center mb-3">
       {qr && (
         <div className="qr-box">
-          <img src={qr} alt="UPI QR code" />
+          <img src={qr} alt={t('qrAlt')} />
         </div>
       )}
       <div className="flex-grow-1" style={{ minWidth: 200 }}>
-        <p className="small text-muted mb-2">{upiId ? 'Scan with any UPI app, or pay to:' : 'Scan with a UPI app:'}</p>
+        <p className="small text-muted mb-2">{t(upiId ? 'scanOrPay' : 'scan')}</p>
         {upiId && (
           <div className="upi-row">
             <code id="upi-id" className="text-break">
               {upiId}
             </code>
             <button type="button" className={`btn btn-sm ${copied ? 'btn-success' : 'btn-light'}`} onClick={copy}>
-              <i className={copied ? 'fas fa-check' : 'fas fa-copy'}></i> {copied ? 'Copied!' : 'Copy'}
+              <i className={copied ? 'fas fa-check' : 'fas fa-copy'}></i> {t(copied ? 'copied' : 'copy')}
             </button>
           </div>
         )}
         <p className="mt-3 mb-0">
-          Amount:{' '}
+          {t('amount')}{' '}
           <strong className="price" style={{ fontSize: '1.3rem' }} id="payment-amount">
             {rupees(amount, false)}
           </strong>
         </p>
         {link && (
           <a href={link} className="btn btn-outline-primary btn-sm mt-3 d-md-none">
-            <i className="fas fa-mobile-alt"></i> Open UPI app
+            <i className="fas fa-mobile-alt"></i> {t('openApp')}
           </a>
         )}
       </div>

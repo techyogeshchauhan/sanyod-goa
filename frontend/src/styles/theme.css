@@ -2073,6 +2073,21 @@ kbd {
   max-width: 360px;
 }
 
+/* The visitor's own programme bookings. */
+.booking-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  padding: 0.75rem 0;
+}
+.booking-row + .booking-row {
+  border-top: 1px solid var(--line);
+}
+.booking-result:focus {
+  outline: none;
+}
+
 /* Sticky purchase bar on course / book pages (phones and tablets; the aside does this job on lg+). */
 .mobile-cta-bar {
   position: fixed;

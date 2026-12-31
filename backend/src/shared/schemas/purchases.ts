@@ -98,7 +98,8 @@ export const consultationSchema = z.object({
   consentAccepted: z.literal(true, { error: 'Please confirm your consent to teleconsultation' }),
 });
 
-export const eventBookingSchema = z.object({
+/** Booking of a free programme. */
+export const freeBookingSchema = z.object({
   eventSlug: z.string().trim().min(1).max(200),
   name: trimmed('Name', 2, 100).refine((v) => v.length >= 2, 'Please enter a valid name.'),
   email: z.string({ error: 'Email is required' }).trim().toLowerCase().email('Please enter a valid email address.'),
@@ -106,13 +107,20 @@ export const eventBookingSchema = z.object({
     .string({ error: 'Phone number is required' })
     .trim()
     .regex(/^\d{10}$/, 'Please enter a valid 10-digit phone number.'),
-  upiTransactionId: z
-    .string({ error: 'Transaction ID is required' })
-    .trim()
-    .min(8, 'Transaction ID must be at least 8 characters long.')
-    .max(60, 'Transaction ID is too long')
-    .regex(/^[A-Za-z0-9\-_/]+$/, 'Transaction ID may only contain letters, numbers and - _ /'),
 });
+
+const bookingTransactionId = z
+  .string({ error: 'Transaction ID is required' })
+  .trim()
+  .min(8, 'Transaction ID must be at least 8 characters long.')
+  .max(60, 'Transaction ID is too long')
+  .regex(/^[A-Za-z0-9\-_/]+$/, 'Transaction ID may only contain letters, numbers and - _ /');
+
+/** Booking of a programme with a price: paid first, then submitted with the transaction ID. */
+export const paidBookingSchema = freeBookingSchema.extend({ upiTransactionId: bookingTransactionId });
+
+/** POST /api/event-bookings. The server knows the price and decides whether a transaction ID is needed. */
+export const eventBookingSchema = freeBookingSchema.extend({ upiTransactionId: bookingTransactionId.optional() });
 
 export type AddressInput = z.infer<typeof addressSchema>;
 export type CreatePaymentInput = z.infer<typeof createPaymentSchema>;

@@ -152,13 +152,20 @@ test('consultation request and event booking', async ({ page }) => {
   await page.goto('/programs');
   // An "anytime" programme: the seeded dated ones pass and are then no longer listed.
   await page.locator('[data-category="online"]').click();
-  await page.locator('.btn-booking').first().click();
-  await expect(page.locator('#bookingModal')).toBeVisible();
-  await expect(page.locator('#event_name')).toHaveValue('Online Meditation Course');
-  await page.fill('#transaction_id', utr());
-  await page.fill('#user_phone', '9876543210');
+  await page.getByRole('link', { name: /Enroll now.*Online Meditation Course/ }).click();
+  await expect(page.locator('main h1')).toHaveText('Online Meditation Course');
+  await expect(page.locator('#upi-id')).toBeVisible();
   await page.getByRole('button', { name: /I Have Paid/ }).click();
-  await expect(page.locator('#bookingModal .alert-success')).toContainText('Booking details submitted successfully!');
+  await expect(page.locator('#bookingForm')).toContainText('Transaction ID must be at least 8 characters long.');
+  await page.fill('#transaction_id', utr());
+  await page.fill('#user_phone', '+91 98765 43210');
+  await expect(page.locator('#user_phone')).toHaveValue('9876543210');
+  await page.getByRole('button', { name: /I Have Paid/ }).click();
+  await expect(page.locator('.booking-status')).toContainText('We have received your booking');
+  await expect(page.locator('#bookingForm')).toHaveCount(0);
+  await page.goto('/programs');
+  await expect(page.locator('.booking-row')).toContainText('Online Meditation Course');
+  await expect(page.locator('.booking-row')).toContainText('Being checked');
 });
 
 test('personality test gives a result', async ({ page }) => {

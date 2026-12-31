@@ -270,6 +270,7 @@ export const doctorFormSchema = z.object({
         .array(z.object({ category: z.enum(DOCTOR_CATEGORIES), specialisations: z.string().trim().max(5000).default(''), i18n: translations({ specialisations: 5000 }) }))
         .min(1, 'Choose at least one category'),
     ),
+  topicIds: idList(50),
   qualification: optionalText(120),
   i18n: translations({ name: 120, qualification: 120, bio: 20000, availabilityText: 80 }),
   experienceYears: optionalInt(0, 80),
@@ -294,8 +295,17 @@ export const eventFormSchema = z.object({
   slug: optionalSlug,
   category: z.enum(EVENT_CATEGORIES),
   description: z.string().max(5000).optional().default(''),
+  details: z.string().max(60000).optional().default(''),
+  topicIds: idList(50),
+  /** undefined = not in the form, so an older panel can't clear it by accident. */
+  joinUrl: z
+    .string()
+    .trim()
+    .max(1000)
+    .optional()
+    .refine((v) => !v || /^https:\/\/\S+$/i.test(v), 'Enter a full link that starts with https://'),
   badge: optionalText(40),
-  i18n: translations({ title: 200, description: 5000, badge: 40, dateText: 80, timeText: 80, durationText: 80, location: 200 }),
+  i18n: translations({ title: 200, description: 5000, details: 60000, badge: 40, dateText: 80, timeText: 80, durationText: 80, location: 200 }),
   startDate: z
     .string()
     .optional()

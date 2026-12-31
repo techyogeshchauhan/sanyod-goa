@@ -1,0 +1,72 @@
+{
+  "title": "Programmes",
+  "heroTitle": "Retreats, seminars and online classes",
+  "lead": "Choose a programme and book your seat. Paid programmes are confirmed after we check your UPI payment, free ones at once.",
+  "types": "Programme types",
+  "retreat": {
+    "nav": "Retreat programs",
+    "title": "Retreat programs",
+    "subtitle": "Join our peaceful retreat programs and experience meditation, relaxation and spiritual growth."
+  },
+  "seminar": {
+    "nav": "Seminars",
+    "title": "Seminars & workshops",
+    "subtitle": "Attend our educational seminars and interactive workshops."
+  },
+  "online": {
+    "nav": "Online classes",
+    "title": "Online classes",
+    "subtitle": "Learn meditation and mindfulness from anywhere through our online classes."
+  },
+  "soonTitle": "Coming soon",
+  "soonText": "New programmes will be announced soon.",
+  "duration": "Duration: {{text}}",
+  "flexible": "Flexible time",
+  "onlinePlace": "Online",
+  "enrolled_one": "{{count}} enrolled",
+  "enrolled_other": "{{count}} enrolled",
+  "free": "Free",
+  "book": "Book now",
+  "enroll": "Enroll now",
+  "details": "View details",
+  "join": "Join online",
+  "myBookings": "Your bookings",
+  "status": {
+    "pending": "Being checked",
+    "confirmed": "Confirmed",
+    "cancelled": "Cancelled"
+  },
+  "about": "About this programme",
+  "topics": "Topics",
+  "all": "All programmes",
+  "price": "Price",
+  "booking": {
+    "title": "Book your seat",
+    "login": "Log in to book",
+    "loginNote": "Your booking is kept in your account, so you can always check its status.",
+    "closedTitle": "Booking has closed",
+    "closedText": "This programme has started or has already taken place.",
+    "fullTitle": "Fully booked",
+    "fullText": "Contact us to ask about a seat.",
+    "contact": "Contact us",
+    "pendingTitle": "We have received your booking",
+    "pendingText": "We confirm it after checking your payment, usually within 24 hours. You will also get an email.",
+    "confirmedTitle": "Your seat is confirmed",
+    "confirmedText": "We have emailed you the details.",
+    "linkNote": "This link is only for you. Please do not share it.",
+    "linkLater": "The joining link will appear here before the programme.",
+    "another": "Book another seat",
+    "transactionId": "Transaction ID (UTR)",
+    "transactionHint": "Enter your UPI transaction ID",
+    "name": "Full name",
+    "nameHint": "Enter your full name",
+    "email": "Email address",
+    "emailHint": "Enter your email",
+    "phone": "Phone number",
+    "phoneHint": "10-digit phone number",
+    "submitPaid": "I Have Paid — Submit Booking",
+    "submitFree": "Book my free seat",
+    "submitting": "Submitting…",
+    "payFirst": "Pay the amount by UPI first, then enter the transaction ID shown in your UPI app."
+  }
+}
