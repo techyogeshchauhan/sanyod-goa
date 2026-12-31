@@ -33,6 +33,21 @@ function getTransporter(): Transporter | null {
   return transporter;
 }
 
+/** At start-up: says clearly in the log when customers will not receive any email. */
+export async function checkMailServer(): Promise<void> {
+  const transport = getTransporter();
+  if (!transport) {
+    if (isProduction) logger.error('SMTP is not configured: no email is sent, and new customers do not confirm their address');
+    return;
+  }
+  try {
+    await transport.verify();
+  } catch (err) {
+    const { code, responseCode } = err as { code?: string; responseCode?: number };
+    logger.error({ code, responseCode }, 'The mail server cannot be used: check the SMTP_ settings in .env. Until this works new customers cannot log in, and nobody receives password links or order emails');
+  }
+}
+
 /**
  * Sends an email, retrying twice. Never throws: a failed email must not fail the user's request.
  * This can take over a minute with a bad mail server, so requests use the two functions below.

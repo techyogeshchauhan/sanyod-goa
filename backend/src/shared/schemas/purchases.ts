@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from './zod';
 import { PREFERRED_TIMES } from '../constants';
 
 const trimmed = (label: string, min: number, max: number) =>

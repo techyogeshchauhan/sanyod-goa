@@ -27,8 +27,8 @@ The API that replaces the PHP form handlers. Base path: `/api`. JSON in and out,
 | Method | Path | Auth | Body | Response | Replaces |
 | --- | --- | --- | --- | --- | --- |
 | GET | `/auth/csrf` | Public | — | `{ csrfToken }` (send as `X-CSRF-Token` on writes) | — |
-| POST | `/auth/register` | Guest | `{ name, email, password }` | `201 { user }` + session cookie (auto-login) | `register.php` |
-| POST | `/auth/login` | Guest | `{ email, password }` | `{ user }` + session cookie (`sanyod.sid`) | `login.php` |
+| POST | `/auth/register` | Guest | `{ name, email, password }` | `200 { message }`, the same for new and known addresses; no session. Sends the confirmation link ([05 § B.3](05-authentication.md#register)) | `register.php` |
+| POST | `/auth/login` | Guest | `{ email, password, confirmToken? }` | `{ user }` + session cookie (`sanyod.sid`); `403 EMAIL_NOT_CONFIRMED`, `503 EMAIL_UNAVAILABLE` | `login.php` |
 | POST | `/auth/logout` | User | — | `204` | `logout.php` |
 | GET | `/auth/me` | Public | — | `{ user \| null }` | header session check |
 | POST | `/auth/forgot-password` | Guest | `{ email }` | `200 { message }` (**always the same**) + email with link | `forget.php` |

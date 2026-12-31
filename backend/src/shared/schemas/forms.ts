@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from './zod';
 import { PREFERRED_MENTORS } from '../constants';
 
 const email = z.string({ error: 'Email is required' }).trim().toLowerCase().email('Please enter a valid email address');

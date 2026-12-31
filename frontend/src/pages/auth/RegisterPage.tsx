@@ -8,6 +8,7 @@ import { registerSchema, type RegisterInput } from '@shared/schemas/auth';
 import { AuthShell } from '@/components/auth/AuthShell';
 import { FieldError } from '@/components/common/FieldError';
 import { Seo } from '@/components/common/Seo';
+import { say } from '@/i18n/messages';
 import { useAuth } from '@/providers/AuthProvider';
 import { applyApiError } from '@/utils/forms';
 import { PasswordInput } from '@/components/common/PasswordInput';
@@ -18,7 +19,7 @@ export default function RegisterPage() {
   const { register: registerUser } = useAuth();
   const location = useLocation();
   const [error, setError] = useState<string | null>(null);
-  const [submitted, setSubmitted] = useState(false);
+  const [nextStep, setNextStep] = useState<string | null>(null);
   const {
     register,
     handleSubmit,
@@ -29,8 +30,7 @@ export default function RegisterPage() {
   const onSubmit = handleSubmit(async (values) => {
     setError(null);
     try {
-      await registerUser(values);
-      setSubmitted(true);
+      setNextStep(await registerUser(values));
     } catch (err) {
       setError(applyApiError(err, setFieldError));
     }
@@ -53,9 +53,9 @@ export default function RegisterPage() {
     >
       <Seo title={t('register.docTitle')} />
       {error && <div className="alert alert-danger">{error}</div>}
-      {submitted ? (
+      {nextStep ? (
         <div className="alert alert-success" role="status">
-          <p className="mb-3">{t('register.done')}</p>
+          <p className="mb-3">{say(nextStep)}</p>
           <div className="d-flex gap-2 flex-wrap">
             <Link to="/login" state={location.state} className="btn btn-primary">{t('register.signIn')}</Link>
             <Link to="/forgot-password" className="btn btn-light">{t('register.reset')}</Link>

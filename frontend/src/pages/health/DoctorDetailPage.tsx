@@ -4,7 +4,7 @@ import { useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { Link, useParams } from 'react-router-dom';
-import { z } from 'zod';
+import { z } from '@shared/schemas/zod';
 import { PREFERRED_TIMES } from '@shared/constants';
 import { consultationSchema } from '@shared/schemas/purchases';
 import type { DoctorDetail } from '@shared/types/catalog';

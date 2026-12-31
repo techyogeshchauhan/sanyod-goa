@@ -70,8 +70,9 @@ export default function ResetPasswordPage() {
 
   useEffect(() => {
     if (!token) return;
-    window.history.replaceState(window.history.state, '', location.pathname + location.search);
-  }, [location.pathname, location.search, token]);
+    // The router's own path lacks the language (/en).
+    window.history.replaceState(window.history.state, '', window.location.pathname + window.location.search);
+  }, [token]);
 
   const validation = useQuery({
     queryKey: ['reset-token', token],

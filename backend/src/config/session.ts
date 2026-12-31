@@ -40,9 +40,12 @@ function store(mongoUrl: string, collectionName: string, ttlSeconds: number) {
   return created;
 }
 
-/** Closes the session stores' MongoDB connections (shutdown, tests). */
+/**
+ * Closes the session stores' MongoDB connections (shutdown, tests). It waits until they are open: closing one
+ * that still creates its index would be an unhandled error.
+ */
 export async function closeSessionStores(): Promise<void> {
-  await Promise.all(openStores.splice(0).map((s) => s.close()));
+  await Promise.all(openStores.splice(0).map((s) => s.collectionP.then(() => s.close())));
 }
 
 /**

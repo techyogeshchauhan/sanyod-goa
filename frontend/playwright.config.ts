@@ -6,6 +6,9 @@ const baseURL = process.env.REPLICA_URL ?? 'http://localhost:5173';
 export default defineConfig({
   testDir: 'tests/e2e',
   timeout: 60_000,
+  // The API hashes one password at a time: when several workers register and log in together, the last
+  // one waits longer than the default 5 s.
+  expect: { timeout: 15_000 },
   fullyParallel: false,
   reporter: [['list']],
   use: {

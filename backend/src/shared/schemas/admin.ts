@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from './zod';
 import {
   ADMIN_ROLES,
   ARTICLE_KINDS,

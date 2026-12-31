@@ -107,6 +107,17 @@ const en = {
     plain: (minutes: number) => `Reset your SANYOD password using this link (valid for ${minutes} minutes):`,
     ignore: 'If you did not request a password reset, you can ignore this email.',
   },
+  /** Instead of the name, in emails to an address that nobody has confirmed. */
+  reader: 'reader',
+  confirm: {
+    subject: 'Confirm your email address for SANYOD',
+    title: 'Confirm your email address',
+    heading: 'One last step',
+    text: 'An account was created on the SANYOD website with this email address. To finish, open this link and log in with the password you chose:',
+    button: 'Confirm my email',
+    valid: (hours: number) => `The link is valid for ${hours} hours.`,
+    ignore: 'If you did not create this account, ignore this email: the account cannot be used without it.',
+  },
 };
 
 export type EmailTexts = typeof en;
@@ -213,6 +224,16 @@ const hi: EmailTexts = {
     valid: (minutes) => `यह लिंक ${minutes} मिनट तक मान्य है। यदि आपने यह अनुरोध नहीं किया है, तो इस ईमेल को अनदेखा करें।`,
     plain: (minutes) => `इस लिंक से अपना SANYOD पासवर्ड बदलें (${minutes} मिनट तक मान्य):`,
     ignore: 'यदि आपने यह अनुरोध नहीं किया है, तो इस ईमेल को अनदेखा करें।',
+  },
+  reader: 'पाठक',
+  confirm: {
+    subject: 'SANYOD के लिए अपने ईमेल पते की पुष्टि करें',
+    title: 'ईमेल पते की पुष्टि करें',
+    heading: 'बस एक आख़िरी क़दम',
+    text: 'SANYOD वेबसाइट पर इस ईमेल पते से एक खाता बनाया गया है। इसे पूरा करने के लिए यह लिंक खोलें और अपने चुने हुए पासवर्ड से लॉग इन करें:',
+    button: 'ईमेल की पुष्टि करें',
+    valid: (hours) => `यह लिंक ${hours} घंटे तक मान्य है।`,
+    ignore: 'यदि यह खाता आपने नहीं बनाया है, तो इस ईमेल को अनदेखा करें: इसके बिना खाता इस्तेमाल नहीं हो सकता।',
   },
 };
 

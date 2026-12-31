@@ -6,6 +6,8 @@ export const NAME_MIN_LENGTH = 2;
 export const NAME_MAX_LENGTH = 100;
 
 export const RESET_TOKEN_TTL_MINUTES = 60;
+/** How long the link that confirms a new customer's email address works. */
+export const CONFIRM_TOKEN_TTL_HOURS = 24;
 
 export const ORDER_NUMBER_PREFIX = 'ORD';
 

@@ -10,7 +10,8 @@ interface AuthContextValue {
   user: SessionUser | null;
   isLoading: boolean;
   login: (input: LoginInput) => Promise<SessionUser>;
-  register: (input: RegisterInput) => Promise<void>;
+  /** Resolves with what the visitor should do next. */
+  register: (input: RegisterInput) => Promise<string>;
   logout: () => Promise<void>;
   setUser: (user: SessionUser | null) => void;
 }
@@ -40,12 +41,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [setUser],
   );
 
-  const register = useCallback(
-    async (input: RegisterInput) => {
-      await authApi.register(input);
-    },
-    [setUser],
-  );
+  const register = useCallback(async (input: RegisterInput) => (await authApi.register(input)).message, []);
 
   const logout = useCallback(async () => {
     await authApi.logout().catch(() => undefined);
