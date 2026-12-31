@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { Outlet, ScrollRestoration } from 'react-router-dom';
+import { Seo } from '@/components/common/Seo';
 import { BackToTop } from '@/components/layout/BackToTop';
 import { Footer } from '@/components/layout/Footer';
 import { NavBar } from '@/components/layout/NavBar';
@@ -34,6 +35,7 @@ export function PublicLayout() {
   useInPageLinks();
   return (
     <>
+      <Seo />
       <NavBar />
       <main id="main">
         <Outlet />

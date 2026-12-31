@@ -1197,6 +1197,54 @@ img.fit-img {
   line-height: 2;
 }
 
+/* Text from the admin panel (components/common/RichText.tsx) */
+.prose h2,
+.prose h3 {
+  margin: 2rem 0 0.8rem;
+}
+.prose > :first-child {
+  margin-top: 0;
+}
+.prose ul,
+.prose ol {
+  margin-bottom: 1.1rem;
+  padding-left: 1.4rem;
+}
+.prose li {
+  margin-bottom: 0.45rem;
+}
+.prose li::marker {
+  color: var(--saffron-600);
+}
+.prose blockquote {
+  margin: 1.6rem 0;
+  padding: 1rem 1.25rem;
+  border-left: 3px solid var(--saffron);
+  border-radius: 0 var(--r-sm) var(--r-sm) 0;
+  background: var(--saffron-50);
+  color: var(--ink);
+}
+
+/* Darshan and Health topics */
+.topic-card .topic-thumb {
+  position: relative;
+  display: block;
+  aspect-ratio: 16 / 10;
+  border-radius: var(--r);
+  overflow: hidden;
+  background: var(--surface-2);
+  margin-bottom: 1.1rem;
+}
+.topic-image {
+  aspect-ratio: 16 / 9;
+  margin-bottom: 2rem;
+}
+.topic-image.portrait {
+  aspect-ratio: 4 / 5;
+  max-width: 320px;
+  margin-inline: auto;
+}
+
 /* Feature split (image + text) */
 .split-media {
   position: relative;
@@ -1357,7 +1405,7 @@ img.fit-img {
 .site-header .header-actions .btn {
   white-space: nowrap;
 }
-/* Language switch: both languages side by side; phones show only the one to switch to. */
+/* Language switch: both languages side by side; where space is short, only the one to switch to. */
 .lang-switch {
   display: inline-flex;
   flex-shrink: 0;
@@ -1396,10 +1444,12 @@ img.fit-img {
     margin-right: 0.5rem;
   }
 }
-@media (max-width: 575.98px) {
+@media (max-width: 575.98px), (min-width: 1200px) and (max-width: 1319.98px) {
   .lang-switch > .active {
     display: none;
   }
+}
+@media (max-width: 575.98px) {
   .lang-switch > a {
     padding: 0.35rem 0.65rem;
   }
@@ -2262,6 +2312,10 @@ kbd {
   .list-compact .card-soft > :not(.icon-badge) {
     grid-column: 2;
     justify-self: start;
+  }
+  .list-compact .topic-card > .topic-thumb {
+    grid-column: 1 / -1;
+    justify-self: stretch;
   }
   .list-compact .card-soft h3 {
     font-size: 1.05rem;

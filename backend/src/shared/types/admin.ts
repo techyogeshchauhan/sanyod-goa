@@ -12,6 +12,7 @@ import type {
   PaymentStatus,
   PreferredTime,
 } from './catalog';
+import type { ArticleKind, TopicKind, TopicSection } from './content';
 import type { Translated } from '../utils/i18n';
 
 export interface DashboardStats {
@@ -95,6 +96,46 @@ export interface AdminBook extends Translated {
   createdAt: string;
 }
 
+export interface AdminTopic extends Translated {
+  id: string;
+  section: TopicSection;
+  kind: TopicKind;
+  parentId: string | null;
+  slug: string;
+  title: string;
+  summary: string;
+  body: string;
+  icon: string;
+  image: string | null;
+  lessonIds: string[];
+  isPublished: boolean;
+  sortOrder: number;
+  articles: number;
+}
+
+/** A course lesson an admin can link to a topic. */
+export interface AdminLesson {
+  id: string;
+  title: string;
+  courseTitle: string;
+}
+
+export interface AdminArticle extends Translated {
+  id: string;
+  kind: ArticleKind;
+  slug: string;
+  title: string;
+  summary: string;
+  body: string;
+  image: string | null;
+  audio: string | null;
+  youtubeId: string;
+  topicIds: string[];
+  isPublished: boolean;
+  sortOrder: number;
+  createdAt: string;
+}
+
 export interface AdminCourse extends Translated {
   id: string;
   legacyId: number | null;
@@ -106,6 +147,7 @@ export interface AdminCourse extends Translated {
   discountPercent: number;
   level: string;
   hasCertificate: boolean;
+  topicIds: string[];
   popularRank: number | null;
   upiId: string;
   qrImage: string | null;

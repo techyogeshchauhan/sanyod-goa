@@ -46,6 +46,8 @@ const ROUTES: [string, RegExp][] = [
   ['/admin/books', /Books/],
   ['/admin/courses', /Courses/],
   ['/admin/doctors', /Doctors/],
+  ['/admin/topics', /Darshan & Health topics/],
+  ['/admin/articles', /Articles/],
   ['/admin/events', /Programmes/],
   ['/admin/consultations', /Consultation Requests/],
   ['/admin/bookings', /Event Bookings/],
@@ -175,6 +177,56 @@ test('programmes: a Hindi title shows on the Hindi site and English stays as it 
   await row.locator('button[title="Delete"]').click();
   await page.locator('.swal2-confirm').click();
   await expect(row).toHaveCount(0);
+});
+
+test('teachings: a topic and its article reach the menu and the site in both languages', async ({ page }) => {
+  const errors = watchErrors(page);
+  await login(page, ADMIN_USER as string, ADMIN_PASSWORD as string);
+  const name = `E2E Topic ${Date.now()}`;
+  const slug = name.toLowerCase().replace(/ /g, '-');
+  await page.goto('/admin/topics');
+  await page.click('button:has-text("Add Topic")');
+  const modal = page.locator('.modal');
+  await modal.getByLabel('Title *').fill(name);
+  await modal.getByRole('tab', { name: 'हिन्दी' }).click();
+  await modal.getByLabel('Title *').fill(`विषय ${name}`);
+  await modal.getByLabel('Published').check();
+  await modal.getByRole('button', { name: 'Save' }).click();
+  const topicRow = page.locator('tr', { hasText: name });
+  await expect(topicRow).toContainText('Published');
+
+  await page.goto('/admin/articles');
+  await page.click('button:has-text("Add Article")');
+  await modal.getByLabel('Title *').fill('First teaching');
+  await modal.getByLabel('Text').fill('## A heading\n\nSome **bold** words');
+  await modal.getByRole('button', { name: 'Preview' }).click();
+  await expect(modal.locator('.prose h2')).toHaveText('A heading');
+  await modal.getByRole('button', { name: 'Save' }).click();
+  await expect(modal.locator('.invalid-feedback')).toHaveText('Choose at least one topic');
+  await modal.getByRole('checkbox', { name }).check();
+  await modal.getByLabel('Published').check();
+  await modal.getByRole('button', { name: 'Save' }).click();
+  await expect(page.locator('tr', { hasText: name })).toContainText('First teaching');
+
+  await page.goto('/');
+  await page.locator('.navbar').getByRole('button', { name: 'Darshan' }).click();
+  await page.locator('.dropdown-menu.show').getByRole('link', { name }).click();
+  await expect(page).toHaveURL(new RegExp(`/darshan/${slug}$`));
+  await page.getByRole('link', { name: 'First teaching' }).click();
+  await expect(page.locator('main h1')).toHaveText('First teaching');
+  await expect(page.locator('.prose strong')).toHaveText('bold');
+  await expect(page).toHaveTitle('First teaching | SANYOD');
+  await page.goto(`/hi/darshan/${slug}`);
+  await expect(page.locator('main h1')).toHaveText(`विषय ${name}`);
+  expect(errors.filter((e) => !e.includes('400'))).toEqual([]);
+
+  for (const path of ['/admin/articles', '/admin/topics']) {
+    await page.goto(path);
+    const row = page.locator('tr', { hasText: name });
+    await row.locator('button[title="Delete"]').click();
+    await page.locator('.swal2-confirm').click();
+    await expect(row).toHaveCount(0);
+  }
 });
 
 test('messages: switching tabs clears the search', async ({ page }) => {

@@ -1,5 +1,6 @@
 // Building blocks of the SANYOD design system (styles in src/styles/theme.css).
 import { useEffect, type ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { optimizedSrc, thumbSrc } from '@/utils/images';
 
@@ -72,12 +73,13 @@ export function PageHero({
   compact?: boolean;
   children?: ReactNode;
 }) {
+  const { t } = useTranslation();
   return (
     <section className={`page-hero${center ? ' center' : ''}${compact ? ' compact' : ''}`}>
       <div className="container position-relative" style={{ zIndex: 1 }}>
         {crumbs && (
-          <nav className="crumbs" aria-label="Breadcrumb">
-            <Link to="/">Home</Link>
+          <nav className="crumbs" aria-label={t('breadcrumb')}>
+            <Link to="/">{t('home')}</Link>
             {crumbs.map((c) => (
               <span key={c.label}>{c.to ? <Link to={c.to}>{c.label}</Link> : c.label}</span>
             ))}
@@ -276,11 +278,12 @@ export function FitImage({
 }
 
 /** Centered spinner for loading pages and sections. */
-export function Spinner({ label = 'Loading...' }: { label?: string }) {
+export function Spinner({ label }: { label?: string }) {
+  const { t } = useTranslation();
   return (
     <div className="text-center py-5">
       <div className="spinner-border" role="status">
-        <span className="visually-hidden">{label}</span>
+        <span className="visually-hidden">{label ?? t('loading')}</span>
       </div>
     </div>
   );

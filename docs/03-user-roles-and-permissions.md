@@ -41,6 +41,7 @@ There is **no doctor, author or instructor role**. Doctors are content records; 
 | `/payment/success` | payment_success | → login | ✅ (after submit) | — | ✅ direct visit → courses |
 | `/programs` | programes | → login | ✅ | ✅ | ✅ redirects to login |
 | `/health` | health | ✅ | ✅ | ✅ | ✅ public |
+| `/darshan`, `/darshan/:topic`, `/darshan/:topic/:article`, `/health/:topic`, `/health/:topic/:article` | (new) | ✅ | ✅ | ✅ | |
 | `/health/doctors/:slug` | doctor_detail | → login | ✅ | ✅ | ✅ redirects to login |
 | `/my-books`, `/my-books/:slug/read` | my_books, read_pdf, view_pdf, view_book | → login | ✅ (reading: Entitled) | — | ✅ redirects to login |
 | `/my-courses` | my_courses | → login | ✅ | — | ✅ live is broken (warning); should redirect |

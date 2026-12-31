@@ -5,6 +5,7 @@ import type { AdminCourse, AdminVideo } from '@shared/types/admin';
 import { duration, rupees } from '@/utils/format';
 import { adminApi, toFormData } from '../api';
 import { LangMark, LangTabs, useLangTexts } from '../LangTexts';
+import { TopicPicker } from '../TopicPicker';
 import { UpiFields, useUpiFields } from '../UpiFields';
 import {
   AdminModal,
@@ -126,6 +127,7 @@ function CourseForm({ course, onClose }: { course: AdminCourse | null; onClose: 
   const [image, setImage] = useState<File | null>(null);
   const tx = useLangTexts({ title: course?.title ?? '', description: course?.description ?? '', level: course?.level ?? '' }, course?.i18n);
   const upi = useUpiFields(course);
+  const [topicIds, setTopicIds] = useState(course?.topicIds ?? []);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
   const set = (k: keyof typeof v) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
@@ -137,7 +139,7 @@ function CourseForm({ course, onClose }: { course: AdminCourse | null; onClose: 
     setBusy(true);
     setErrors({});
     try {
-      const data = toFormData({ ...v, ...tx.base, i18n: tx.i18n, ...upi.values }, { image, ...upi.files });
+      const data = toFormData({ ...v, ...tx.base, i18n: tx.i18n, topicIds, ...upi.values }, { image, ...upi.files });
       if (course) await adminApi.form('patch', `/courses/${course.id}`, data);
       else await adminApi.form('post', '/courses', data);
       toast(course ? 'Course saved' : 'Course added');
@@ -163,7 +165,7 @@ function CourseForm({ course, onClose }: { course: AdminCourse | null; onClose: 
         </>
       }
     >
-      <FormErrors errors={errors} shown={['title', 'slug', 'price', 'discountPercent', 'level', 'popularRank', 'image', 'sortOrder', 'upiId', 'qrImage']} labels={{ description: 'Description' }} />
+      <FormErrors errors={errors} shown={['title', 'slug', 'topicIds', 'price', 'discountPercent', 'level', 'popularRank', 'image', 'sortOrder', 'upiId', 'qrImage']} labels={{ description: 'Description' }} />
       <LangTabs texts={tx} />
       <div className="row g-3">
         <div className="col-md-8">
@@ -219,6 +221,11 @@ function CourseForm({ course, onClose }: { course: AdminCourse | null; onClose: 
             <input className="form-check-input" type="checkbox" id="cert" checked={v.hasCertificate} onChange={set('hasCertificate')} />
             <label className="form-check-label" htmlFor="cert">Shows "Certificate"</label>
           </div>
+        </div>
+        <div className="col-12">
+          <span className="form-label fw-semibold d-block">Shown on these Darshan and Health pages</span>
+          <TopicPicker value={topicIds} onChange={setTopicIds} />
+          {err('topicIds')}
         </div>
         <UpiFields upi={upi} error={err} />
       </div>

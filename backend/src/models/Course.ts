@@ -22,6 +22,8 @@ const courseSchema = new Schema(
     i18n: i18nField,
     level: { type: String, default: '' },
     hasCertificate: { type: Boolean, default: false },
+    /** Darshan and Health topics whose pages show this course. */
+    topics: { type: [{ type: Schema.Types.ObjectId, ref: 'Topic' }], default: [], index: true },
     /** Denormalised count of published videos. */
     videoCount: { type: Number, default: 0, min: 0 },
     /** Position in the home page "Most Popular" list (1 = first); null = not listed. */

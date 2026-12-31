@@ -1,11 +1,8 @@
 import type layout from '@/i18n/en/layout.json';
 
 export type NavKey = keyof (typeof layout)['nav'];
-export interface MenuLink {
-  to: string;
-  label: NavKey;
-  icon?: string;
-}
+/** A fixed link has a translated `label`; a topic from the database brings its own `text`. */
+export type MenuLink = { to: string; icon?: string } & ({ label: NavKey } | { text: string });
 export type MenuItem = MenuLink | { label: NavKey; /** Paths that mark the menu as active. */ under: string[]; children: MenuLink[] };
 
 export const HEALTH: MenuLink[] = [

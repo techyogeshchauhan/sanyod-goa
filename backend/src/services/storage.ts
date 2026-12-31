@@ -9,7 +9,7 @@ import { notFound } from '../utils/errors';
 
 /**
  * Two areas under STORAGE_DIR:
- *   public/   served as-is at /media/* (covers, course images, doctor photos, event images, QR)
+ *   public/   served as-is at /media/* (covers, course images, doctor photos, event images, QR, teachings)
  *   private/  never served directly: book PDFs, payment screenshots, doctor CVs. Streamed by
  *             routes that check access first.
  * Stored values are keys relative to the area, e.g. "books/cover_ab12.png".
@@ -35,6 +35,10 @@ const EXT_BY_MIME: Record<string, string> = {
   'image/png': '.png',
   'image/gif': '.gif',
   'image/webp': '.webp',
+  'audio/mpeg': '.mp3',
+  'audio/mp3': '.mp3',
+  'audio/mp4': '.m4a',
+  'audio/x-m4a': '.m4a',
   'application/pdf': '.pdf',
   'application/msword': '.doc',
   'application/vnd.openxmlformats-officedocument.wordprocessingml.document': '.docx',

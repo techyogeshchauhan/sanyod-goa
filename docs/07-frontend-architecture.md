@@ -136,7 +136,8 @@ Hindi and English, decided in [D-33](14-open-questions-and-decisions.md#3-decisi
 | Language of an address, router `basename`, remembered choice | `src/i18n/lang.ts` (`LANG` never changes while a page is open: switching loads the page again) |
 | Site texts | `src/i18n/{hi,en}/*.json`, one file per area, used with `useTranslation('<area>')`. A text missing in Hindi is a compile error |
 | Texts of courses, books, programmes, doctors | picked in `api/client.ts` (`localize`), so pages use `course.title` as usual |
-| Menu and footer links | `src/components/layout/menu.ts` |
+| Menu and footer links | `src/components/layout/menu.ts`; `useMenu.ts` adds the published Darshan topics |
+| Title and description of a page | `src/components/common/Seo.tsx` |
 | Admin forms | `src/admin/LangTexts.tsx` (`useLangTexts`, `LangTabs`) |
 
 ## 5. Page composition pattern

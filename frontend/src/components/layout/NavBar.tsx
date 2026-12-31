@@ -5,7 +5,7 @@ import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { Avatar } from '@/components/ui';
 import { SITE } from '@/config/site';
 import { LanguageSwitch } from '@/components/layout/LanguageSwitch';
-import { MENU } from '@/components/layout/menu';
+import { useLinkText, useMenu } from '@/components/layout/useMenu';
 import { useScrollY } from '@/hooks/useScrollY';
 import { useAuth } from '@/providers/AuthProvider';
 import { optimizedSrc } from '@/utils/images';
@@ -22,6 +22,8 @@ const navClass = ({ isActive }: { isActive: boolean }) => `nav-link${isActive ? 
 export function NavBar() {
   const { t } = useTranslation('layout');
   const { user, logout } = useAuth();
+  const menu = useMenu();
+  const linkText = useLinkText();
   const navigate = useNavigate();
   const location = useLocation();
   const scrollY = useScrollY();
@@ -67,7 +69,7 @@ export function NavBar() {
           </button>
           <div className="collapse navbar-collapse" id="navbarCollapse" ref={collapseRef}>
             <div className="navbar-nav mx-auto gap-xl-1">
-              {MENU.map((item) =>
+              {menu.map((item) =>
                 'children' in item ? (
                   <div className="nav-item dropdown" key={item.label}>
                     <a
@@ -84,14 +86,14 @@ export function NavBar() {
                       {item.children.map((child) => (
                         <Link key={child.to} to={child.to} className={`dropdown-item${location.pathname === child.to ? ' active' : ''}`}>
                           <i className={`${child.icon} me-2 text-saffron`} style={{ width: 18 }}></i>
-                          {t(`nav.${child.label}`)}
+                          {linkText(child)}
                         </Link>
                       ))}
                     </div>
                   </div>
                 ) : (
                   <NavLink key={item.to} to={item.to} end={item.to === '/'} className={navClass}>
-                    {t(`nav.${item.label}`)}
+                    {linkText(item)}
                   </NavLink>
                 ),
               )}

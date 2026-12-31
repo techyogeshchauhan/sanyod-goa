@@ -33,8 +33,9 @@ Without `SMTP_HOST`, emails (order confirmations, approvals, reset links) are wr
 | `npm run build` / `start` | Compile to `dist/` / run the build |
 | `npm run typecheck` | TypeScript |
 | `npm test` | Vitest + Supertest tests against `sanyod_replica_test` (dropped before and after; uploads go to a temp folder) |
-| `npm run db:init` | Create every collection and index (safe to re-run) |
+| `npm run db:init` | Create every collection and index, and correct lesson titles that still contain HTML codes such as `&quot;` (safe to re-run) |
 | `npm run seed` | Data from the live site: 4 books, 4 courses with 96 videos, 3 doctors, 6 programmes, settings. Copies book PDFs from `LEGACY_SITE_DIR/Books_pdf`. Safe to run again: a collection that already has content is left as it is, so changes made in the admin panel are kept. Run it before `import:legacy` and `migrate:mysql` |
+| `npm run seed:topics` | Adds the Darshan and Health topics as unpublished drafts, with draft texts in Hindi and English. Safe to run again, also on the live database: only missing topics are added |
 | `npm run migrate:mysql -- --file <export.sql> [--legacy-dir D:/sanyod/sanyod.in] [--dry-run]` | Import the live MySQL data and uploads (see below) |
 | `npm run import:legacy [-- --legacy-dir <dir>] [--dry-run]` | Copies every file the PHP site folder holds into storage (all book PDFs, payment screenshots, event images) with the keys `migrate:mysql` uses, and adds the 3 programmes read from the event posters as unpublished drafts (existing ones are left as they are) ([docs/14 D-28](../docs/14-open-questions-and-decisions.md#3-decisions-log)). In PowerShell, run `npx tsx src/scripts/import-legacy-files.ts --dry-run`: npm drops flags after `--` |
 | `npm run create-admin` | Create or reset an admin (`--username`, `--password` ≥ 10 chars, `--role admin\|superadmin`, `--name`) |

@@ -5,6 +5,7 @@ import { Link } from 'react-router-dom';
 import { settingsApi } from '@/api/catalog';
 import { formsApi } from '@/api/forms';
 import { ABOUT, HEALTH, SPIRITUALITY, type MenuLink } from '@/components/layout/menu';
+import { useLinkText, useMenu } from '@/components/layout/useMenu';
 import { SITE } from '@/config/site';
 import { LANG } from '@/i18n/lang';
 import { optimizedSrc } from '@/utils/images';
@@ -26,14 +27,14 @@ const SOCIAL = [
 type SubscribeState = 'idle' | 'loading' | 'done' | 'error';
 
 function FooterLinks({ title, links, className }: { title: string; links: MenuLink[]; className: string }) {
-  const { t } = useTranslation('layout');
+  const linkText = useLinkText();
   return (
     <div className={className}>
       <h4>{title}</h4>
       <ul className="footer-links">
         {links.map((l) => (
           <li key={l.to}>
-            <Link to={l.to}>{t(`nav.${l.label}`)}</Link>
+            <Link to={l.to}>{linkText(l)}</Link>
           </li>
         ))}
       </ul>
@@ -44,6 +45,7 @@ function FooterLinks({ title, links, className }: { title: string; links: MenuLi
 /** Site footer: about, links, contact details, newsletter. */
 export function Footer() {
   const { t } = useTranslation('layout');
+  const hasDarshan = useMenu().some((m) => 'label' in m && m.label === 'darshan');
   const { data: settings } = useQuery({ queryKey: ['settings'], queryFn: settingsApi.public });
   const [state, setState] = useState<SubscribeState>('idle');
   const [email, setEmail] = useState('');
@@ -91,7 +93,7 @@ export function Footer() {
               <Trans t={t} i18nKey="footer.about" components={{ b: <strong /> }} />
             </p>
           </div>
-          <FooterLinks title={t('footer.explore')} links={EXPLORE} className="col-6 col-md-3 col-lg-2" />
+          <FooterLinks title={t('footer.explore')} links={hasDarshan ? [{ to: '/darshan', label: 'darshan' }, ...EXPLORE] : EXPLORE} className="col-6 col-md-3 col-lg-2" />
           <FooterLinks title={t('footer.spirituality')} links={SPIRITUALITY} className="col-6 col-md-3 col-lg-2" />
           <FooterLinks title={t('footer.sanyod')} links={ABOUT} className="col-6 col-md-3 col-lg-2" />
           <div className="col-6 col-md-3 col-lg-2">

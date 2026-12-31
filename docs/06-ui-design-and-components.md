@@ -239,6 +239,9 @@ Font Awesome 5.15.4 (`fas`/`fab`), plus FA 6.0.0 on Health and 6.4.0 on Doctor p
 | `/my_courses.php` | `/my-courses` | **User** | `MyCoursesPage` | ❓ (live shows a warning): design new |
 | `/health.php` | `/health` | Public | `HealthPage` | Live |
 | `/doctor_detail.php?doctor_id=:id` | `/health/doctors/:slug` | **User** | `DoctorDetailPage` | Local saved copy (doctor 11) |
+| — (new) | `/darshan` | Public | `DarshanPage` | [D-34](14-open-questions-and-decisions.md#3-decisions-log) |
+| — (new) | `/darshan/:topic`, `/health/:topic` | Public | `TopicPage` | D-34 |
+| — (new) | `/darshan/:topic/:article`, `/health/:topic/:article` | Public | `ArticlePage` | D-34 |
 | `/ind_know.php` | `/spirituality/indian-knowledge` | Public | `IndianKnowledgePage` | Live = local |
 | `/lab.php` | `/spirituality/library` | Public | `SpiritualLibraryPage` | Live = local |
 | `/counity.php` | `/spirituality/community` | Public | `CommunityPage` | Live = local |

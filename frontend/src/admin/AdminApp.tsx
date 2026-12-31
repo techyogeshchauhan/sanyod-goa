@@ -19,6 +19,7 @@ import {
   UserDetailPage,
   UsersPage,
 } from './pages/PeoplePages';
+import { ArticlesPage, TopicsPage } from './pages/TeachingsPages';
 
 /** The admin panel (/admin/*), replacing the PHP admin/ folder. Loaded as its own bundle. */
 export default function AdminApp() {
@@ -39,6 +40,8 @@ export default function AdminApp() {
           <Route path="books" element={<BooksPage />} />
           <Route path="courses" element={<CoursesPage />} />
           <Route path="courses/:id/videos" element={<CourseVideosPage />} />
+          <Route path="topics" element={<TopicsPage />} />
+          <Route path="articles" element={<ArticlesPage />} />
           <Route path="doctors" element={<DoctorsPage />} />
           <Route path="consultations" element={<ConsultationsPage />} />
           <Route path="events" element={<EventsPage />} />

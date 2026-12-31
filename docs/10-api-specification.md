@@ -84,6 +84,14 @@ Server rules:
 | GET | `/courses/:slug` | Public | full course + `whatYouGet` list | |
 | GET | `/courses/:id/videos` | Public | `[{ id, order, title, isFree, canAccess, youtubeId? }]` | **`youtubeId` only when `isFree` or the user is entitled** (fixes the leak) |
 
+## 6a. Darshan and Health topics
+
+| Method | Path | Auth | Response |
+| --- | --- | --- | --- |
+| GET | `/topics/:section` | Public | published topics of `darshan` or `health` in menu order: `[{ slug, kind, title, summary, icon, image, parentSlug, articleCount }]` |
+| GET | `/topics/:section/:slug` | Public | `{ topic (with body), parent, children, articles, lessons, courses }`. `lessons` never contain a `youtubeId` |
+| GET | `/topics/:section/:slug/:article` | Public | `{ article (with body, youtubeId, audio), topic, previous, next }` |
+
 ## 7. Doctors and consultations
 
 | Method | Path | Auth | Body / Response |
@@ -134,6 +142,8 @@ All three: rate-limited, spam check (honeypot field / Turnstile), admin email no
 | Books | `GET/POST /admin/books` · `GET/PATCH/DELETE /admin/books/:id` · multipart `cover`, `pdf` |
 | Courses | `GET/POST /admin/courses` · `GET/PATCH/DELETE /admin/courses/:id` (multipart `image`) |
 | Videos | `GET/POST /admin/courses/:id/videos` · `PATCH/DELETE /admin/videos/:id` · `POST /admin/courses/:id/videos/reorder { ids[] }` |
+| Topics | `GET /admin/topics` (all, both sections) · `POST /admin/topics` · `PATCH/DELETE /admin/topics/:id` (multipart `image`) · `GET /admin/lessons` (course lessons that can be linked). A topic with sub-topics or articles can't be deleted (409) |
+| Articles | `GET /admin/articles?topicId=&status=&q=` · `POST /admin/articles` · `PATCH/DELETE /admin/articles/:id` (multipart `image`, `audio`) |
 | Doctors | `GET/POST /admin/doctors` · `PATCH/DELETE /admin/doctors/:id` (multipart `photo`, `cv`) |
 | Consultations | `GET /admin/consultations?status=` · `PATCH /admin/consultations/:id { status, adminNotes }` |
 | Events | `GET/POST /admin/events` · `PATCH/DELETE /admin/events/:id` (multipart `image`) · `GET /admin/event-bookings?eventId=` |

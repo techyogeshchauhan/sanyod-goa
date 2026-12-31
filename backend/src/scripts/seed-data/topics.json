@@ -1,0 +1,493 @@
+[
+  {
+    "slug": "gyanamrit",
+    "section": "darshan",
+    "kind": "series",
+    "icon": "fas fa-book-open",
+    "i18n": {
+      "hi": {
+        "title": "ज्ञानामृत",
+        "summary": "दर्शन और जीवन पर शिक्षाओं की शृंखला।"
+      },
+      "en": {
+        "title": "Gyanamrit",
+        "summary": "A series of teachings on philosophy and life."
+      }
+    }
+  },
+  {
+    "slug": "manas-guruji",
+    "section": "darshan",
+    "kind": "teacher",
+    "icon": "fas fa-praying-hands",
+    "i18n": {
+      "hi": {
+        "title": "मानस गुरुजी"
+      },
+      "en": {
+        "title": "Manas Guruji"
+      }
+    }
+  },
+  {
+    "slug": "perspectives",
+    "section": "darshan",
+    "kind": "topic",
+    "icon": "fas fa-eye",
+    "i18n": {
+      "hi": {
+        "title": "जीवन के तीन दृष्टिकोण",
+        "summary": "सांख्य के अनुसार दुःख तीन स्रोतों से आता है: बाहरी संसार से, दैवी शक्तियों से और अपने भीतर से।",
+        "body": "ईश्वरकृष्ण की सांख्यकारिका दुःख के प्रश्न से आरंभ होती है। पहली ही कारिका कहती है कि मनुष्य तीन प्रकार के दुःखों से पीड़ित है, इसलिए उसमें उन्हें सदा के लिए दूर करने का उपाय जानने की इच्छा जागती है।\n\nये तीन प्रकार जीवन को देखने के तीन दृष्टिकोण भी हैं:\n\n- **आधिभौतिक**: जो दूसरे प्राणियों और भौतिक वस्तुओं से आता है।\n- **आधिदैविक**: जो प्रकृति और दैवी शक्तियों से आता है।\n- **आध्यात्मिक**: जो अपने शरीर और मन के भीतर उठता है।\n\nकिसी कठिनाई का स्रोत पहचान लेने पर यह देखना सरल हो जाता है कि उसे बाहर सुलझाना है, स्वीकार करना है या अपने भीतर देखना है।"
+      },
+      "en": {
+        "title": "Three perspectives on life",
+        "summary": "Samkhya traces suffering to three sources: the world around us, divine forces, and ourselves.",
+        "body": "The Samkhyakarika of Ishvarakrishna opens with the question of suffering. Its first verse says that people are troubled by three kinds of suffering, and so they want to know a way to end it for good.\n\nThe three kinds are also three ways of looking at life:\n\n- **Physical (adhibhautika)**: what comes from other beings and material things.\n- **Divine (adhidaivika)**: what comes from nature and divine forces.\n- **Spiritual (adhyatmika)**: what arises within our own body and mind.\n\nOnce you know where a difficulty comes from, it is easier to see whether to solve it outside, accept it, or look within."
+      }
+    },
+    "courses": [
+      5
+    ],
+    "lessons": [
+      [
+        5,
+        1
+      ]
+    ]
+  },
+  {
+    "slug": "physical-perspective",
+    "section": "darshan",
+    "kind": "topic",
+    "parent": "perspectives",
+    "icon": "fas fa-globe-asia",
+    "i18n": {
+      "hi": {
+        "title": "भौतिक दृष्टिकोण",
+        "summary": "आधिभौतिक: वह दुःख और अनुभव जो दूसरे प्राणियों और भौतिक संसार से आता है।",
+        "body": "“आधिभौतिक” शब्द “भूत” से बना है, जिसका अर्थ प्राणी और पंचमहाभूत दोनों है। लोगों, पशुओं या वस्तुओं से मिलने वाला कष्ट इसी वर्ग में आता है: किसी की कठोर बात, चोट, चोरी या विवाद।\n\nइस स्तर पर व्यावहारिक उपाय काम आते हैं, जैसे सावधानी, संवाद, परिश्रम और औषधि। सांख्य इन उपायों को अस्वीकार नहीं करता। वह केवल यह याद दिलाता है कि इनसे मिली राहत न निश्चित है, न सदा के लिए।"
+      },
+      "en": {
+        "title": "Physical perspective",
+        "summary": "Adhibhautika: the suffering and experience that come from other beings and the material world.",
+        "body": "The word adhibhautika comes from bhuta, which means both living beings and the five elements. Trouble caused by people, animals or things belongs here: a harsh word, an injury, a theft, a dispute.\n\nAt this level practical remedies help: care, conversation, effort and medicine. Samkhya does not reject them. It only reminds us that the relief they bring is neither certain nor permanent."
+      }
+    },
+    "courses": [
+      5
+    ],
+    "lessons": [
+      [
+        5,
+        1
+      ]
+    ]
+  },
+  {
+    "slug": "divine-perspective",
+    "section": "darshan",
+    "kind": "topic",
+    "parent": "perspectives",
+    "icon": "fas fa-sun",
+    "i18n": {
+      "hi": {
+        "title": "दैविक दृष्टिकोण",
+        "summary": "आधिदैविक: वह दुःख और अनुभव जो प्रकृति और दैवी शक्तियों से आता है।",
+        "body": "कुछ घटनाएँ किसी व्यक्ति के वश में नहीं होतीं, जैसे अतिवृष्टि, सूखा, भूकंप, अत्यधिक गर्मी और सर्दी। परंपरा इन्हें आधिदैविक कहती है, अर्थात वे जो दैवी शक्तियों से जुड़ी हैं।\n\nयह दृष्टिकोण विनम्रता सिखाता है। जो हमारे हाथ में है उसकी तैयारी करें, और जो नहीं है उसे धैर्य और श्रद्धा से स्वीकार करें।"
+      },
+      "en": {
+        "title": "Divine perspective",
+        "summary": "Adhidaivika: the suffering and experience that come from nature and divine forces.",
+        "body": "Some events are in nobody’s control: floods, drought, earthquakes, extreme heat and cold. Tradition calls them adhidaivika, connected with divine forces.\n\nThis perspective teaches humility. Prepare for what is in your hands, and meet what is not with patience and faith."
+      }
+    },
+    "courses": [
+      5
+    ],
+    "lessons": [
+      [
+        5,
+        1
+      ]
+    ]
+  },
+  {
+    "slug": "spiritual-perspective",
+    "section": "darshan",
+    "kind": "topic",
+    "parent": "perspectives",
+    "icon": "fas fa-om",
+    "i18n": {
+      "hi": {
+        "title": "आध्यात्मिक दृष्टिकोण",
+        "summary": "आध्यात्मिक: वह दुःख और अनुभव जो अपने ही शरीर और मन के भीतर उठता है।",
+        "body": "आध्यात्मिक दुःख दो प्रकार का माना गया है: शारीरिक, जैसे रोग, और मानसिक, जैसे काम, क्रोध, लोभ, मोह, भय और ईर्ष्या। इनका स्रोत बाहर नहीं, हमारे भीतर है।\n\nसांख्य के अनुसार इसका स्थायी उपाय विवेक है, अर्थात पुरुष (चेतन) और प्रकृति (जड़) के भेद का ज्ञान। जब यह स्पष्ट हो जाता है कि सुख-दुःख प्रकृति के धर्म हैं, तब मन के उतार-चढ़ाव हमें बाँध नहीं पाते।"
+      },
+      "en": {
+        "title": "Spiritual perspective",
+        "summary": "Adhyatmika: the suffering and experience that arise within our own body and mind.",
+        "body": "Suffering from within is of two kinds: of the body, such as illness, and of the mind, such as desire, anger, greed, attachment, fear and jealousy. Its source is not outside but in us.\n\nThe lasting remedy in Samkhya is viveka, the knowledge that Purusha (consciousness) and Prakriti (nature) are different. When it becomes clear that pleasure and pain belong to nature, the ups and downs of the mind no longer bind us."
+      }
+    },
+    "courses": [
+      5
+    ],
+    "lessons": [
+      [
+        5,
+        1
+      ]
+    ]
+  },
+  {
+    "slug": "emotional-perspective",
+    "section": "darshan",
+    "kind": "topic",
+    "icon": "fas fa-heart",
+    "i18n": {
+      "hi": {
+        "title": "भावनात्मक दृष्टिकोण",
+        "summary": "मन को विचलित करने वाले आठ भाव, और उन्हें समझकर शांत होने का मार्ग।",
+        "body": "भावनाएँ शत्रु नहीं हैं। वे बताती हैं कि भीतर क्या चल रहा है। कठिनाई तब होती है जब कोई भाव हमारे निर्णय लेने लगता है।\n\nयहाँ आठ भावों को एक-एक करके समझाया गया है: वे कैसे उठते हैं, कैसे बढ़ते हैं और उनके साथ क्या किया जा सकता है। **Emotional Command** कोर्स में इनका विस्तार से अभ्यास कराया जाता है।\n\n> यदि कोई भाव लंबे समय तक बना रहे, नींद या काम को प्रभावित करे, या स्वयं को हानि पहुँचाने के विचार आएँ, तो तुरंत चिकित्सक या मानसिक स्वास्थ्य विशेषज्ञ से मिलें।"
+      },
+      "en": {
+        "title": "Emotional perspective",
+        "summary": "Eight emotions that disturb the mind, and how understanding them brings calm.",
+        "body": "Emotions are not enemies. They show what is going on inside us. The difficulty begins when an emotion starts making our decisions.\n\nThese pages look at eight emotions one by one: how each arises, how it grows and what we can do with it. The **Emotional Command** course practises them in depth.\n\n> If an emotion lasts for a long time, affects your sleep or work, or brings thoughts of harming yourself, please see a doctor or a mental health professional straight away."
+      }
+    },
+    "courses": [
+      7
+    ],
+    "lessons": [
+      [
+        7,
+        1
+      ]
+    ]
+  },
+  {
+    "slug": "desire",
+    "section": "darshan",
+    "kind": "topic",
+    "parent": "emotional-perspective",
+    "icon": "fas fa-fire",
+    "i18n": {
+      "hi": {
+        "title": "काम",
+        "summary": "इच्छा जीवन को गति देती है, पर अनियंत्रित इच्छा मन को अशांत करती है।",
+        "body": "“काम” का अर्थ केवल यौन इच्छा नहीं है। किसी भी विषय को पाने की तीव्र चाह काम है। भगवद्गीता (2.62) बताती है कि विषयों का बार-बार चिंतन करने से आसक्ति होती है, और आसक्ति से कामना जन्म लेती है।\n\nइसलिए अभ्यास चिंतन के स्तर से शुरू होता है। इच्छा उठे तो उसे दबाएँ नहीं, देखें: यह आवश्यकता है या केवल आदत? थोड़ा रुकने से ही उसकी पकड़ ढीली पड़ने लगती है।"
+      },
+      "en": {
+        "title": "Desire (Kaam)",
+        "summary": "Desire moves life forward, but desire without restraint leaves the mind restless.",
+        "body": "Kaam does not mean only sexual desire. Any strong longing for an object is kaam. The Bhagavad Gita (2.62) explains that dwelling on objects leads to attachment, and that attachment gives rise to desire.\n\nSo the practice begins with what we dwell on. When a desire arises, do not suppress it; look at it. Is it a need or only a habit? Even a short pause begins to loosen its hold."
+      }
+    },
+    "courses": [
+      7
+    ],
+    "lessons": [
+      [
+        7,
+        2
+      ]
+    ]
+  },
+  {
+    "slug": "anger",
+    "section": "darshan",
+    "kind": "topic",
+    "parent": "emotional-perspective",
+    "icon": "fas fa-bolt",
+    "i18n": {
+      "hi": {
+        "title": "क्रोध",
+        "summary": "अधूरी इच्छा अक्सर क्रोध बनती है, और क्रोध सबसे पहले विवेक को ढकता है।",
+        "body": "भगवद्गीता (2.62-63) में एक शृंखला बताई गई है: कामना में बाधा से क्रोध, क्रोध से सम्मोह, सम्मोह से स्मृति का भ्रम और उससे बुद्धि का नाश।\n\nइस शृंखला को आरंभ में रोकना सबसे सरल है। शरीर के संकेत पहचानें, जैसे तेज़ साँस और जकड़े हुए जबड़े। उत्तर देने से पहले कुछ धीमी साँसें लें, और फिर अपने आप से पूछें कि मेरी कौन-सी अपेक्षा पूरी नहीं हुई।"
+      },
+      "en": {
+        "title": "Anger (Krodha)",
+        "summary": "A blocked desire often turns into anger, and anger clouds judgement first.",
+        "body": "The Bhagavad Gita (2.62-63) describes a chain: a blocked desire leads to anger, anger to confusion, confusion to loss of memory, and that to the ruin of judgement.\n\nThe chain is easiest to stop at its beginning. Notice the signs in the body, such as fast breathing and a tight jaw. Take a few slow breaths before you answer, then ask yourself which expectation was not met."
+      }
+    },
+    "courses": [
+      7
+    ],
+    "lessons": [
+      [
+        7,
+        2
+      ]
+    ]
+  },
+  {
+    "slug": "fear",
+    "section": "darshan",
+    "kind": "topic",
+    "parent": "emotional-perspective",
+    "icon": "fas fa-cloud",
+    "i18n": {
+      "hi": {
+        "title": "भय",
+        "summary": "भय सावधान करता है, पर कल्पना से बढ़ा हुआ भय जीवन को छोटा कर देता है।",
+        "body": "भय का एक काम है: वह हमें वास्तविक ख़तरे से बचाता है। कठिनाई उस भय से है जो केवल कल्पना में रहता है, जैसे “यदि ऐसा हो गया तो?”\n\nभय को नाम दें और लिखें कि सबसे बुरा क्या हो सकता है और आप तब क्या करेंगे। अस्पष्ट भय जब स्पष्ट प्रश्न बन जाता है, तो उसका उत्तर भी मिलने लगता है। धीमी, गहरी साँस शरीर को यह संकेत देती है कि इस क्षण आप सुरक्षित हैं।"
+      },
+      "en": {
+        "title": "Fear (Bhaya)",
+        "summary": "Fear keeps us careful, but fear fed by imagination makes life smaller.",
+        "body": "Fear has a job: it protects us from real danger. The difficulty is the fear that lives only in imagination, the “what if?”.\n\nName the fear. Write down the worst that could happen and what you would do then. When a vague fear becomes a clear question, answers begin to appear. Slow, deep breathing tells the body that you are safe at this moment."
+      }
+    },
+    "courses": [
+      7
+    ],
+    "lessons": [
+      [
+        7,
+        5
+      ]
+    ]
+  },
+  {
+    "slug": "attachment",
+    "section": "darshan",
+    "kind": "topic",
+    "parent": "emotional-perspective",
+    "icon": "fas fa-link",
+    "i18n": {
+      "hi": {
+        "title": "मोह",
+        "summary": "प्रेम जोड़ता है, मोह बाँधता है। दोनों का अंतर समझना ही मुक्ति का आरंभ है।",
+        "body": "मोह वह स्थिति है जिसमें हम किसी व्यक्ति, वस्तु या विचार को वैसा नहीं देख पाते जैसा वह है। लगता है कि उसके बिना हम अधूरे हैं।\n\nप्रेम दूसरे का भला चाहता है, जबकि मोह उसे खोने से डरता है। मोह छोड़ने का अर्थ संबंध छोड़ना नहीं है। इसका अर्थ है यह स्वीकार करना कि हर वस्तु और संबंध बदलता है, और फिर भी पूरे मन से अपना कर्तव्य निभाना।"
+      },
+      "en": {
+        "title": "Attachment (Moha)",
+        "summary": "Love connects, attachment binds. Freedom begins with seeing the difference.",
+        "body": "Moha is a state in which we cannot see a person, a thing or an idea as it really is. We feel incomplete without it.\n\nLove wants the good of the other; attachment is afraid of losing them. Letting go of attachment does not mean leaving a relationship. It means accepting that every thing and every relationship changes, and still doing our part wholeheartedly."
+      }
+    },
+    "courses": [
+      7
+    ],
+    "lessons": [
+      [
+        7,
+        3
+      ]
+    ]
+  },
+  {
+    "slug": "ego",
+    "section": "darshan",
+    "kind": "topic",
+    "parent": "emotional-perspective",
+    "icon": "fas fa-crown",
+    "i18n": {
+      "hi": {
+        "title": "अहंकार",
+        "summary": "“मैं” और “मेरा” का भाव। सांख्य में यह सृष्टि के विकास का एक तत्त्व भी है।",
+        "body": "सांख्य में अहंकार केवल घमंड नहीं है। यह वह तत्त्व है जो बुद्धि से उत्पन्न होता है और हर अनुभव पर “मैं” और “मेरा” की छाप लगाता है।\n\nसामान्य जीवन में यही भाव तुलना, आहत होने और अपनी भूल न मानने में दिखता है। एक सरल अभ्यास है: दिन में एक बार किसी की बात बिना बीच में बोले पूरी सुनें, और जहाँ भूल हो वहाँ सीधे कहें, “मुझसे गलती हुई।”"
+      },
+      "en": {
+        "title": "Ego (Ahankar)",
+        "summary": "The sense of “I” and “mine”. In Samkhya it is also a principle in the unfolding of creation.",
+        "body": "In Samkhya, ahankar is more than pride. It is the principle that arises from buddhi (intellect) and puts the stamp of “I” and “mine” on every experience.\n\nIn daily life it shows in comparison, in feeling hurt and in not admitting a mistake. A simple practice: once a day, listen to someone to the end without interrupting, and where you were wrong, say plainly, “That was my mistake.”"
+      }
+    },
+    "courses": [
+      7
+    ],
+    "lessons": [
+      [
+        7,
+        7
+      ],
+      [
+        7,
+        14
+      ]
+    ]
+  },
+  {
+    "slug": "greed",
+    "section": "darshan",
+    "kind": "topic",
+    "parent": "emotional-perspective",
+    "icon": "fas fa-coins",
+    "i18n": {
+      "hi": {
+        "title": "लोभ",
+        "summary": "आवश्यकता की सीमा होती है, लोभ की नहीं।",
+        "body": "आवश्यकता पूरी होने पर शांत हो जाती है। लोभ पूरा होने पर और बढ़ता है। यही दोनों का अंतर है।\n\nकुछ लेने या ख़रीदने से पहले पूछें: क्या इससे मेरी कोई वास्तविक आवश्यकता पूरी होगी? जो है उसके लिए कृतज्ञता और उसका एक भाग बाँटने की आदत, लोभ को धीरे-धीरे कम करती है। योगसूत्र में इसी को संतोष और अपरिग्रह कहा गया है।"
+      },
+      "en": {
+        "title": "Greed (Lobha)",
+        "summary": "A need has a limit. Greed does not.",
+        "body": "A need grows quiet once it is met. Greed grows larger. That is the difference between them.\n\nBefore you take or buy something, ask: does this meet a real need? Gratitude for what is there, and the habit of sharing part of it, slowly weaken greed. The Yoga Sutras call this contentment (santosha) and non-hoarding (aparigraha)."
+      }
+    },
+    "courses": [
+      7
+    ],
+    "lessons": [
+      [
+        7,
+        8
+      ]
+    ]
+  },
+  {
+    "slug": "jealousy",
+    "section": "darshan",
+    "kind": "topic",
+    "parent": "emotional-perspective",
+    "icon": "fas fa-balance-scale",
+    "i18n": {
+      "hi": {
+        "title": "ईर्ष्या",
+        "summary": "ईर्ष्या दूसरे के सुख को अपनी कमी की तरह दिखाती है।",
+        "body": "ईर्ष्या तुलना से जन्म लेती है। दूसरे के पास जो है उसे देखकर मन कहता है कि मुझसे कुछ छिन गया, जबकि वास्तव में कुछ छिना नहीं होता।\n\nयोगसूत्र (1.33) इसका उपाय बताता है: सुखी व्यक्ति के प्रति मैत्री का भाव। जिससे ईर्ष्या हो, उसकी किसी एक अच्छी बात की सच्ची प्रशंसा करें। फिर देखें कि वह भाव आपकी किस इच्छा की ओर संकेत कर रहा है, और उस दिशा में एक छोटा कदम उठाएँ।"
+      },
+      "en": {
+        "title": "Jealousy (Irshya)",
+        "summary": "Jealousy makes another person’s happiness look like our own loss.",
+        "body": "Jealousy is born of comparison. Seeing what someone else has, the mind says that something was taken from us, when nothing was.\n\nThe Yoga Sutras (1.33) offer a remedy: friendliness towards those who are happy. Sincerely praise one good quality of the person you envy. Then notice which wish of your own the feeling points to, and take one small step towards it."
+      }
+    },
+    "courses": [
+      7
+    ],
+    "lessons": [
+      [
+        7,
+        4
+      ]
+    ]
+  },
+  {
+    "slug": "addiction",
+    "section": "darshan",
+    "kind": "topic",
+    "parent": "emotional-perspective",
+    "icon": "fas fa-ban",
+    "i18n": {
+      "hi": {
+        "title": "नशा",
+        "summary": "नशा पहले राहत देता है, फिर स्वतंत्रता छीन लेता है।",
+        "body": "नशा केवल शराब, तंबाकू या ड्रग्स का नहीं होता। जिस आदत के बिना मन बेचैन हो जाए और जो हानि जानते हुए भी न छूटे, वह नशे का रूप ले सकती है।\n\nअक्सर उसके पीछे कोई पीड़ा, अकेलापन या खालीपन होता है। इसलिए केवल रोकना पर्याप्त नहीं है। दिनचर्या, साधना, परिवार का साथ और उचित चिकित्सा, सभी की भूमिका है।\n\n> शराब या किसी दवा का नियमित सेवन अचानक बंद करना ख़तरनाक हो सकता है। छोड़ने से पहले चिकित्सक से सलाह लें।"
+      },
+      "en": {
+        "title": "Addiction (Nasha)",
+        "summary": "Addiction first brings relief, then takes away freedom.",
+        "body": "Addiction is not only to alcohol, tobacco or drugs. A habit without which the mind becomes restless, and which continues although we know it harms us, can become an addiction.\n\nOften there is pain, loneliness or emptiness behind it, so stopping alone is not enough. Daily routine, spiritual practice, the support of family and proper medical care all have a part.\n\n> Suddenly stopping regular use of alcohol or some medicines can be dangerous. Ask a doctor before you stop."
+      }
+    },
+    "courses": [
+      7
+    ],
+    "lessons": [
+      [
+        7,
+        6
+      ]
+    ]
+  },
+  {
+    "slug": "three-bodies",
+    "section": "darshan",
+    "kind": "topic",
+    "icon": "fas fa-user",
+    "i18n": {
+      "hi": {
+        "title": "तीन शरीर",
+        "summary": "स्थूल, सूक्ष्म और कारण: मनुष्य केवल दिखाई देने वाला शरीर नहीं है।",
+        "body": "भारतीय दर्शन मनुष्य को तीन स्तरों पर देखता है:\n\n- **स्थूल शरीर**: जो दिखाई देता है और भोजन से पलता है।\n- **सूक्ष्म शरीर**: मन, बुद्धि, अहंकार और इंद्रियों की शक्तियाँ।\n- **कारण शरीर**: वह बीज अवस्था जिससे बाकी दोनों प्रकट होते हैं।\n\nआत्मा या पुरुष इन तीनों का साक्षी है और इनसे अलग है। सांख्य मुख्य रूप से स्थूल और सूक्ष्म शरीर की चर्चा करता है। तीन शरीरों का यह विभाजन वेदांत में मिलता है।"
+      },
+      "en": {
+        "title": "Three bodies",
+        "summary": "Gross, subtle and causal: a human being is more than the visible body.",
+        "body": "Indian philosophy looks at a human being on three levels:\n\n- **Gross body (sthool sharir)**: what we can see, nourished by food.\n- **Subtle body (sukshma sharir)**: mind, intellect, ego and the powers of the senses.\n- **Causal body (karan sharir)**: the seed state from which the other two appear.\n\nThe self, atman or Purusha, is the witness of all three and is separate from them. Samkhya mainly discusses the gross and the subtle body. The division into three bodies is found in Vedanta."
+      }
+    },
+    "courses": [
+      5
+    ]
+  },
+  {
+    "slug": "sthool-sharir",
+    "section": "darshan",
+    "kind": "topic",
+    "parent": "three-bodies",
+    "icon": "fas fa-child",
+    "i18n": {
+      "hi": {
+        "title": "स्थूल शरीर",
+        "summary": "पंचमहाभूतों से बना, दिखाई देने वाला शरीर।",
+        "body": "स्थूल शरीर पृथ्वी, जल, अग्नि, वायु और आकाश, इन पाँच महाभूतों से बना है। यह जन्म लेता है, बढ़ता है, बदलता है और एक दिन नष्ट हो जाता है। तैत्तिरीय उपनिषद इसे अन्नमय कोश कहता है, क्योंकि यह अन्न से बनता और पलता है।\n\nशरीर साधना का पहला साधन है। इसलिए उचित आहार, विहार और विश्राम को भी साधना का अंग माना गया है।"
+      },
+      "en": {
+        "title": "Gross body (Sthool Sharir)",
+        "summary": "The visible body, made of the five elements.",
+        "body": "The gross body is made of the five elements: earth, water, fire, air and space. It is born, grows, changes and one day perishes. The Taittiriya Upanishad calls it annamaya kosha, the sheath made of food, because food builds and sustains it.\n\nThe body is the first instrument of practice. That is why right food, activity and rest are considered part of spiritual practice too."
+      }
+    }
+  },
+  {
+    "slug": "sukshma-sharir",
+    "section": "darshan",
+    "kind": "topic",
+    "parent": "three-bodies",
+    "icon": "fas fa-wind",
+    "i18n": {
+      "hi": {
+        "title": "सूक्ष्म शरीर",
+        "summary": "मन, बुद्धि, अहंकार, इंद्रियों और तन्मात्राओं से बना शरीर, जो स्थूल शरीर के साथ नष्ट नहीं होता।",
+        "body": "सांख्य के अनुसार सूक्ष्म या लिंग शरीर अठारह तत्त्वों से बना है:\n\n- बुद्धि, अहंकार और मन\n- पाँच ज्ञानेंद्रियाँ और पाँच कर्मेंद्रियाँ\n- पाँच तन्मात्राएँ\n\nसांख्यकारिका (39-42) बताती है कि स्थूल शरीर नष्ट हो जाता है, पर सूक्ष्म शरीर धर्म-अधर्म आदि भावों के संस्कार लिए एक शरीर से दूसरे शरीर में जाता है, जैसे एक नट अलग-अलग भूमिकाएँ निभाता है।\n\nनीचे दिए गए पाठ इन्हीं कारिकाओं को विस्तार से समझाते हैं।"
+      },
+      "en": {
+        "title": "Subtle body (Sukshma Sharir)",
+        "summary": "The body of mind, intellect, ego, senses and subtle elements, which does not perish with the gross body.",
+        "body": "According to Samkhya the subtle body, or linga sharir, has eighteen parts:\n\n- intellect, ego and mind\n- the five senses of knowledge and the five organs of action\n- the five subtle elements (tanmatras)\n\nThe Samkhyakarika (39-42) says that the gross body perishes, while the subtle body carries the impressions of virtue, vice and other dispositions from one body to the next, as an actor plays different roles.\n\nThe lessons below explain these verses in detail."
+      }
+    },
+    "courses": [
+      5
+    ],
+    "lessons": [
+      [
+        5,
+        34
+      ],
+      [
+        5,
+        35
+      ],
+      [
+        5,
+        37
+      ]
+    ]
+  },
+  {
+    "slug": "karan-sharir",
+    "section": "darshan",
+    "kind": "topic",
+    "parent": "three-bodies",
+    "icon": "fas fa-seedling",
+    "i18n": {
+      "hi": {
+        "title": "कारण शरीर",
+        "summary": "बीज अवस्था, जिससे सूक्ष्म और स्थूल शरीर प्रकट होते हैं।",
+        "body": "वेदांत में कारण शरीर को अविद्या का बीज रूप माना गया है। जैसे बीज में पूरा वृक्ष छिपा रहता है, वैसे ही इसमें हमारे संस्कार अव्यक्त रूप में रहते हैं।\n\nगहरी नींद में स्थूल शरीर और मन, दोनों शांत हो जाते हैं। फिर भी जागने पर हम कहते हैं, “मैं सुख से सोया।” परंपरा इस अनुभव को कारण शरीर से जोड़ती है। आत्मा इससे भी परे है।"
+      },
+      "en": {
+        "title": "Causal body (Karan Sharir)",
+        "summary": "The seed state from which the subtle and gross bodies appear.",
+        "body": "Vedanta describes the causal body as ignorance (avidya) in seed form. As a whole tree lies hidden in a seed, our impressions rest here unmanifest.\n\nIn deep sleep both the gross body and the mind become quiet. Yet on waking we say, “I slept happily.” Tradition connects this experience with the causal body. The self is beyond even this."
+      }
+    }
+  }
+]

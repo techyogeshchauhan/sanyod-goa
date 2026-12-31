@@ -165,7 +165,7 @@ export interface StoredFile {
 }
 ```
 
-**Hindi and English texts:** `books`, `courses`, `courseVideos`, `events`, `doctors` (and each entry of `doctors.categories`) have an optional `i18n: { hi: { title, … }, en: { title, … } }`. The plain fields always hold a text (English, else Hindi). See `shared/utils/i18n.ts`, `models/i18n.ts` and [D-33](14-open-questions-and-decisions.md#3-decisions-log).
+**Hindi and English texts:** `topics`, `articles`, `books`, `courses`, `courseVideos`, `events`, `doctors` (and each entry of `doctors.categories`) have an optional `i18n: { hi: { title, … }, en: { title, … } }`. The plain fields always hold a text (English, else Hindi). See `shared/utils/i18n.ts`, `models/i18n.ts` and [D-33](14-open-questions-and-decisions.md#3-decisions-log).
 
 ### B.4 Collections
 
@@ -249,6 +249,32 @@ Indexes: `{ email: 1 }` unique, `{ legacyId: 1 }` unique sparse.
 | `isPublished` | boolean | |
 
 Index: `{ course: 1, sortOrder: 1 }`.
+
+#### `topics` (Darshan and Health, [D-34](14-open-questions-and-decisions.md#3-decisions-log))
+
+| Field | Type | Rules |
+| --- | --- | --- |
+| `section` | `'darshan' \| 'health'` | required |
+| `kind` | `'topic' \| 'series' \| 'teacher'` | default `topic` |
+| `parent` | ObjectId → topics \| null | a top-level topic of the same section (two levels only) |
+| `slug` | string | unique in both sections; `doctors` is refused (`/health/doctors/…`) |
+| `title`, `summary`, `body` | string | `body` has simple formatting |
+| `icon`, `image` | string | the icon (one of `TOPIC_ICONS`) is shown when there is no picture |
+| `lessons` | ObjectId[] → courseVideos | only titles are public |
+| `isPublished`, `sortOrder` | | drafts by default |
+
+`courses.topics` (ObjectId[] → topics) puts a course on topic pages.
+
+#### `articles`
+
+| Field | Type | Rules |
+| --- | --- | --- |
+| `kind` | `'article' \| 'video' \| 'audio'` | |
+| `topics` | ObjectId[] → topics | at least one |
+| `slug`, `title`, `summary`, `body` | string | `slug` is unique |
+| `youtubeId` | string | videos only; everyone can watch it. Paid videos belong in `courseVideos` |
+| `audio`, `image` | string | public storage keys |
+| `isPublished`, `sortOrder` | | drafts by default |
 
 #### `payments`
 

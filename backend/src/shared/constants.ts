@@ -21,6 +21,18 @@ export const ITEM_TYPES = ['book_pdf', 'book_hardcopy', 'course'] as const;
 export const ENTITLEMENT_TYPES = ['book_pdf', 'course'] as const;
 export const DOCTOR_CATEGORIES = ['physical', 'mental', 'chronical'] as const;
 export const EVENT_CATEGORIES = ['retreat', 'seminar', 'online'] as const;
+/** Parts of the site that are built from topics (admin: "Darshan & Health topics"). */
+export const TOPIC_SECTIONS = ['darshan', 'health'] as const;
+/** topic: a subject; series: a series of teachings; teacher: a person's page with their teachings. */
+export const TOPIC_KINDS = ['topic', 'series', 'teacher'] as const;
+export const ARTICLE_KINDS = ['article', 'video', 'audio'] as const;
+/** Icons (Font Awesome) a topic without a picture can use. */
+export const TOPIC_ICONS = [
+  'fas fa-om', 'fas fa-spa', 'fas fa-dharmachakra', 'fas fa-praying-hands', 'fas fa-book-open', 'fas fa-scroll', 'fas fa-user', 'fas fa-users',
+  'fas fa-sun', 'fas fa-moon', 'fas fa-fire', 'fas fa-bolt', 'fas fa-wind', 'fas fa-tint', 'fas fa-seedling', 'fas fa-leaf', 'fas fa-mountain', 'fas fa-globe-asia',
+  'fas fa-heart', 'fas fa-heartbeat', 'fas fa-brain', 'fas fa-eye', 'fas fa-child', 'fas fa-running', 'fas fa-utensils', 'fas fa-mortar-pestle', 'fas fa-stethoscope',
+  'fas fa-balance-scale', 'fas fa-crown', 'fas fa-coins', 'fas fa-link', 'fas fa-ghost', 'fas fa-ban', 'fas fa-cloud', 'fas fa-star', 'fas fa-lightbulb',
+] as const;
 export const PREFERRED_TIMES = ['morning', 'afternoon', 'evening', 'any'] as const;
 export const CONSULTATION_STATUSES = ['pending', 'confirmed', 'completed', 'cancelled'] as const;
 /** How long a course stays open, counted from the approval of the payment. Book PDFs have no end date. */

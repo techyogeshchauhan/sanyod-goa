@@ -16,7 +16,8 @@
     "migrate:mysql": "tsx src/scripts/migrate-mysql.ts",
     "security:remediate-passwords": "tsx src/scripts/remediate-legacy-passwords.ts",
     "import:legacy": "tsx src/scripts/import-legacy-files.ts",
-    "seed": "tsx src/scripts/seed.ts"
+    "seed": "tsx src/scripts/seed.ts",
+    "seed:topics": "tsx src/scripts/seed-topics.ts"
   },
   "engines": {
     "node": ">=20"
