@@ -11,7 +11,8 @@ import { User } from '../models/User';
 import { ORDER_NUMBER_PREFIX } from '../shared/constants';
 import type { CreatePaymentInput } from '../shared/schemas/purchases';
 import type { SessionAdmin, SessionUser } from '../shared/types/auth';
-import type { BookPurchaseStatus, CoursePurchaseStatus, ItemType, OrderStatus } from '../shared/types/catalog';
+import type { BookPurchaseStatus, CoursePurchaseStatus, ItemType, OrderStatus, PaymentStatus } from '../shared/types/catalog';
+import { courseAccessEnd } from '../shared/utils/dates';
 import { formatRupees } from '../shared/utils/text';
 import { AppError, badRequest, conflict, notFound } from '../utils/errors';
 import { sendMailBriefly, sendMailInBackground } from './email/mailer';
@@ -67,7 +68,9 @@ export async function createPayment(
   const { item, title, amount } = await priceItem(input.itemType, input.itemSlug);
 
   // Block a second purchase while one is pending or after it was approved (PHP disabled the buttons).
-  const existing = await Payment.findOne({ user: user.id, itemType: input.itemType, item, status: { $in: ['pending', 'approved'] } });
+  // Course access ends after a year, so for courses the access decides (below), not an old approved payment.
+  const blocking: PaymentStatus[] = input.itemType === 'course' ? ['pending'] : ['pending', 'approved'];
+  const existing = await Payment.findOne({ user: user.id, itemType: input.itemType, item, status: { $in: blocking } });
   if (existing) {
     throw conflict(
       existing.status === 'approved' ? 'ALREADY_PURCHASED' : 'PAYMENT_PENDING',
@@ -80,6 +83,9 @@ export async function createPayment(
   // Access granted another way (approved hard copy, or a manual grant by the admin).
   if (input.itemType !== 'book_hardcopy' && (await hasEntitlement(user.id, input.itemType, item))) {
     throw conflict('ALREADY_PURCHASED', 'You already have access to this item.');
+  }
+  if (input.itemType === 'course') {
+    await Payment.updateMany({ user: user.id, itemType: 'course', item, status: 'approved' }, { $unset: { activePurchaseKey: '' } });
   }
 
   const settings = await getSettingsCached();
@@ -187,12 +193,15 @@ export async function bookPurchaseStatus(userId: string, bookId: Types.ObjectId 
 }
 
 export async function coursePurchaseStatus(userId: string, courseId: Types.ObjectId | string): Promise<CoursePurchaseStatus> {
-  const [latest, access] = await Promise.all([
+  const [latest, grant] = await Promise.all([
     Payment.findOne({ user: userId, item: courseId, itemType: 'course' }).sort({ createdAt: -1 }),
-    hasEntitlement(userId, 'course', courseId),
+    Entitlement.findOne({ user: userId, item: courseId, itemType: 'course' }),
   ]);
-  return { status: access ? 'approved' : (latest?.status ?? null), canWatch: access };
+  const canWatch = grant != null && !hasEnded(grant);
+  return { status: canWatch ? 'approved' : (latest?.status ?? null), canWatch, expiresAt: grant?.expiresAt?.toISOString() ?? null };
 }
+
+export const hasEnded = (grant: { expiresAt?: Date | null }) => grant.expiresAt != null && grant.expiresAt <= new Date();
 
 export async function hasEntitlement(userId: string, itemType: 'book_pdf' | 'course', item: Types.ObjectId | string): Promise<boolean> {
   const found = await Entitlement.exists({
@@ -207,28 +216,44 @@ export async function hasEntitlement(userId: string, itemType: 'book_pdf' | 'cou
 // ---- Admin review ------------------------------------------------------------
 
 /** What a purchase unlocks: an approved hard copy also unlocks the PDF (D-06). */
-const unlocks = (payment: PaymentDoc) => (payment.itemType === 'course' ? 'course' : 'book_pdf');
+const unlocks = (payment: PaymentDoc): 'course' | 'book_pdf' => (payment.itemType === 'course' ? 'course' : 'book_pdf');
 
-async function grantFor(payment: PaymentDoc) {
+/**
+ * Opens what an approved payment bought: a course for one year, a book PDF without an end date.
+ * Access with an end date that exists already is renewed: from now if it is over, otherwise by another year.
+ */
+export async function grantAccess(payment: PaymentDoc) {
+  const now = new Date();
   const itemType = unlocks(payment);
-  await Entitlement.updateOne(
-    { user: payment.user, itemType, item: payment.item },
-    { $setOnInsert: { user: payment.user, itemType, item: payment.item, payment: payment._id, grantedAt: new Date(), expiresAt: null } },
-    { upsert: true },
-  );
+  const key = { user: payment.user, itemType, item: payment.item };
+  const expiresAt = itemType === 'course' ? courseAccessEnd(now) : null;
+  const { upsertedCount } = await Entitlement.updateOne(key, { $setOnInsert: { ...key, payment: payment._id, grantedAt: now, expiresAt } }, { upsert: true });
+  const grant = await Entitlement.findOne(key).orFail();
+  if (!upsertedCount && grant.expiresAt) {
+    if (hasEnded(grant)) Object.assign(grant, { grantedAt: now, expiresAt });
+    else grant.expiresAt = courseAccessEnd(grant.expiresAt);
+    grant.payment = payment._id;
+    await grant.save();
+  }
+  return grant;
 }
 
 /** Removes the access a payment gave, unless another approved payment of the user also covers it. */
 async function withdrawAccess(payment: PaymentDoc) {
-  const other = await Payment.findOne({
+  const grant = await Entitlement.findOne({ payment: payment._id });
+  if (!grant) return;
+  const others = await Payment.find({
     _id: { $ne: payment._id },
     user: payment.user,
     item: payment.item,
     itemType: { $in: unlocks(payment) === 'course' ? ['course'] : ['book_pdf', 'book_hardcopy'] },
     status: 'approved',
-  });
-  if (other) await Entitlement.updateOne({ payment: payment._id }, { $set: { payment: other._id } });
-  else await Entitlement.deleteMany({ payment: payment._id });
+  }).sort({ reviewedAt: -1 });
+  // Access with an end date: only a payment whose own year is still running counts.
+  const endOf = (p: PaymentDoc) => (grant.expiresAt ? courseAccessEnd(p.reviewedAt ?? new Date(0)) : null);
+  const other = others.find((p) => !hasEnded({ expiresAt: endOf(p) }));
+  if (other) await Entitlement.updateOne({ _id: grant._id }, { $set: { payment: other._id, expiresAt: endOf(other) } });
+  else await grant.deleteOne();
 }
 
 async function itemTitle(payment: PaymentDoc): Promise<string> {
@@ -254,7 +279,7 @@ export async function approvePayment(paymentId: string, admin: SessionAdmin): Pr
     }
     throw err;
   }
-  await grantFor(payment);
+  const grant = await grantAccess(payment);
   if (payment.order) {
     await Order.updateOne(
       { _id: payment.order, status: { $in: ['pending', 'cancelled'] } },
@@ -264,7 +289,7 @@ export async function approvePayment(paymentId: string, admin: SessionAdmin): Pr
   const user = await User.findById(payment.user, 'name email');
   if (user) {
     sendMailInBackground(
-      paymentApprovedEmail({ to: user.email, name: user.name, kind: payment.itemType, title: await itemTitle(payment), orderNumber: payment.orderNumber }),
+      paymentApprovedEmail({ to: user.email, name: user.name, kind: payment.itemType, title: await itemTitle(payment), orderNumber: payment.orderNumber, accessUntil: grant.expiresAt }),
     );
   }
   return payment;

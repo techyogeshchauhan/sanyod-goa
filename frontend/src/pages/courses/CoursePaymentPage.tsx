@@ -128,9 +128,9 @@ export default function CoursePaymentPage() {
               </div>
               <h3 className="h6 mt-4 mb-3">What you'll get</h3>
               <ul className="check-list small">
-                <li>Full lifetime access to all {course.videoCount} videos</li>
+                <li>1 year of access to all {course.videoCount} videos, from the day your payment is approved</li>
                 <li>Downloadable resources</li>
-                <li>Certificate of completion</li>
+                {course.hasCertificate && <li>Certificate of completion</li>}
                 <li>Q&amp;A support from instructors</li>
               </ul>
             </div>

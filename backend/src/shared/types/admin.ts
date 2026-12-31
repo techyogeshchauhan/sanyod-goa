@@ -210,7 +210,7 @@ export interface AdminUser {
 
 export interface AdminUserDetail extends AdminUser {
   purchases: AdminPayment[];
-  entitlements: { id: string; itemType: 'book_pdf' | 'course'; itemId: string; itemTitle: string; grantedAt: string }[];
+  entitlements: { id: string; itemType: 'book_pdf' | 'course'; itemId: string; itemTitle: string; grantedAt: string; expiresAt: string | null }[];
   consultations: number;
   bookings: number;
 }

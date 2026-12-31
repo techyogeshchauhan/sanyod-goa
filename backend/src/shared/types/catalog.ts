@@ -128,7 +128,10 @@ export interface LibraryBook extends BookDetail {
 
 export interface LibraryCourse extends CourseSummary {
   purchasedAt: string;
+  /** End of the access; null = no end date. */
   expiresAt: string | null;
+  /** The access is over; the course can be bought again. */
+  hasEnded: boolean;
 }
 
 // ---- Courses ---------------------------------------------------------------
@@ -140,6 +143,8 @@ export interface CourseDetail extends CourseSummary {
 export interface CoursePurchaseStatus {
   status: PaymentStatus | null;
   canWatch: boolean;
+  /** End of the access (in the past once it is over); null = no access yet, or no end date. */
+  expiresAt: string | null;
 }
 
 export interface CourseDetailResponse {

@@ -14,7 +14,7 @@ const WHY: { icon: string; title: string; text: string; tone: Tone }[] = [
   { icon: 'fab fa-whatsapp', title: 'Community', text: 'Active WhatsApp groups for support', tone: 'sky' },
   { icon: 'fas fa-clock', title: '1 Year Access', text: 'Learn anytime for a full year', tone: 'rose' },
   { icon: 'fas fa-file-alt', title: 'Notes & Quizzes', text: 'Comprehensive study materials', tone: 'indigo' },
-  { icon: 'fas fa-certificate', title: 'Certification', text: 'Get certified upon completion', tone: 'saffron' },
+  { icon: 'fas fa-certificate', title: 'Certification', text: 'On selected courses, upon completion', tone: 'saffron' },
   { icon: 'fas fa-comments', title: 'Live Q&A', text: 'Interactive sessions with experts', tone: 'sage' },
 ];
 
@@ -59,6 +59,9 @@ function RotatingWord({ words, interval = 2200 }: { words: string[]; interval?: 
 }
 
 export default function HomeContent({ courses, loggedIn }: { courses?: HomeCourses; loggedIn: boolean }) {
+  // Certificates are set per course in the admin panel; without any, the site doesn't promise one.
+  const certificates = [...(courses?.newArrivals ?? []), ...(courses?.popular ?? [])].some((c) => c.hasCertificate);
+  const why = WHY.filter((f) => certificates || f.title !== 'Certification');
   return (
     <>
       {/* Hero */}
@@ -113,8 +116,8 @@ export default function HomeContent({ courses, loggedIn }: { courses?: HomeCours
 
       {/* Why SANYOD */}
       <Section tone="alt" eyebrow="Why SANYOD" title="Everything you need to learn with joy" lead="Discover the advantages of learning with us.">
-        <div className="row g-3 g-sm-4 grid-compact">
-          {WHY.map((f) => (
+        <div className="row g-3 g-sm-4 grid-compact justify-content-center">
+          {why.map((f) => (
             <div className="col-6 col-lg-3" key={f.title}>
               <FeatureCard icon={f.icon} title={f.title} text={f.text} tone={f.tone} />
             </div>

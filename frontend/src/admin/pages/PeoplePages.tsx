@@ -14,7 +14,7 @@ import type {
   AdminUserDetail,
   AuditEntry,
 } from '@shared/types/admin';
-import { dateTime, rupees } from '@/utils/format';
+import { dateTime, rupees, shortDate } from '@/utils/format';
 import { adminApi, toFormData } from '../api';
 import { useAdminAuth } from '../AdminAuth';
 import {
@@ -185,7 +185,7 @@ export function UserDetailPage() {
                 <li key={g.id} className="list-group-item d-flex justify-content-between align-items-center px-0">
                   <span>
                     {g.itemTitle}
-                    <div className="small text-muted">{g.itemType === 'course' ? 'Course' : 'Book PDF'} · {dateTime(g.grantedAt)}</div>
+                    <div className="small text-muted">{g.itemType === 'course' ? 'Course' : 'Book PDF'} · {dateTime(g.grantedAt)}{g.expiresAt && ` · ${new Date(g.expiresAt) < new Date() ? 'ended' : 'until'} ${shortDate(g.expiresAt)}`}</div>
                   </span>
                   <button className="btn btn-sm btn-outline-danger" title="Remove access" onClick={() => revoke(g.id, g.itemTitle)}>
                     <i className="fas fa-times"></i>
@@ -271,7 +271,7 @@ function GrantModal({ userId, onClose }: { userId: string; onClose: () => void }
         </>
       }
     >
-      <p className="small text-muted">For a payment received outside the website, or a gift. It is recorded as a ₹0 approved order.</p>
+      <p className="small text-muted">For a payment received outside the website, or a gift. It is recorded as a ₹0 approved order. A course is open for 1 year, a book PDF without an end date.</p>
       <label className="form-label fw-semibold">Type</label>
       <select className="form-select mb-3" value={itemType} onChange={(e) => { setItemType(e.target.value as 'course' | 'book_pdf'); setItemId(''); }}>
         <option value="course">Course</option>

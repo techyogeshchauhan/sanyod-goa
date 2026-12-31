@@ -22,7 +22,7 @@ export default function CoursesPage() {
   const { data: owned } = useQuery({ queryKey: ['library', 'courses'], queryFn: libraryApi.courses, enabled: Boolean(user) });
   const { data: payments } = useQuery({ queryKey: ['payments'], queryFn: paymentsApi.mine, enabled: Boolean(user) });
 
-  const ownedIds = useMemo(() => new Set(owned?.map((c) => c.id)), [owned]);
+  const ownedIds = useMemo(() => new Set(owned?.filter((c) => !c.hasEnded).map((c) => c.id)), [owned]);
   const pendingSlugs = useMemo(
     () => new Set(payments?.filter((p) => p.itemType === 'course' && p.status === 'pending').map((p) => p.itemSlug)),
     [payments],
@@ -48,7 +48,7 @@ export default function CoursesPage() {
         crumbs={[{ label: 'Courses' }]}
         eyebrow="Courses"
         title="Learn at your own pace"
-        lead="Video courses on Sankhya, Yoga, health and emotional balance, taught in Hindi with lifetime access."
+        lead="Video courses on Sankhya, Yoga, health and emotional balance, taught in Hindi. Each course is yours to watch for 1 year."
         actions={
           user ? (
             <Link to="/my-courses" className="btn btn-light">

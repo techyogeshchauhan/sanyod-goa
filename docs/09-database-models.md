@@ -289,7 +289,7 @@ Indexes: `{ user: 1, itemType: 1, item: 1, createdAt: -1 }`, `{ status: 1, creat
 | `item` | ObjectId | Book or Course |
 | `payment` | ObjectId | the approved payment that granted it |
 | `grantedAt` | Date | |
-| `expiresAt` | Date \| null | null = lifetime (the home page says "1 Year Access" while course pages say "Lifetime Access": **decision needed**) |
+| `expiresAt` | Date \| null | courses: the end of the same date one year after the approval (`courseAccessEnd`, Q5); null = no end date (book PDFs, purchases imported from the old site) |
 
 Unique index `{ user: 1, itemType: 1, item: 1 }`. Created when an admin approves a payment. An approved **hard-copy** purchase also grants `book_pdf` access (the current code treats either as purchased: 🔎 confirm).
 

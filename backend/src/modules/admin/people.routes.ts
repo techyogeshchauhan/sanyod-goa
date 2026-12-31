@@ -36,7 +36,7 @@ import type {
   AdminUserDetail,
   AuditEntry,
 } from '../../shared/types/admin';
-import { generateOrderNumber } from '../../services/purchases';
+import { generateOrderNumber, grantAccess, hasEnded } from '../../services/purchases';
 import { deleteStored, publicUrl, saveUpload } from '../../services/storage';
 import { asyncHandler } from '../../utils/asyncHandler';
 import { AppError, badRequest, conflict, notFound } from '../../utils/errors';
@@ -105,6 +105,7 @@ peopleRouter.get(
         itemId: String(g.item),
         itemTitle: titles.get(String(g.item)) ?? '(deleted item)',
         grantedAt: iso(g.grantedAt) ?? '',
+        expiresAt: iso(g.expiresAt),
       })),
       consultations,
       bookings,
@@ -139,7 +140,7 @@ peopleRouter.post(
     if (!user || !item) throw notFound('User or item not found');
     // A manual grant has no payment of its own: record a zero-amount approved payment for the history.
     const existing = await Entitlement.findOne({ user: userId, itemType, item: itemId });
-    if (existing) throw conflict('ALREADY_GRANTED', 'This user already has access to this item.');
+    if (existing && !hasEnded(existing)) throw conflict('ALREADY_GRANTED', 'This user already has access to this item.');
     const payment = await Payment.create({
       user: userId,
       itemType,
@@ -153,7 +154,7 @@ peopleRouter.post(
       reviewedBy: sessionAdmin(req).id,
       reviewedAt: new Date(),
     });
-    const grant = await Entitlement.create({ user: userId, itemType, item: itemId, payment: payment._id, grantedAt: new Date(), expiresAt: null });
+    const grant = await grantAccess(payment);
     await audit(req, 'entitlement.grant', 'Entitlement', grant._id, { userId, itemType, itemId });
     res.status(201).json({ data: { id: String(grant._id) } });
   }),
@@ -168,7 +169,11 @@ peopleRouter.delete(
     // Keep the payment record consistent with the removed access, otherwise the user would still
     // show as "purchased" and be refused a new purchase (ALREADY_PURCHASED).
     // Not only grant.payment: access that began with a hard copy may also have been bought as a PDF.
-    const payments = await Payment.find({ user: grant.user, item: grant.item, itemType: grant.itemType, status: 'approved' });
+    // For a course only the payment of this year: earlier years were used and stay in the sales records.
+    const payments = await Payment.find({
+      ...(grant.itemType === 'course' ? { _id: grant.payment } : { user: grant.user, item: grant.item, itemType: grant.itemType }),
+      status: 'approved',
+    });
     let paymentEffect: 'deleted' | 'revoked' | 'kept' = 'kept';
     for (const payment of payments) {
       if (payment.amount === 0 && payment.upiTransactionId.startsWith('MANUAL-')) {

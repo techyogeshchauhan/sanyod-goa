@@ -217,7 +217,7 @@ describe('course videos', () => {
     const res = await pay(c, { itemType: 'course', itemSlug: 'emotional-command', upiTransactionId: 'COURSE000001', paymentMethod: 'upi' }).expect(201);
     expect(res.body.data.payment.amount).toBe(49_900);
     const pending = await c.agent.get('/api/courses/emotional-command').expect(200);
-    expect(pending.body.data.purchase).toEqual({ status: 'pending', canWatch: false });
+    expect(pending.body.data.purchase).toEqual({ status: 'pending', canWatch: false, expiresAt: null });
 
     const admin = await loggedInAdmin();
     await admin.post(`/api/admin/payments/${res.body.data.payment.id}/approve`).expect(200);

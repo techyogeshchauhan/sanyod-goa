@@ -11,7 +11,7 @@ import { PageError } from '@/components/common/PageState';
 import { FitImage, Spinner } from '@/components/ui';
 import { useAuth } from '@/providers/AuthProvider';
 import NotFoundPage from '@/pages/NotFoundPage';
-import { duration, nl2lines, videoCountText } from '@/utils/format';
+import { duration, longDate, nl2lines, videoCountText } from '@/utils/format';
 
 /** Course details (course_details.php). */
 export default function CourseDetailPage() {
@@ -40,7 +40,7 @@ export default function CourseDetailPage() {
   const comingSoon = course.videoCount === 0 && !purchase?.canWatch && purchase?.status !== 'pending';
 
   async function onBuy() {
-    if (await confirmPurchase(course.title, priceText, course.videoCount)) goPay();
+    if (await confirmPurchase(course.title, priceText, course.videoCount, course.hasCertificate)) goPay();
   }
 
   async function onVideo(video: CourseVideo) {
@@ -77,7 +77,7 @@ export default function CourseDetailPage() {
                   {videoCountText(course.videoCount)}
                 </li>
                 <li>
-                  <i className="fa fa-infinity"></i>Lifetime access
+                  <i className="fa fa-calendar-check"></i>1 year of access
                 </li>
                 {course.hasCertificate && (
                   <li>
@@ -215,6 +215,16 @@ export default function CourseDetailPage() {
                     </>
                   )}
                 </div>
+                {purchase?.expiresAt && purchase.canWatch && (
+                  <p className="small text-muted">
+                    <i className="fa fa-calendar-check text-sage me-1"></i> You can watch this course until {longDate(purchase.expiresAt)}.
+                  </p>
+                )}
+                {purchase?.expiresAt && !purchase.canWatch && purchase.status !== 'pending' && (
+                  <div className="alert alert-warning small">
+                    Your access ended on {longDate(purchase.expiresAt)}.{!comingSoon && ' Buy the course again to watch it for another year.'}
+                  </div>
+                )}
                 {purchase?.status === 'rejected' && !purchase.canWatch && (
                   <div className="alert alert-danger small">
                     Your previous payment could not be verified.{!comingSoon && ' You can submit the payment again.'}
@@ -222,9 +232,9 @@ export default function CourseDetailPage() {
                 )}
                 <h3 className="h6 mt-4 mb-3">What you'll get</h3>
                 <ul className="check-list small">
-                  <li>Full lifetime access to all {course.videoCount > 1 && course.videoCount} videos</li>
+                  <li>1 year of access to all {course.videoCount > 1 && course.videoCount} videos</li>
                   <li>Downloadable resources and exercises</li>
-                  <li>Certificate of completion</li>
+                  {course.hasCertificate && <li>Certificate of completion</li>}
                   <li>Q&amp;A support from instructors</li>
                   <li>Mobile and TV access</li>
                 </ul>

@@ -58,19 +58,30 @@ export default function MyCoursesPage() {
               <div className="col-md-6 col-lg-4" key={course.id}>
                 <CourseCard
                   course={course}
-                  tag={<span className="chip sage">Purchased</span>}
+                  tag={course.hasEnded ? <span className="chip muted">Access ended</span> : <span className="chip sage">Purchased</span>}
                   meta={
                     <p className="small text-muted mb-3">
-                      <i className="fa fa-calendar-check text-sage me-1"></i> Purchased {longDate(course.purchasedAt)}
+                      <i className={`fa ${course.hasEnded ? 'fa-calendar-times' : 'fa-calendar-check text-sage'} me-1`}></i>{' '}
+                      {course.hasEnded
+                        ? `Access ended ${longDate(course.expiresAt)}`
+                        : `Purchased ${longDate(course.purchasedAt)}${course.expiresAt ? ` · Watch until ${longDate(course.expiresAt)}` : ''}`}
                     </p>
                   }
                 >
-                  <button type="button" className="btn btn-primary btn-sm view-playlist" onClick={() => setOpen(course)}>
-                    <i className="fa fa-play-circle"></i> Watch now
-                  </button>
-                  <Link to={`/courses/${course.slug}`} className="btn btn-light btn-sm">
-                    Details
-                  </Link>
+                  {course.hasEnded ? (
+                    <Link to={`/courses/${course.slug}`} className="btn btn-primary btn-sm">
+                      Buy again
+                    </Link>
+                  ) : (
+                    <>
+                      <button type="button" className="btn btn-primary btn-sm view-playlist" onClick={() => setOpen(course)}>
+                        <i className="fa fa-play-circle"></i> Watch now
+                      </button>
+                      <Link to={`/courses/${course.slug}`} className="btn btn-light btn-sm">
+                        Details
+                      </Link>
+                    </>
+                  )}
                 </CourseCard>
               </div>
             ))}

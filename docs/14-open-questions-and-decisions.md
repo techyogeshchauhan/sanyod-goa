@@ -28,7 +28,7 @@ Phases 1–2 (foundation, layout, public pages) are **not blocked**.
 | Q2 | Can you provide a test account / screenshots of logged-in pages (B3)? | Exact UI of those pages | Use local copies | Open |
 | Q3 | What does the admin panel contain today (B4)? | Admin scope | Inferred list in [04 § 9](04-workflows.md#9-admin-workflows-inferred) | Open |
 | Q4 | Keep manual UPI + screenshot approval, or add a payment gateway? | Payment flow and UI | Keep manual UPI (release 1) | Open |
-| Q5 | Course access: "Lifetime Access" (course pages) or "1 Year Access" (home page)? | Entitlement expiry | Lifetime | Open |
+| Q5 | Course access: "Lifetime Access" (course pages) or "1 Year Access" (home page)? | Entitlement expiry | Lifetime | Decided 2026-12-31 (owner): **1 year** from the approval of the payment; then the course can be bought again. Book PDFs have no end date. Not every course gives a certificate: the site shows one only where it is switched on in the admin panel |
 | Q6 | Does an approved hard-copy purchase also unlock the PDF? | Entitlements | Yes | Open |
 | Q7 | Keep, rewrite or drop `blog`, `service`, `team`, `testimonial` (car-rental template)? Link `Peace_Building` in the menu? | Routes/content | Drop template pages (301 → home); Peace page kept, not linked | Decided (remove the Blog page; see D-21a) |
 | Q8 | Real contact-page details (email instead of `Yoursite@ex.com`, map location, branches)? | Content | Use sanyod@sanyod.in, Mapusa Goa map | Open |

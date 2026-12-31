@@ -100,19 +100,20 @@ export function purchaseConfirmationEmail(p: PurchaseInfo): MailMessage {
   return { to: p.to, subject, html, text };
 }
 
-export function paymentApprovedEmail(p: { to: string; name: string; kind: PurchaseKind; title: string; orderNumber: string }): MailMessage {
+export function paymentApprovedEmail(p: { to: string; name: string; kind: PurchaseKind; title: string; orderNumber: string; accessUntil?: Date | null }): MailMessage {
+  const until = p.accessUntil?.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'Asia/Kolkata' });
   const what =
     p.kind === 'book_pdf'
       ? `Your PDF of <strong>${escapeHtml(p.title)}</strong> is ready. Open <a href="${site()}/my-books">My Books</a> to read or download it.`
       : p.kind === 'book_hardcopy'
         ? `Your hard book order for <strong>${escapeHtml(p.title)}</strong> is approved and is being prepared for shipping. The PDF version is also available in <a href="${site()}/my-books">My Books</a>.`
-        : `All videos of <strong>${escapeHtml(p.title)}</strong> are now unlocked. Open <a href="${site()}/my-courses">My Courses</a> to start learning.`;
+        : `All videos of <strong>${escapeHtml(p.title)}</strong> are now unlocked. Open <a href="${site()}/my-courses">My Courses</a> to start learning.${until ? ` You can watch them until <strong>${until}</strong>.` : ''}`;
   const subject = `Payment Approved - ${p.title}`;
   return {
     to: p.to,
     subject,
     html: emailLayout(subject, `<h2 style="margin-top: 0;">✅ Payment Approved</h2><p>Dear ${escapeHtml(p.name)},</p>${box('#4CAF50', `${row('Order Number', p.orderNumber)}<p>${what}</p>`)}${footer}`),
-    text: `Dear ${p.name},\n\nYour payment for ${p.title} (order ${p.orderNumber}) has been approved.\n\nSANYOD Team`,
+    text: `Dear ${p.name},\n\nYour payment for ${p.title} (order ${p.orderNumber}) has been approved.${until ? ` You can watch the course until ${until}.` : ''}\n\nSANYOD Team`,
   };
 }
 

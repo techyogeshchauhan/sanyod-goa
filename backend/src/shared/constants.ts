@@ -23,6 +23,8 @@ export const DOCTOR_CATEGORIES = ['physical', 'mental', 'chronical'] as const;
 export const EVENT_CATEGORIES = ['retreat', 'seminar', 'online'] as const;
 export const PREFERRED_TIMES = ['morning', 'afternoon', 'evening', 'any'] as const;
 export const CONSULTATION_STATUSES = ['pending', 'confirmed', 'completed', 'cancelled'] as const;
+/** How long a course stays open, counted from the approval of the payment. Book PDFs have no end date. */
+export const COURSE_ACCESS_YEARS = 1;
 export const BOOKING_STATUSES = ['pending', 'confirmed', 'cancelled'] as const;
 export const PAYMENT_METHODS = ['upi', 'card', 'netbanking', 'wallet'] as const;
 export const MESSAGE_STATUSES = ['new', 'read', 'replied'] as const;

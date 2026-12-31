@@ -7,6 +7,7 @@ import { Course, toCourseSummary, type CourseDoc } from '../../models/Course';
 import { Entitlement } from '../../models/Entitlement';
 import { Payment } from '../../models/Payment';
 import type { LibraryBook, LibraryCourse } from '../../shared/types/catalog';
+import { hasEnded } from '../../services/purchases';
 import { resolveKey, sendPrivateFile } from '../../services/storage';
 import { asyncHandler } from '../../utils/asyncHandler';
 import { forbidden, notFound } from '../../utils/errors';
@@ -95,17 +96,17 @@ libraryRouter.get(
   }),
 );
 
-/** my_courses.php: courses the user has unlocked. */
+/** my_courses.php: courses the user has unlocked, including those whose year is over (hasEnded). */
 libraryRouter.get(
   '/courses',
   asyncHandler(async (req, res) => {
-    const grants = await Entitlement.find({ user: sessionUser(req).id, itemType: 'course', ...active() }).sort({ grantedAt: -1 });
+    const grants = await Entitlement.find({ user: sessionUser(req).id, itemType: 'course' }).sort({ grantedAt: -1 });
     const courses = await Course.find({ _id: { $in: grants.map((g) => g.item) } });
     const byId = new Map(courses.map((c) => [String(c._id), c as CourseDoc]));
     const data: LibraryCourse[] = grants.flatMap((g) => {
       const course = byId.get(String(g.item));
       return course
-        ? [{ ...toCourseSummary(course), purchasedAt: (g.grantedAt ?? new Date()).toISOString(), expiresAt: g.expiresAt ? g.expiresAt.toISOString() : null }]
+        ? [{ ...toCourseSummary(course), purchasedAt: (g.grantedAt ?? new Date()).toISOString(), expiresAt: g.expiresAt ? g.expiresAt.toISOString() : null, hasEnded: hasEnded(g) }]
         : [];
     });
     res.json({ data });
