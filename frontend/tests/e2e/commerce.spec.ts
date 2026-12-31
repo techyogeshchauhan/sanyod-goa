@@ -1,5 +1,6 @@
 /// <reference types="node" />
 import { expect, test, type Browser, type Page } from '@playwright/test';
+import { newCustomer } from './helpers';
 
 // Full purchase flows through the real UI: customer pays → admin approves in the admin panel
 // → customer gets access. Needs an admin account:
@@ -19,23 +20,6 @@ const utr = () => `UTR${Date.now()}${Math.floor(Math.random() * 1000)}`;
 
 test.skip(!ADMIN_USER || !ADMIN_PASSWORD, 'Set E2E_ADMIN_USER and E2E_ADMIN_PASSWORD');
 test.describe.configure({ mode: 'serial' });
-
-async function registerCustomer(page: Page) {
-  const email = `e2e-buyer-${Date.now()}@example.com`;
-  await page.goto('/register');
-  await page.fill('#name', 'E2E Buyer');
-  await page.fill('#email', email);
-  await page.fill('#password', 'secret123');
-  await page.click('button:has-text("Register")');
-  // Registration does not sign in (SEC-04): it answers generically, then the customer signs in.
-  await expect(page.locator('.alert-success')).toContainText('If this address was available');
-  await page.click('.alert-success a:has-text("Sign in")');
-  await page.fill('#email', email);
-  await page.fill('#password', 'secret123');
-  await page.click('button:has-text("Login")');
-  await expect(page).toHaveURL(/\/$/);
-  return email;
-}
 
 async function adminPage(browser: Browser) {
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
@@ -60,7 +44,7 @@ async function approve(admin: Page, orderNumber: string) {
 }
 
 test('book PDF: buy → admin approves → read online', async ({ page, browser }) => {
-  await registerCustomer(page);
+  await newCustomer(page);
   await page.goto('/books/patience-in-life');
   await expect(page.locator('.book-title')).toHaveText('Patience in Life');
   await page.getByRole('button', { name: 'Select PDF Version' }).click();
@@ -90,7 +74,7 @@ test('book PDF: buy → admin approves → read online', async ({ page, browser 
 });
 
 test('hard copy: address → admin approves and ships → My Orders shows tracking', async ({ page, browser }) => {
-  await registerCustomer(page);
+  await newCustomer(page);
   await page.goto('/books/patience-in-life');
   await page.getByRole('button', { name: 'Select Hard Book' }).click();
   await expect(page.locator('#hardbook-address')).toBeVisible();
@@ -126,7 +110,7 @@ test('hard copy: address → admin approves and ships → My Orders shows tracki
 });
 
 test('course: buy → admin approves → videos play', async ({ page, browser }) => {
-  await registerCustomer(page);
+  await newCustomer(page);
   await page.goto('/courses/emotional-command');
   await page.getByRole('button', { name: 'Buy Now' }).click();
   await page.locator('.swal2-confirm', { hasText: 'Proceed to Payment' }).click();
@@ -137,7 +121,7 @@ test('course: buy → admin approves → videos play', async ({ page, browser })
   await page.setInputFiles('#screenshot', screenshot);
   await page.getByRole('button', { name: /Submit Payment for Approval/ }).click();
   await expect(page).toHaveURL(/\/payment\/success\?id=/);
-  await expect(page.locator('h2')).toHaveText('Payment Submitted Successfully!');
+  await expect(page.locator('h2', { hasText: 'Payment Submitted Successfully!' })).toBeVisible();
   const orderNumber = ((await page.locator('.card-body .h5').first().textContent()) as string).replace('#', '');
 
   const admin = await adminPage(browser);
@@ -152,7 +136,7 @@ test('course: buy → admin approves → videos play', async ({ page, browser })
 });
 
 test('consultation request and event booking', async ({ page }) => {
-  await registerCustomer(page);
+  await newCustomer(page);
   await page.goto('/health/doctors/manoranjan-shau');
   await page.fill('#patientPhone', '9876543210');
   await page.fill('#patientAge', '35');

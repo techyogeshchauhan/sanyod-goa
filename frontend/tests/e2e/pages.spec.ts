@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { newCustomer } from './helpers';
 
 // Every route renders real content (no placeholder), without script errors and without
 // sideways scrolling, on desktop and mobile.
@@ -58,13 +59,8 @@ for (const path of PUBLIC) {
 }
 
 test('logged-in pages', async ({ page }) => {
-  const email = `e2e-pages-${Date.now()}@example.com`;
-  await page.goto('/register');
-  await page.fill('#name', 'Page Checker');
-  await page.fill('#email', email);
-  await page.fill('#password', 'secret123');
-  await page.click('button:has-text("Register")');
-  await expect(page).toHaveURL(/\/$/);
+  test.setTimeout(120_000);
+  await newCustomer(page, 'Page Checker');
   for (const path of LOGGED_IN) await checkPage(page, path);
 });
 

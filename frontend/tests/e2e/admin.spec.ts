@@ -83,7 +83,7 @@ test('settings: a super admin saves payment details', async ({ page }) => {
     await page.click('button:has-text("Save settings")');
     // Every changed UPI ID has to be confirmed; on a repeat run nothing changes.
     const confirm = page.locator('.swal2-confirm:has-text("Yes, change it")');
-    await expect(confirm.or(page.locator('.swal2-toast, .alert-danger li').first())).toBeVisible();
+    await expect(page.locator('.swal2-popup, .alert-danger li').first()).toBeVisible();
     while (await confirm.isVisible()) {
       await confirm.click();
       await page.waitForTimeout(400);
@@ -165,7 +165,9 @@ test('an expired session returns to the login page, then back', async ({ page, c
   await login(page, ADMIN_USER as string, ADMIN_PASSWORD as string);
   await page.goto('/admin/users');
   await expect(heading(page)).toHaveText(/Users/);
-  // The server forgets the session (expiry, revocation): drop the cookie.
+  // The server forgets the session (expiry, revocation): drop the cookie. Every response renews it, so wait
+  // for the running requests first.
+  await page.waitForLoadState('networkidle');
   const cookies = await context.cookies();
   await context.clearCookies();
   await context.addCookies(cookies.filter((c) => c.name !== 'sanyod.admin.sid'));
