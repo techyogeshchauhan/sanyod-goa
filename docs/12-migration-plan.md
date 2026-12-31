@@ -302,6 +302,8 @@ Environment variables are specified per project: backend in [08-backend-architec
 
 ## 11. Deployment
 
+The steps in order: [15-launch-checklist.md](15-launch-checklist.md).
+
 | Item | Recommendation |
 | --- | --- |
 | Server | Ubuntu 22.04 VPS; Docker Compose (`api`, `mongo` or Atlas, `nginx`) or PM2 |
