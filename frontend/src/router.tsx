@@ -1,5 +1,6 @@
 import { lazy, Suspense, type ReactNode } from 'react';
 import { createBrowserRouter, Navigate } from 'react-router-dom';
+import { PageLoading } from '@/components/common/PageState';
 import { BASENAME } from '@/i18n/lang';
 import { PublicLayout } from '@/layouts/PublicLayout';
 import NotFoundPage from '@/pages/NotFoundPage';
@@ -41,17 +42,7 @@ const AdminApp = lazy(() => import('@/admin/AdminApp'));
 
 function Page({ children }: { children: ReactNode }) {
   return (
-    <Suspense
-      fallback={
-        <div className="container py-5 text-center">
-          <div className="spinner-border text-primary" role="status">
-            <span className="visually-hidden">Loading...</span>
-          </div>
-        </div>
-      }
-    >
-      {children}
-    </Suspense>
+    <Suspense fallback={<PageLoading />}>{children}</Suspense>
   );
 }
 
