@@ -41,7 +41,7 @@ async function main() {
           $set: { passwordHash, isActive: true, emailConfirmed: true, ...(name ? { name } : {}) },
           $unset: { passwordResetTokenHash: 1, passwordResetExpires: 1, legacyPasswordHash: 1, legacyAlgo: 1, emailTokenHash: 1, emailTokenExpires: 1, emailTokenSentAt: 1 },
         },
-        { new: true },
+        { returnDocument: 'after' },
       )
     : await User.create({ email, name, passwordHash, isActive: true, emailConfirmed: true });
 

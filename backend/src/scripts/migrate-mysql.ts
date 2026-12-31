@@ -171,7 +171,7 @@ async function migrateUsers(tables: Map<string, Row[]>) {
     if (password && !existing?.passwordHash && !importedHash) unset.passwordHash = '';
     if (dryRun) r.written++;
     else {
-      const saved = await User.findOneAndUpdate({ $or: [{ legacyId }, { email }] }, { $set: doc, $unset: unset }, { upsert: true, new: true, runValidators: true, timestamps: false });
+      const saved = await User.findOneAndUpdate({ $or: [{ legacyId }, { email }] }, { $set: doc, $unset: unset }, { upsert: true, returnDocument: 'after', runValidators: true, timestamps: false });
       map.set(legacyId, saved._id);
       r.written++;
     }
@@ -370,14 +370,14 @@ async function migratePayments(
       }
       let payment;
       try {
-        payment = await Payment.findOneAndUpdate(legacyKey, { $set: paymentDoc }, { upsert: true, new: true, runValidators: true, timestamps: false });
+        payment = await Payment.findOneAndUpdate(legacyKey, { $set: paymentDoc }, { upsert: true, returnDocument: 'after', runValidators: true, timestamps: false });
       } catch (err) {
         if ((err as { code?: number }).code === 11000) {
           // Same UPI reference claimed twice on the old site: keep both, mark the copy.
           payment = await Payment.findOneAndUpdate(
             legacyKey,
             { $set: { ...paymentDoc, upiTransactionId: `${paymentDoc.upiTransactionId}-dup${legacyId}` } },
-            { upsert: true, new: true, runValidators: true, timestamps: false },
+            { upsert: true, returnDocument: 'after', runValidators: true, timestamps: false },
           );
           r.notes.push(`payment ${legacyId}: duplicate transaction ID ${paymentDoc.upiTransactionId}`);
         } else throw err;
@@ -421,7 +421,7 @@ async function migratePayments(
             },
             $setOnInsert: { statusHistory: [{ status: orderStatus, at: date(row.created_at ?? null) ?? new Date() }] },
           },
-          { upsert: true, new: true, runValidators: true },
+          { upsert: true, returnDocument: 'after', runValidators: true },
         );
         await Payment.updateOne({ _id: payment._id }, { $set: { order: order._id } });
       }
@@ -486,7 +486,7 @@ async function migrateDoctors(tables: Map<string, Row[]>) {
       r.written++;
       continue;
     }
-    const saved = await Doctor.findOneAndUpdate({ legacyIds: { $in: legacyIds } }, { $set: doc }, { upsert: true, new: true, runValidators: true });
+    const saved = await Doctor.findOneAndUpdate({ legacyIds: { $in: legacyIds } }, { $set: doc }, { upsert: true, returnDocument: 'after', runValidators: true });
     for (const l of legacyIds) map.set(l, saved._id);
     r.written++;
   }

@@ -120,7 +120,7 @@ peopleRouter.patch(
   validate({ params: idParamSchema, body: updateUserSchema }),
   asyncHandler(async (req, res) => {
     const { isActive } = req.body as { isActive: boolean };
-    const user = await User.findByIdAndUpdate(req.params.id, { $set: { isActive } }, { new: true });
+    const user = await User.findByIdAndUpdate(req.params.id, { $set: { isActive } }, { returnDocument: 'after' });
     if (!user) throw notFound('User not found');
     await audit(req, isActive ? 'user.activate' : 'user.deactivate', 'User', user._id, { email: user.email });
     res.json({ data: toAdminUser(user, await Payment.countDocuments({ user: user._id })) });
@@ -260,7 +260,7 @@ peopleRouter.patch(
   asyncHandler(async (req, res) => {
     const { status } = req.body as { status: 'new' | 'read' | 'replied' };
     const model = req.params.kind === 'contact' ? ContactMessage : GuidanceRequest;
-    const doc = await (model as typeof ContactMessage).findByIdAndUpdate(req.params.id, { $set: { status } }, { new: true });
+    const doc = await (model as typeof ContactMessage).findByIdAndUpdate(req.params.id, { $set: { status } }, { returnDocument: 'after' });
     if (!doc) throw notFound('Message not found');
     await audit(req, 'message.update', req.params.kind === 'contact' ? 'ContactMessage' : 'GuidanceRequest', doc._id, { status });
     res.json({ data: { id: String(doc._id), status } });
@@ -294,7 +294,7 @@ peopleRouter.patch(
   '/newsletter-subscribers/:id',
   validate({ params: idParamSchema, body: z.object({ isActive: z.boolean() }) }),
   asyncHandler(async (req, res) => {
-    const doc = await NewsletterSubscriber.findByIdAndUpdate(req.params.id, { $set: { isActive: (req.body as { isActive: boolean }).isActive } }, { new: true });
+    const doc = await NewsletterSubscriber.findByIdAndUpdate(req.params.id, { $set: { isActive: (req.body as { isActive: boolean }).isActive } }, { returnDocument: 'after' });
     if (!doc) throw notFound('Subscriber not found');
     await audit(req, 'subscriber.update', 'NewsletterSubscriber', doc._id, { isActive: doc.isActive });
     res.json({ data: { id: String(doc._id), isActive: doc.isActive } });

@@ -244,7 +244,7 @@ export async function grantAccess(payment: PaymentDoc, { extend = true } = {}) {
   const expiresAt = itemType === 'course' ? courseAccessEnd(now) : null;
   const { upsertedCount } = await Entitlement.updateOne(key, { $setOnInsert: { ...key, payment: payment._id, grantedAt: now, expiresAt } }, { upsert: true });
   if (!upsertedCount) {
-    const renewed = await Entitlement.findOneAndUpdate({ ...key, expiresAt: { $lte: now } }, { $set: { grantedAt: now, expiresAt, payment: payment._id } }, { new: true });
+    const renewed = await Entitlement.findOneAndUpdate({ ...key, expiresAt: { $lte: now } }, { $set: { grantedAt: now, expiresAt, payment: payment._id } }, { returnDocument: 'after' });
     if (renewed) return renewed;
   }
   const grant = await Entitlement.findOne(key).orFail();
@@ -305,7 +305,7 @@ export async function approvePayment(paymentId: string, admin: SessionAdmin): Pr
         },
         $unset: { rejectionReason: '' },
       },
-      { new: true },
+      { returnDocument: 'after' },
     );
   } catch (err) {
     if (isDuplicateKey(err) && err.keyPattern?.activePurchaseKey) {

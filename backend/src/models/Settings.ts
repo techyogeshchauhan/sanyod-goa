@@ -59,5 +59,5 @@ export function getSettingsCached(): Promise<Readonly<SettingsAttrs>> {
 }
 
 export async function getSettings(): Promise<SettingsDoc> {
-  return Settings.findOneAndUpdate({ key: 'site' }, { $setOnInsert: { key: 'site' } }, { upsert: true, new: true });
+  return Settings.findOneAndUpdate({ key: 'site' }, { $setOnInsert: { key: 'site' } }, { upsert: true, returnDocument: 'after' });
 }

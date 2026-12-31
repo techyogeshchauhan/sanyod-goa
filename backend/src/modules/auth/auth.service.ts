@@ -60,7 +60,7 @@ export async function register(input: RegisterInput, lang: Lang): Promise<void> 
       // Signed up before, never confirmed and never used: the newest password counts, so that nobody can
       // block an address or prepare its password. Whoever knows it still needs the link from the inbox.
       user = emailCheckIsOn()
-        ? await User.findOneAndUpdate({ email: input.email, emailConfirmed: false, lastLoginAt: null }, { $set: { name: input.name, passwordHash, lang } }, { new: true })
+        ? await User.findOneAndUpdate({ email: input.email, emailConfirmed: false, lastLoginAt: null }, { $set: { name: input.name, passwordHash, lang } }, { returnDocument: 'after' })
         : null;
     } else throw err;
   }
