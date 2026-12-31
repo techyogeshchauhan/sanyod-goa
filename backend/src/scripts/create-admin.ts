@@ -28,7 +28,7 @@ async function main() {
   const admin = await Admin.findOneAndUpdate(
     { username: username.toLowerCase() },
     { $set: { passwordHash, role, isActive: true, ...(name ? { name } : {}) } },
-    { upsert: true, new: true },
+    { upsert: true, returnDocument: 'after' },
   );
   // eslint-disable-next-line no-console
   console.log(`Admin "${admin.username}" (${admin.role}) saved.`);

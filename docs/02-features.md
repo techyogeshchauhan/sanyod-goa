@@ -92,7 +92,7 @@ Confidence marks: ✅ Live · 📄 Code · 🔎 Inferred · ❓ Unknown (see [RE
 | Book details: cover, title, author, pages, year, rating, description | 📄 | Login required |
 | Purchase options: **PDF version** (book price) or **Hard Book** (price **+ ₹200**) | 📄 | e.g. *Patience in Life*: PDF ₹100 / Hard Book ₹300 |
 | Shipping address form for hard copies (name, phone, address, city, state, pincode, landmark) | 📄 | Validated in the browser (10-digit phone, 6-digit pincode) |
-| UPI payment panel: QR image, UPI ID with copy button, amount, transaction ID, screenshot upload (jpg/jpeg/png/gif) | 📄 | UPI IDs `6355034424@upi` (PDF) and `hardbook.6355034424@upi` (hard copy) |
+| UPI payment panel: QR image, UPI ID with copy button, amount, transaction ID, screenshot upload (jpg/jpeg/png/gif) | 📄 | One UPI ID for PDF and hard copy since [D-31](14-open-questions-and-decisions.md#3-decisions-log) (live: two IDs) |
 | Creates a `pending` payment (+ order for hard copies) and an order number `ORD<YYYYMMDDHHMMSS><3 digits>` | 📄 | |
 | Success message with a timeline (admin review within 24 h; PDF within 24 h; shipping 3–5 business days) | 📄 | |
 | Confirmation email (HTML) | 📄 | |

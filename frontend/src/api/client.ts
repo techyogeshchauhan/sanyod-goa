@@ -1,6 +1,9 @@
 import axios, { AxiosError, type AxiosInstance, type InternalAxiosRequestConfig } from 'axios';
 import { CSRF_COOKIE_NAME, CSRF_HEADER_NAME } from '@shared/constants';
 import type { ApiErrorBody } from '@shared/types/api';
+import { localize } from '@shared/utils/i18n';
+import { LANG } from '@/i18n/lang';
+import { say } from '@/i18n/messages';
 
 const SAFE_METHODS = new Set(['get', 'head', 'options']);
 
@@ -16,6 +19,8 @@ export class ApiError extends Error {
   }
 }
 
+const translated = (fields: Record<string, string>) => Object.fromEntries(Object.entries(fields).map(([k, v]) => [k, say(v)]));
+
 function readCookie(name: string): string | undefined {
   const match = document.cookie.split('; ').find((c) => c.startsWith(`${name}=`));
   return match ? decodeURIComponent(match.slice(name.length + 1)) : undefined;
@@ -24,7 +29,8 @@ function readCookie(name: string): string | undefined {
 export const api: AxiosInstance = axios.create({
   baseURL: import.meta.env.VITE_API_URL ?? '/api',
   withCredentials: true,
-  headers: { Accept: 'application/json' },
+  // The language is for the emails the API sends; its answers hold both languages.
+  headers: { Accept: 'application/json', 'Accept-Language': LANG },
 });
 
 let csrfRequest: Promise<string> | null = null;
@@ -50,14 +56,18 @@ api.interceptors.request.use(async (config: InternalAxiosRequestConfig) => {
 });
 
 api.interceptors.response.use(
-  (res) => res,
+  (res) => {
+    // Records come in both languages; pages get the current one. The admin panel edits both.
+    if (!res.config.url?.startsWith('/admin')) res.data = localize(res.data as unknown, LANG);
+    return res;
+  },
   (err: AxiosError<ApiErrorBody>) => {
     const body = err.response?.data?.error;
     if (err.response && body) {
-      return Promise.reject(new ApiError(err.response.status, body.code, body.message, body.fields));
+      return Promise.reject(new ApiError(err.response.status, body.code, say(body.message), body.fields && translated(body.fields)));
     }
     return Promise.reject(
-      new ApiError(err.response?.status ?? 0, 'NETWORK_ERROR', 'Unable to reach the server. Please check your connection and try again.'),
+      new ApiError(err.response?.status ?? 0, 'NETWORK_ERROR', say('Unable to reach the server. Please check your connection and try again.')),
     );
   },
 );

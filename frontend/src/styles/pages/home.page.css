@@ -7,6 +7,7 @@
     radial-gradient(900px 420px at 0% 0%, rgba(217, 130, 43, 0.16), transparent 60%),
     radial-gradient(800px 400px at 100% 30%, rgba(61, 58, 140, 0.12), transparent 60%),
     var(--bg);
+  border-bottom: 1px solid var(--line);
   overflow: hidden;
 }
 
@@ -45,35 +46,10 @@
   z-index: -1;
 }
 
-/* Hangs below the photo, over its plain bottom margin only (the figure ends ~10% above the edge). */
-.hero-float {
-  position: absolute;
-  left: -24px;
-  bottom: -36px;
-  height: auto;
-  display: flex;
-  align-items: center;
-  gap: 0.85rem;
-  padding: 0.9rem 1.1rem;
-  box-shadow: var(--shadow);
-}
-
 @media (max-width: 991.98px) {
   .hero-visual {
     margin-inline: auto;
     max-width: 420px;
-  }
-  .hero-float {
-    left: 12px;
-  }
-}
-
-/* Tablets: photo beside the text, in a narrower column. */
-@media (min-width: 768px) and (max-width: 991.98px) {
-  .hero-float {
-    left: -8px;
-    bottom: -28px;
-    padding: 0.7rem 0.85rem;
   }
 }
 
@@ -104,9 +80,5 @@
   .hero-visual img {
     width: auto;
     height: clamp(360px, calc(100vh - var(--header-h) - 200px), 540px);
-  }
-  .hero-float {
-    left: -40px;
-    bottom: 28px;
   }
 }

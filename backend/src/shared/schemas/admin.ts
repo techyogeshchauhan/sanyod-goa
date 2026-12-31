@@ -1,17 +1,25 @@
-import { z } from 'zod';
+import { z } from './zod';
 import {
   ADMIN_ROLES,
+  ARTICLE_KINDS,
   BOOKING_STATUSES,
   CONSULTATION_STATUSES,
+  COURSE_TYPES,
   DOCTOR_CATEGORIES,
   ENTITLEMENT_TYPES,
   EVENT_CATEGORIES,
   ITEM_TYPES,
+  LESSON_KINDS,
   MESSAGE_STATUSES,
   ORDER_STATUSES,
   PASSWORD_MIN_LENGTH,
   PAYMENT_STATUSES,
+  TOPIC_ICONS,
+  TOPIC_KINDS,
+  TOPIC_SECTIONS,
 } from '../constants';
+import type { Translations } from '../utils/i18n';
+import { UPI_ID_PATTERN } from '../utils/upi';
 
 // Admin forms. Book/course/doctor/event forms are multipart (files), so every value
 // arrives as a string: numbers and booleans are coerced here.
@@ -31,6 +39,36 @@ const optionalWebUrl = z
   .optional()
   .transform((v) => v || undefined)
   .refine((v) => v === undefined || /^https?:\/\//i.test(v), 'Enter a valid http or https URL');
+/** For z.preprocess: a value sent as a JSON string by a multipart form. Empty means "not sent". */
+const fromJson = (message: string) => (v: unknown, ctx: z.RefinementCtx) => {
+  if (typeof v !== 'string') return v;
+  if (!v) return undefined;
+  try {
+    return JSON.parse(v) as unknown;
+  } catch {
+    ctx.addIssue({ code: 'custom', message });
+    return z.NEVER;
+  }
+};
+const objectId = z.string().regex(/^[a-f0-9]{24}$/i, 'Invalid id');
+const idList = (max: number) => z.preprocess(fromJson('Invalid list'), z.array(objectId).max(max).optional());
+
+/**
+ * Texts in Hindi and English: { hi: { title … }, en: { title … } }, sent as one JSON string by multipart
+ * forms (they allow only so many fields). `fields` lists the allowed names with their maximum length.
+ */
+function translations<F extends string>(fields: Record<F, number>) {
+  const lang = z.strictObject(Object.fromEntries(Object.entries<number>(fields).map(([f, max]) => [f, text(max).optional()])));
+  return z.preprocess(fromJson('Invalid translations'), z.strictObject({ hi: lang.optional(), en: lang.optional() }).optional()) as z.ZodType<Translations<F> | undefined>;
+}
+
+/** Empty clears it; undefined means "not in this form". */
+const upiId = z
+  .string()
+  .trim()
+  .max(320)
+  .optional()
+  .refine((v) => !v || UPI_ID_PATTERN.test(v), 'Enter a valid UPI ID, e.g. name@bank');
 const slug = z
   .string()
   .trim()
@@ -55,7 +93,7 @@ const rupees = z
     if (v === undefined || v === '') return null;
     const n = typeof v === 'number' ? v : Number(String(v).replace(/[₹,\s]/g, ''));
     if (!Number.isFinite(n) || n < 0) {
-      ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'Enter a valid amount' });
+      ctx.addIssue({ code: 'custom', message: 'Enter a valid amount' });
       return z.NEVER;
     }
     return Math.round(n * 100);
@@ -69,7 +107,7 @@ const optionalInt = (min: number, max: number) =>
       if (v === undefined || v === '') return null;
       const n = Number(v);
       if (!Number.isInteger(n) || n < min || n > max) {
-        ctx.addIssue({ code: z.ZodIssueCode.custom, message: `Enter a whole number between ${min} and ${max}` });
+        ctx.addIssue({ code: 'custom', message: `Enter a whole number between ${min} and ${max}` });
         return z.NEVER;
       }
       return n;
@@ -82,7 +120,7 @@ const optionalNumber = (min: number, max: number) =>
       if (v === undefined || v === '') return null;
       const n = Number(v);
       if (!Number.isFinite(n) || n < min || n > max) {
-        ctx.addIssue({ code: z.ZodIssueCode.custom, message: `Enter a number between ${min} and ${max}` });
+        ctx.addIssue({ code: 'custom', message: `Enter a number between ${min} and ${max}` });
         return z.NEVER;
       }
       return n;
@@ -95,10 +133,11 @@ export const listQuerySchema = z.object({
   status: optionalText(30),
   itemType: z.enum(ITEM_TYPES).optional(),
   category: optionalText(30),
-  eventId: z.string().regex(/^[a-f0-9]{24}$/i).optional(),
+  eventId: objectId.optional(),
+  topicId: objectId.optional(),
 });
 
-export const idParamSchema = z.object({ id: z.string().regex(/^[a-f0-9]{24}$/i, 'Invalid id') });
+export const idParamSchema = z.object({ id: objectId });
 
 export const rejectPaymentSchema = z.object({ reason: optionalText(500) });
 export const paymentStatusFilter = z.enum(PAYMENT_STATUSES);
@@ -117,6 +156,7 @@ export const bookFormSchema = z.object({
   title: text(200).min(1, 'Title is required'),
   slug: optionalSlug,
   author: z.string().trim().max(120).optional().default(''),
+  i18n: translations({ title: 200, author: 120, description: 20000, category: 100, language: 80 }),
   description: z.string().max(20000).optional().default(''),
   category: optionalText(100),
   language: optionalText(80),
@@ -128,6 +168,10 @@ export const bookFormSchema = z.object({
   publishedYear: optionalInt(1900, 2100),
   rating: optionalNumber(0, 5),
   reviewCount: optionalInt(0, 10000000),
+  awards: z.preprocess(
+    fromJson('Invalid awards'),
+    z.array(z.object({ name: text(200).min(1, 'Enter the name of the award'), year: optionalInt(1900, 2100), i18n: translations({ name: 200 }) })).max(20).optional(),
+  ),
   isPublished: bool,
   sortOrder: optionalInt(-10000, 10000),
   legacyId: optionalInt(1, 10000000),
@@ -140,8 +184,14 @@ export const courseFormSchema = z.object({
   price: requiredRupees,
   discountPercent: optionalInt(0, 99),
   level: optionalText(60),
+  i18n: translations({ title: 200, description: 20000, level: 60 }),
   hasCertificate: bool,
+  type: z.enum(COURSE_TYPES).optional(),
+  bookIds: idList(20),
+  topicIds: idList(50),
   popularRank: optionalInt(1, 100),
+  upiId,
+  removeQrImage: bool,
   isPublished: bool,
   sortOrder: optionalInt(-10000, 10000),
   legacyId: optionalInt(1, 10000000),
@@ -149,25 +199,72 @@ export const courseFormSchema = z.object({
 
 /** Accepts a YouTube ID or any YouTube URL and keeps the ID. */
 export const youtubeIdSchema = z
-  .string({ required_error: 'YouTube link or ID is required' })
+  .string({ error: 'YouTube link or ID is required' })
   .trim()
   .transform((v, ctx) => {
     const match = v.match(/(?:youtu\.be\/|embed\/|shorts\/|[?&]v=)([\w-]{6,20})/) ?? v.match(/^([\w-]{6,20})$/);
     if (!match?.[1]) {
-      ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'Enter a YouTube link or video ID' });
+      ctx.addIssue({ code: 'custom', message: 'Enter a YouTube link or video ID' });
       return z.NEVER;
     }
     return match[1];
   });
 
+const optionalYoutube = z
+  .string()
+  .trim()
+  .optional()
+  .transform((v) => v || undefined)
+  .pipe(youtubeIdSchema.optional());
+
+const TEACHING_TEXTS = { title: 200, summary: 500, body: 60000 };
+const teachingFields = {
+  title: text(200).min(1, 'Title is required'),
+  slug: optionalSlug,
+  summary: z.string().trim().max(500).optional().default(''),
+  body: z.string().max(60000).optional().default(''),
+  i18n: translations(TEACHING_TEXTS),
+  removeImage: bool,
+  isPublished: bool,
+  sortOrder: optionalInt(-10000, 10000),
+};
+
+export const topicFormSchema = z.object({
+  ...teachingFields,
+  section: z.enum(TOPIC_SECTIONS),
+  kind: z.enum(TOPIC_KINDS),
+  parentId: objectId
+    .or(z.literal(''))
+    .optional()
+    .transform((v) => v || null),
+  icon: z.enum(TOPIC_ICONS).or(z.literal('')).optional().default(''),
+  lessonIds: idList(50),
+});
+
+export const articleFormSchema = z.object({
+  ...teachingFields,
+  kind: z.enum(ARTICLE_KINDS),
+  topicIds: z.preprocess(fromJson('Invalid list'), z.array(objectId, { error: 'Choose at least one topic' }).min(1, 'Choose at least one topic').max(20)),
+  /** Needed for a video; ignored for the other kinds. */
+  youtube: optionalYoutube,
+});
+
+/** A lesson: JSON, or multipart when it has a PDF. */
 export const videoFormSchema = z.object({
+  kind: z.enum(LESSON_KINDS).optional().default('video'),
   title: text(300).min(1, 'Title is required'),
-  youtube: youtubeIdSchema,
-  isFree: z.boolean().optional().default(false),
+  i18n: translations({ title: 300, body: 60000 }),
+  /** Needed for a video; ignored for the other kinds. */
+  youtube: optionalYoutube,
+  body: z.string().max(60000).optional().default(''),
+  isFree: bool.transform((v) => v ?? false),
   /** Empty or null clears the duration. */
   durationMinutes: z.preprocess((v) => (v === '' || v === null ? undefined : v), z.coerce.number().min(0).max(1000).optional()),
-  isPublished: z.boolean().optional().default(true),
+  isPublished: bool.transform((v) => v ?? true),
   sortOrder: z.coerce.number().int().min(0).max(100000).optional(),
+}).superRefine((v, ctx) => {
+  if (v.kind === 'video' && !v.youtube) ctx.addIssue({ code: 'custom', path: ['youtube'], message: 'YouTube link or ID is required' });
+  if (v.kind === 'text' && !v.body.trim()) ctx.addIssue({ code: 'custom', path: ['body'], message: 'Write the text of the lesson' });
 });
 export const reorderVideosSchema = z.object({ ids: z.array(z.string().regex(/^[a-f0-9]{24}$/i)).min(1).max(1000) });
 
@@ -181,16 +278,18 @@ export const doctorFormSchema = z.object({
       try {
         return JSON.parse(v) as unknown;
       } catch {
-        ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'Invalid categories' });
+        ctx.addIssue({ code: 'custom', message: 'Invalid categories' });
         return z.NEVER;
       }
     })
     .pipe(
       z
-        .array(z.object({ category: z.enum(DOCTOR_CATEGORIES), specialisations: z.string().trim().max(5000).default('') }))
+        .array(z.object({ category: z.enum(DOCTOR_CATEGORIES), specialisations: z.string().trim().max(5000).default(''), i18n: translations({ specialisations: 5000 }) }))
         .min(1, 'Choose at least one category'),
     ),
+  topicIds: idList(50),
   qualification: optionalText(120),
+  i18n: translations({ name: 120, qualification: 120, bio: 20000, availabilityText: 80 }),
   experienceYears: optionalInt(0, 80),
   fee: requiredRupees,
   bio: z.string().max(20000).optional().default(''),
@@ -213,7 +312,17 @@ export const eventFormSchema = z.object({
   slug: optionalSlug,
   category: z.enum(EVENT_CATEGORIES),
   description: z.string().max(5000).optional().default(''),
+  details: z.string().max(60000).optional().default(''),
+  topicIds: idList(50),
+  /** undefined = not in the form, so an older panel can't clear it by accident. */
+  joinUrl: z
+    .string()
+    .trim()
+    .max(1000)
+    .optional()
+    .refine((v) => !v || /^https:\/\/\S+$/i.test(v), 'Enter a full link that starts with https://'),
   badge: optionalText(40),
+  i18n: translations({ title: 200, description: 5000, details: 60000, badge: 40, dateText: 80, timeText: 80, durationText: 80, location: 200 }),
   startDate: z
     .string()
     .optional()
@@ -227,6 +336,8 @@ export const eventFormSchema = z.object({
   enrolledCount: optionalInt(0, 1000000),
   rating: optionalNumber(0, 5),
   ctaLabel: z.enum(['Book Now', 'Enroll Now']).optional(),
+  upiId,
+  removeQrImage: bool,
   isPublished: bool,
   sortOrder: optionalInt(-10000, 10000),
 });
@@ -244,9 +355,8 @@ export const grantEntitlementSchema = z.object({
 export const messageStatusSchema = z.object({ status: z.enum(MESSAGE_STATUSES) });
 
 export const settingsFormSchema = z.object({
-  upiIdDefault: optionalText(100),
-  upiIdPdf: optionalText(100),
-  upiIdHardcopy: optionalText(100),
+  upiIdDefault: upiId,
+  upiIdBooks: upiId,
   contactEmail: z.string().trim().email().or(z.literal('')).optional().transform((v) => v || undefined),
   contactPhone: optionalText(30),
   location: optionalText(200),
@@ -256,7 +366,7 @@ export const settingsFormSchema = z.object({
       try {
         return JSON.parse(v) as unknown;
       } catch {
-        ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'Invalid opening hours' });
+        ctx.addIssue({ code: 'custom', message: 'Invalid opening hours' });
         return z.NEVER;
       }
     })
@@ -271,6 +381,7 @@ export const settingsFormSchema = z.object({
     .optional()
     .transform((v) => v || undefined)
     .pipe(z.string().email().optional()),
+  visitorsBefore: optionalInt(0, 1_000_000_000),
   /** Clear a QR image (no new file uploaded for it). */
   removeQrImageBooks: bool,
   removeQrImageCourses: bool,
@@ -318,6 +429,8 @@ export const changeOwnPasswordSchema = z.object({
 export type ListQuery = z.infer<typeof listQuerySchema>;
 export type BookFormInput = z.infer<typeof bookFormSchema>;
 export type CourseFormInput = z.infer<typeof courseFormSchema>;
+export type TopicFormInput = z.infer<typeof topicFormSchema>;
+export type ArticleFormInput = z.infer<typeof articleFormSchema>;
 export type VideoFormInput = z.input<typeof videoFormSchema>;
 export type DoctorFormInput = z.infer<typeof doctorFormSchema>;
 export type EventFormInput = z.infer<typeof eventFormSchema>;

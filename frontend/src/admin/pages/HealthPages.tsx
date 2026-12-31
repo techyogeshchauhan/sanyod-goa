@@ -3,9 +3,12 @@ import { useState } from 'react';
 import { CONSULTATION_STATUSES, DOCTOR_CATEGORIES, PREFERRED_TIME_LABELS } from '@shared/constants';
 import type { AdminConsultation, AdminDoctor } from '@shared/types/admin';
 import type { ConsultationStatus, DoctorCategory } from '@shared/types/catalog';
+import type { Lang } from '@shared/utils/i18n';
 import { DoctorPhoto } from '@/components/common/DoctorPhoto';
 import { dateTime, longDate, rupees } from '@/utils/format';
 import { adminApi, toFormData } from '../api';
+import { TopicPicker } from '../TopicPicker';
+import { LangMark, LangTabs, useLangTexts } from '../LangTexts';
 import {
   AdminModal,
   confirmAction,
@@ -121,29 +124,33 @@ export function DoctorsPage() {
 }
 
 /** Fields that show their error next to the input; any other error is listed above the form. */
-const DOCTOR_INLINE = ['name', 'qualification', 'experienceYears', 'fee', 'categories', 'photo', 'cv', 'rating', 'availabilityText', 'sortOrder'];
+const DOCTOR_INLINE = ['name', 'qualification', 'experienceYears', 'fee', 'categories', 'photo', 'cv', 'rating', 'availabilityText', 'sortOrder', 'topicIds'];
 
 function DoctorForm({ doctor, onClose }: { doctor: AdminDoctor | null; onClose: () => void }) {
   const qc = useQueryClient();
   const [v, setV] = useState({
-    name: doctor?.name ?? '',
     slug: doctor?.slug ?? '',
-    qualification: doctor?.qualification ?? '',
     experienceYears: doctor?.experienceYears != null ? String(doctor.experienceYears) : '',
     fee: rupeesInput(doctor?.fee),
-    bio: doctor?.bio ?? '',
     rating: doctor?.rating != null ? String(doctor.rating) : '',
     isVerified: doctor?.isVerified ?? false,
-    availabilityText: doctor?.availabilityText ?? '',
     isActive: doctor?.isActive ?? true,
     sortOrder: String(doctor?.sortOrder ?? 0),
   });
-  const [cats, setCats] = useState<Partial<Record<DoctorCategory, string>>>(
-    Object.fromEntries((doctor?.categories ?? []).map((c) => [c.category, c.specialisations])),
+  const tx = useLangTexts({ name: doctor?.name ?? '', qualification: doctor?.qualification ?? '', bio: doctor?.bio ?? '', availabilityText: doctor?.availabilityText ?? '' }, doctor?.i18n);
+  const [cats, setCats] = useState<DoctorCategory[]>(() => (doctor?.categories ?? []).map((c) => c.category));
+  // Diseases per category, as one more set of texts that follows the same language tab.
+  const saved = (l: Lang) => Object.fromEntries((doctor?.categories ?? []).map((c) => [c.category, c.i18n?.[l]?.specialisations ?? '']).filter(([, v]) => v));
+  const diseases = useLangTexts<DoctorCategory>(
+    Object.fromEntries(DOCTOR_CATEGORIES.map((c) => [c, doctor?.categories.find((x) => x.category === c)?.specialisations ?? ''])) as Record<DoctorCategory, string>,
+    { hi: saved('hi'), en: saved('en') },
+    tx.lang,
   );
+  const tabs = { ...tx, setLang: (l: Lang) => (tx.setLang(l), diseases.setLang(l)) };
   const [photo, setPhoto] = useState<File | null>(null);
   const [cv, setCv] = useState<File | null>(null);
   const [removeCv, setRemoveCv] = useState(false);
+  const [topicIds, setTopicIds] = useState(doctor?.topicIds ?? []);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
   const set = (k: keyof typeof v) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
@@ -153,9 +160,10 @@ function DoctorForm({ doctor, onClose }: { doctor: AdminDoctor | null; onClose: 
   async function save() {
     setBusy(true);
     setErrors({});
-    const categories = DOCTOR_CATEGORIES.filter((c) => cats[c] !== undefined).map((c) => ({ category: c, specialisations: cats[c] ?? '' }));
+    const text = (l: Lang, c: DoctorCategory) => (diseases.i18n[l]?.[c] ? { [l]: { specialisations: diseases.i18n[l][c] } } : {});
+    const categories = DOCTOR_CATEGORIES.filter((c) => cats.includes(c)).map((c) => ({ category: c, specialisations: diseases.base[c], i18n: { ...text('hi', c), ...text('en', c) } }));
     try {
-      const data = toFormData({ ...v, categories: JSON.stringify(categories), removeCv }, { photo, cv });
+      const data = toFormData({ ...v, ...tx.base, i18n: tx.i18n, categories: JSON.stringify(categories), topicIds, removeCv }, { photo, cv });
       if (doctor) await adminApi.form('patch', `/doctors/${doctor.id}`, data);
       else await adminApi.form('post', '/doctors', data);
       toast('Doctor saved');
@@ -182,15 +190,16 @@ function DoctorForm({ doctor, onClose }: { doctor: AdminDoctor | null; onClose: 
       }
     >
       <FormErrors errors={errors} shown={DOCTOR_INLINE} labels={{ bio: 'About the doctor', slug: 'URL slug' }} />
+      <LangTabs texts={tabs} />
       <div className="row g-3">
         <div className="col-md-5">
-          <label className="form-label fw-semibold">Name * <span className="text-muted fw-normal small">(without "Dr.")</span></label>
-          <input className="form-control" value={v.name} onChange={set('name')} />
+          <label className="form-label fw-semibold">Name * <span className="text-muted fw-normal small">(without "Dr.")</span> <LangMark /></label>
+          <input className="form-control" {...tx.input('name')} />
           {err('name')}
         </div>
         <div className="col-md-3">
-          <label className="form-label fw-semibold">Qualification</label>
-          <input className="form-control" value={v.qualification} onChange={set('qualification')} placeholder="BNYS, BHMS…" />
+          <label className="form-label fw-semibold">Qualification <LangMark /></label>
+          <input className="form-control" {...tx.input('qualification', 'BNYS, BHMS…')} />
           {err('qualification')}
         </div>
         <div className="col-md-2">
@@ -204,7 +213,7 @@ function DoctorForm({ doctor, onClose }: { doctor: AdminDoctor | null; onClose: 
           {err('fee')}
         </div>
         <div className="col-12">
-          <label className="form-label fw-semibold">Categories and diseases treated *</label>
+          <label className="form-label fw-semibold">Categories and diseases treated * <LangMark /></label>
           {err('categories')}
           {DOCTOR_CATEGORIES.map((c) => (
             <div key={c} className="border rounded p-2 mb-2">
@@ -213,33 +222,29 @@ function DoctorForm({ doctor, onClose }: { doctor: AdminDoctor | null; onClose: 
                   className="form-check-input"
                   type="checkbox"
                   id={`cat-${c}`}
-                  checked={cats[c] !== undefined}
-                  onChange={(e) =>
-                    setCats((s) => {
-                      const n = { ...s };
-                      if (e.target.checked) n[c] = n[c] ?? '';
-                      else delete n[c];
-                      return n;
-                    })
-                  }
+                  checked={cats.includes(c)}
+                  onChange={(e) => setCats((s) => (e.target.checked ? [...s, c] : s.filter((x) => x !== c)))}
                 />
                 <label className="form-check-label fw-semibold" htmlFor={`cat-${c}`}>{CATEGORY_LABEL[c]}</label>
               </div>
-              {cats[c] !== undefined && (
+              {cats.includes(c) && (
                 <textarea
                   className="form-control mt-2"
                   rows={2}
-                  placeholder="Diseases shown on the doctor's card in this category"
-                  value={cats[c]}
-                  onChange={(e) => setCats((s) => ({ ...s, [c]: e.target.value }))}
+                  {...diseases.input(c, "Diseases shown on the doctor's card in this category")}
                 />
               )}
             </div>
           ))}
         </div>
         <div className="col-12">
-          <label className="form-label fw-semibold">About the doctor</label>
-          <textarea className="form-control" rows={4} value={v.bio} onChange={set('bio')} />
+          <label className="form-label fw-semibold">About the doctor <LangMark /></label>
+          <textarea className="form-control" rows={4} {...tx.input('bio')} />
+        </div>
+        <div className="col-12">
+          <span className="form-label fw-semibold d-block">Shown on these Health pages</span>
+          <TopicPicker value={topicIds} onChange={setTopicIds} sections={['health']} />
+          {err('topicIds')}
         </div>
         <div className="col-md-6">
           <ImageInput label="Photo" current={doctor?.photo} file={photo} onFile={setPhoto} />
@@ -258,12 +263,12 @@ function DoctorForm({ doctor, onClose }: { doctor: AdminDoctor | null; onClose: 
         </div>
         <div className="col-md-2">
           <label className="form-label fw-semibold">Rating</label>
-          <input className="form-control" inputMode="decimal" value={v.rating} onChange={set('rating')} placeholder="4.7" />
+          <input className="form-control" inputMode="decimal" value={v.rating} onChange={set('rating')} placeholder="hidden if empty" />
           {err('rating')}
         </div>
         <div className="col-md-4">
-          <label className="form-label fw-semibold">Availability badge</label>
-          <input className="form-control" value={v.availabilityText} onChange={set('availabilityText')} />
+          <label className="form-label fw-semibold">Availability badge <LangMark /></label>
+          <input className="form-control" {...tx.input('availabilityText')} />
           {err('availabilityText')}
         </div>
         <div className="col-md-2">

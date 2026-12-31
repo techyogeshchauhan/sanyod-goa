@@ -59,15 +59,15 @@ frontend/
 │  │  ├─ PublicLayout.tsx                 # TopBar + NavBar + <Outlet/> + Footer + CopyrightBar + BackToTop
 │  │  └─ AdminLayout.tsx                  # admin sidebar/topbar
 │  ├─ components/
-│  │  ├─ layout/   TopBar, NavBar, Footer, CopyrightBar, BackToTop
+│  │  ├─ layout/   TopBar, NavBar, Footer, CopyrightBar, BackToTop, VisitorCount (footer line, home page band)
 │  │  ├─ common/   SectionTitle, HeroSection, IconFeatureCard, StatCounter, CtaSection,
 │  │  │            TestimonialCard, FaqAccordion, FlashAlert, EmptyState, Spinner, Modal
 │  │  ├─ effects/  TypingText, Particles, RevealOnScroll
 │  │  ├─ books/    BookGalleryCard, PurchaseOptionCard, ShippingAddressForm, OrderSummary
-│  │  ├─ payments/ UpiPaymentPanel, ScreenshotUpload
-│  │  ├─ courses/  CourseCard, CourseCardVibrant, PriceBlock, VideoPlaylistModal, VideoListItem
-│  │  ├─ health/   DoctorCategoryTabs, DoctorCard, DoctorProfile, ConsultationForm
-│  │  ├─ events/   EventTabs, EventCard, BookingModal
+│  │  ├─ payments/ UpiPayBox (QR code, UPI ID, amount; used by books, courses and programmes)
+│  │  ├─ courses/  CourseCard (with CoursePrice, LessonCount), LessonList (LessonRow), LessonView, PlaylistModal, dialogs
+│  │  ├─ health/   DoctorCard, MedicalNote (on every health page)
+│  │  ├─ programs/ EventCard (grid, price, date and place), BookingPanel (form, free or paid; own booking)
 │  │  ├─ auth/     AuthCard, PasswordInput, PasswordStrengthMeter
 │  │  └─ quiz/     PersonalityQuiz, QuizProgress, ResultCard, GunaScores, KundliForm
 │  ├─ pages/                      # one folder per route: Page.tsx + sections/ + page.css
@@ -76,7 +76,7 @@ frontend/
 │  │  ├─ courses/ CoursesPage.tsx, CourseDetailPage.tsx, CoursePaymentPage.tsx, PaymentSuccessPage.tsx
 │  │  ├─ library/ MyBooksPage.tsx, ReadBookPage.tsx, MyCoursesPage.tsx, MyOrdersPage.tsx
 │  │  ├─ health/ HealthPage.tsx, DoctorDetailPage.tsx
-│  │  ├─ programs/ ProgramsPage.tsx
+│  │  ├─ programs/ ProgramsPage.tsx, ProgramPage.tsx (one programme, public)
 │  │  ├─ spirituality/ IndianKnowledgePage.tsx, SpiritualLibraryPage.tsx, CommunityPage.tsx, PersonalGuidancePage.tsx
 │  │  ├─ static/ AboutPage.tsx, ContactPage.tsx, PeaceBuildingPage.tsx, NotFoundPage.tsx
 │  │  ├─ personality/ PersonalityTestPage.tsx
@@ -126,6 +126,23 @@ const router = createBrowserRouter([
 ```
 
 ---
+
+### 4.1 Languages
+
+Hindi (plain addresses) and English (`/en`), decided in [D-33 and D-39](14-open-questions-and-decisions.md#3-decisions-log).
+
+| Part | Where |
+| --- | --- |
+| Language of an address, router `basename`, remembered choice | `src/i18n/lang.ts` (`LANG` never changes while a page is open: switching loads the page again) |
+| Site texts | `src/i18n/{hi,en}/*.json`, one file per area, used with `useTranslation('<area>')`. A text missing in Hindi is a compile error |
+| Lists of cards and steps | icons, colours and links stay in the page; the texts are a list in the JSON files, joined by position with `i18n/withTexts.ts` |
+| Messages of the API and of form checks | `say(text)` in `src/i18n/messages.ts` with `i18n/hi/messages.json`, keyed by the English text (`#` for a number). `api/client.ts`, `FieldError` and `applyApiError` call it, so a page only does so for a success message |
+| Texts of courses, books, programmes, doctors | picked in `api/client.ts` (`localize`), so pages use `course.title` as usual |
+| Menu and footer links | `src/components/layout/menu.ts`; `useMenu.ts` adds the published Darshan topics |
+| Title and description of a page | `src/components/common/Seo.tsx` |
+| Addresses in both languages for search engines | `src/components/common/LanguageLinks.tsx` |
+| Language of customer emails | `api/client.ts` sends `Accept-Language` with every request |
+| Admin forms | `src/admin/LangTexts.tsx` (`useLangTexts`, `LangTabs`) |
 
 ## 5. Page composition pattern
 
@@ -202,7 +219,7 @@ The page component calls `useBodyClass('page-login')`. Header and footer CSS are
 | --- | --- | --- |
 | Server state | TanStack Query | `['books']`, `['book', slug]`, `['courses', {home}]`, `['course-videos', id]`, `['me']`, `['library','books']`, `['orders']` |
 | Auth state | `AuthProvider` (wraps `['me']` query) | navbar, guards |
-| Site settings | `SettingsProvider` (`GET /api/settings/public`, cached 1 h) | phone, email, hours, UPI IDs |
+| Site settings | `SettingsProvider` (`GET /api/settings/public`, cached 1 h) | phone, email, hours |
 | Local UI state | `useState` / `useReducer` | tabs, modals, quiz progress, selected purchase option |
 | Forms | react-hook-form + zod | all forms |
 
@@ -221,7 +238,7 @@ Mutations invalidate the related queries (e.g. a payment submit invalidates `['b
 | Shipping address | `addressSchema` | "10 digit phone number", "6 digit pincode", "Please fill all required fields: …" |
 | Payment proof | `createPaymentSchema` + file check (≤ 5 MB, image) | "Please enter your Transaction ID.", "Please upload your payment screenshot.", "File size must be less than 5MB." |
 | Consultation | `consultationSchema` | "Please enter a valid 10-digit phone number", "Please enter a valid age (1-120)" |
-| Event booking | `eventBookingSchema` | placeholders "Enter your UPI transaction ID", "10-digit phone number" |
+| Programme booking | `paidBookingSchema`, `freeBookingSchema` (the API uses `eventBookingSchema`) | placeholders "Enter your UPI transaction ID", "10-digit phone number" |
 | Contact / newsletter / guidance | `contactSchema`, `newsletterSchema`, `guidanceSchema` | Same field placeholders |
 
 Server errors (`fields`) are mapped back with `setError`.
@@ -237,6 +254,7 @@ VITE_API_URL=/api                       # same-origin behind Nginx; http://local
 VITE_SITE_URL=http://localhost:5173
 VITE_DEFAULT_TITLE=Sankhya Yog Darshan - Yoga, Spirituality & Personal Growth
 VITE_ENABLE_PRERENDER=false
+VITE_DEFAULT_LANG=hi                    # language of the plain addresses; en swaps the two (4.1)
 ```
 
 Dev proxy (`vite.config.ts`): `/api` → `http://localhost:4000`. No secrets in frontend env vars.
@@ -296,5 +314,5 @@ Dev proxy (`vite.config.ts`): `/api` → `http://localhost:4000`. No secrets in 
 
 - Routes under `/admin`; separate `AdminAuthProvider`; layout with sidebar + topbar.
 - Look: the live admin uses SB Admin 2 with a red palette (`#d32f2f`) and Poppins. Release 1 reproduces that look with Bootstrap 5 components (decision D-09).
-- Screens: Dashboard, Payments (queue with screenshot viewer, approve/reject), Orders, Books, Courses + Videos (drag-sort), Doctors, Consultations, Events + Bookings, Users, Messages (contact / guidance / newsletter), Settings, Admins (superadmin).
+- Screens: Dashboard (with visitors per day), Payments (queue with screenshot viewer, approve/reject), Orders, Books, Courses + Lessons (video, text, PDF; sortable), Doctors, Consultations, Events + Bookings, Users, Messages (contact / guidance / newsletter), Settings, Admins (superadmin).
 - Tables with server-side pagination, filters and search; forms with the same zod schemas as the API.

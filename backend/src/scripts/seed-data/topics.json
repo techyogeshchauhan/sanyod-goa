@@ -1,0 +1,850 @@
+[
+  {
+    "slug": "gyanamrit",
+    "section": "darshan",
+    "kind": "series",
+    "icon": "fas fa-book-open",
+    "i18n": {
+      "hi": {
+        "title": "ज्ञानामृत",
+        "summary": "दर्शन और जीवन पर शिक्षाओं की शृंखला।"
+      },
+      "en": {
+        "title": "Gyanamrit",
+        "summary": "A series of teachings on philosophy and life."
+      }
+    }
+  },
+  {
+    "slug": "manas-guruji",
+    "section": "darshan",
+    "kind": "teacher",
+    "icon": "fas fa-praying-hands",
+    "i18n": {
+      "hi": {
+        "title": "मानस गुरुजी"
+      },
+      "en": {
+        "title": "Manas Guruji"
+      }
+    }
+  },
+  {
+    "slug": "perspectives",
+    "section": "darshan",
+    "kind": "topic",
+    "icon": "fas fa-eye",
+    "i18n": {
+      "hi": {
+        "title": "जीवन के तीन दृष्टिकोण",
+        "summary": "सांख्य के अनुसार दुःख तीन स्रोतों से आता है: बाहरी संसार से, दैवी शक्तियों से और अपने भीतर से।",
+        "body": "ईश्वरकृष्ण की सांख्यकारिका दुःख के प्रश्न से आरंभ होती है। पहली ही कारिका कहती है कि मनुष्य तीन प्रकार के दुःखों से पीड़ित है, इसलिए उसमें उन्हें सदा के लिए दूर करने का उपाय जानने की इच्छा जागती है।\n\nये तीन प्रकार जीवन को देखने के तीन दृष्टिकोण भी हैं:\n\n- **आधिभौतिक**: जो दूसरे प्राणियों और भौतिक वस्तुओं से आता है।\n- **आधिदैविक**: जो प्रकृति और दैवी शक्तियों से आता है।\n- **आध्यात्मिक**: जो अपने शरीर और मन के भीतर उठता है।\n\nकिसी कठिनाई का स्रोत पहचान लेने पर यह देखना सरल हो जाता है कि उसे बाहर सुलझाना है, स्वीकार करना है या अपने भीतर देखना है।"
+      },
+      "en": {
+        "title": "Three perspectives on life",
+        "summary": "Samkhya traces suffering to three sources: the world around us, divine forces, and ourselves.",
+        "body": "The Samkhyakarika of Ishvarakrishna opens with the question of suffering. Its first verse says that people are troubled by three kinds of suffering, and so they want to know a way to end it for good.\n\nThe three kinds are also three ways of looking at life:\n\n- **Physical (adhibhautika)**: what comes from other beings and material things.\n- **Divine (adhidaivika)**: what comes from nature and divine forces.\n- **Spiritual (adhyatmika)**: what arises within our own body and mind.\n\nOnce you know where a difficulty comes from, it is easier to see whether to solve it outside, accept it, or look within."
+      }
+    },
+    "courses": [
+      5
+    ],
+    "lessons": [
+      [
+        5,
+        1
+      ]
+    ]
+  },
+  {
+    "slug": "physical-perspective",
+    "section": "darshan",
+    "kind": "topic",
+    "parent": "perspectives",
+    "icon": "fas fa-globe-asia",
+    "i18n": {
+      "hi": {
+        "title": "भौतिक दृष्टिकोण",
+        "summary": "आधिभौतिक: वह दुःख और अनुभव जो दूसरे प्राणियों और भौतिक संसार से आता है।",
+        "body": "“आधिभौतिक” शब्द “भूत” से बना है, जिसका अर्थ प्राणी और पंचमहाभूत दोनों है। लोगों, पशुओं या वस्तुओं से मिलने वाला कष्ट इसी वर्ग में आता है: किसी की कठोर बात, चोट, चोरी या विवाद।\n\nइस स्तर पर व्यावहारिक उपाय काम आते हैं, जैसे सावधानी, संवाद, परिश्रम और औषधि। सांख्य इन उपायों को अस्वीकार नहीं करता। वह केवल यह याद दिलाता है कि इनसे मिली राहत न निश्चित है, न सदा के लिए।"
+      },
+      "en": {
+        "title": "Physical perspective",
+        "summary": "Adhibhautika: the suffering and experience that come from other beings and the material world.",
+        "body": "The word adhibhautika comes from bhuta, which means both living beings and the five elements. Trouble caused by people, animals or things belongs here: a harsh word, an injury, a theft, a dispute.\n\nAt this level practical remedies help: care, conversation, effort and medicine. Samkhya does not reject them. It only reminds us that the relief they bring is neither certain nor permanent."
+      }
+    },
+    "courses": [
+      5
+    ],
+    "lessons": [
+      [
+        5,
+        1
+      ]
+    ]
+  },
+  {
+    "slug": "divine-perspective",
+    "section": "darshan",
+    "kind": "topic",
+    "parent": "perspectives",
+    "icon": "fas fa-sun",
+    "i18n": {
+      "hi": {
+        "title": "दैविक दृष्टिकोण",
+        "summary": "आधिदैविक: वह दुःख और अनुभव जो प्रकृति और दैवी शक्तियों से आता है।",
+        "body": "कुछ घटनाएँ किसी व्यक्ति के वश में नहीं होतीं, जैसे अतिवृष्टि, सूखा, भूकंप, अत्यधिक गर्मी और सर्दी। परंपरा इन्हें आधिदैविक कहती है, अर्थात वे जो दैवी शक्तियों से जुड़ी हैं।\n\nयह दृष्टिकोण विनम्रता सिखाता है। जो हमारे हाथ में है उसकी तैयारी करें, और जो नहीं है उसे धैर्य और श्रद्धा से स्वीकार करें।"
+      },
+      "en": {
+        "title": "Divine perspective",
+        "summary": "Adhidaivika: the suffering and experience that come from nature and divine forces.",
+        "body": "Some events are in nobody’s control: floods, drought, earthquakes, extreme heat and cold. Tradition calls them adhidaivika, connected with divine forces.\n\nThis perspective teaches humility. Prepare for what is in your hands, and meet what is not with patience and faith."
+      }
+    },
+    "courses": [
+      5
+    ],
+    "lessons": [
+      [
+        5,
+        1
+      ]
+    ]
+  },
+  {
+    "slug": "spiritual-perspective",
+    "section": "darshan",
+    "kind": "topic",
+    "parent": "perspectives",
+    "icon": "fas fa-om",
+    "i18n": {
+      "hi": {
+        "title": "आध्यात्मिक दृष्टिकोण",
+        "summary": "आध्यात्मिक: वह दुःख और अनुभव जो अपने ही शरीर और मन के भीतर उठता है।",
+        "body": "आध्यात्मिक दुःख दो प्रकार का माना गया है: शारीरिक, जैसे रोग, और मानसिक, जैसे काम, क्रोध, लोभ, मोह, भय और ईर्ष्या। इनका स्रोत बाहर नहीं, हमारे भीतर है।\n\nसांख्य के अनुसार इसका स्थायी उपाय विवेक है, अर्थात पुरुष (चेतन) और प्रकृति (जड़) के भेद का ज्ञान। जब यह स्पष्ट हो जाता है कि सुख-दुःख प्रकृति के धर्म हैं, तब मन के उतार-चढ़ाव हमें बाँध नहीं पाते।"
+      },
+      "en": {
+        "title": "Spiritual perspective",
+        "summary": "Adhyatmika: the suffering and experience that arise within our own body and mind.",
+        "body": "Suffering from within is of two kinds: of the body, such as illness, and of the mind, such as desire, anger, greed, attachment, fear and jealousy. Its source is not outside but in us.\n\nThe lasting remedy in Samkhya is viveka, the knowledge that Purusha (consciousness) and Prakriti (nature) are different. When it becomes clear that pleasure and pain belong to nature, the ups and downs of the mind no longer bind us."
+      }
+    },
+    "courses": [
+      5
+    ],
+    "lessons": [
+      [
+        5,
+        1
+      ]
+    ]
+  },
+  {
+    "slug": "emotional-perspective",
+    "section": "darshan",
+    "kind": "topic",
+    "icon": "fas fa-heart",
+    "i18n": {
+      "hi": {
+        "title": "भावनात्मक दृष्टिकोण",
+        "summary": "मन को विचलित करने वाले आठ भाव, और उन्हें समझकर शांत होने का मार्ग।",
+        "body": "भावनाएँ शत्रु नहीं हैं। वे बताती हैं कि भीतर क्या चल रहा है। कठिनाई तब होती है जब कोई भाव हमारे निर्णय लेने लगता है।\n\nयहाँ आठ भावों को एक-एक करके समझाया गया है: वे कैसे उठते हैं, कैसे बढ़ते हैं और उनके साथ क्या किया जा सकता है। **Emotional Command** कोर्स में इनका विस्तार से अभ्यास कराया जाता है।\n\n> यदि कोई भाव लंबे समय तक बना रहे, नींद या काम को प्रभावित करे, या स्वयं को हानि पहुँचाने के विचार आएँ, तो तुरंत चिकित्सक या मानसिक स्वास्थ्य विशेषज्ञ से मिलें।"
+      },
+      "en": {
+        "title": "Emotional perspective",
+        "summary": "Eight emotions that disturb the mind, and how understanding them brings calm.",
+        "body": "Emotions are not enemies. They show what is going on inside us. The difficulty begins when an emotion starts making our decisions.\n\nThese pages look at eight emotions one by one: how each arises, how it grows and what we can do with it. The **Emotional Command** course practises them in depth.\n\n> If an emotion lasts for a long time, affects your sleep or work, or brings thoughts of harming yourself, please see a doctor or a mental health professional straight away."
+      }
+    },
+    "courses": [
+      7
+    ],
+    "lessons": [
+      [
+        7,
+        1
+      ]
+    ]
+  },
+  {
+    "slug": "desire",
+    "section": "darshan",
+    "kind": "topic",
+    "parent": "emotional-perspective",
+    "icon": "fas fa-fire",
+    "i18n": {
+      "hi": {
+        "title": "काम",
+        "summary": "इच्छा जीवन को गति देती है, पर अनियंत्रित इच्छा मन को अशांत करती है।",
+        "body": "“काम” का अर्थ केवल यौन इच्छा नहीं है। किसी भी विषय को पाने की तीव्र चाह काम है। भगवद्गीता (2.62) बताती है कि विषयों का बार-बार चिंतन करने से आसक्ति होती है, और आसक्ति से कामना जन्म लेती है।\n\nइसलिए अभ्यास चिंतन के स्तर से शुरू होता है। इच्छा उठे तो उसे दबाएँ नहीं, देखें: यह आवश्यकता है या केवल आदत? थोड़ा रुकने से ही उसकी पकड़ ढीली पड़ने लगती है।"
+      },
+      "en": {
+        "title": "Desire (Kaam)",
+        "summary": "Desire moves life forward, but desire without restraint leaves the mind restless.",
+        "body": "Kaam does not mean only sexual desire. Any strong longing for an object is kaam. The Bhagavad Gita (2.62) explains that dwelling on objects leads to attachment, and that attachment gives rise to desire.\n\nSo the practice begins with what we dwell on. When a desire arises, do not suppress it; look at it. Is it a need or only a habit? Even a short pause begins to loosen its hold."
+      }
+    },
+    "courses": [
+      7
+    ],
+    "lessons": [
+      [
+        7,
+        2
+      ]
+    ]
+  },
+  {
+    "slug": "anger",
+    "section": "darshan",
+    "kind": "topic",
+    "parent": "emotional-perspective",
+    "icon": "fas fa-bolt",
+    "i18n": {
+      "hi": {
+        "title": "क्रोध",
+        "summary": "अधूरी इच्छा अक्सर क्रोध बनती है, और क्रोध सबसे पहले विवेक को ढकता है।",
+        "body": "भगवद्गीता (2.62-63) में एक शृंखला बताई गई है: कामना में बाधा से क्रोध, क्रोध से सम्मोह, सम्मोह से स्मृति का भ्रम और उससे बुद्धि का नाश।\n\nइस शृंखला को आरंभ में रोकना सबसे सरल है। शरीर के संकेत पहचानें, जैसे तेज़ साँस और जकड़े हुए जबड़े। उत्तर देने से पहले कुछ धीमी साँसें लें, और फिर अपने आप से पूछें कि मेरी कौन-सी अपेक्षा पूरी नहीं हुई।"
+      },
+      "en": {
+        "title": "Anger (Krodha)",
+        "summary": "A blocked desire often turns into anger, and anger clouds judgement first.",
+        "body": "The Bhagavad Gita (2.62-63) describes a chain: a blocked desire leads to anger, anger to confusion, confusion to loss of memory, and that to the ruin of judgement.\n\nThe chain is easiest to stop at its beginning. Notice the signs in the body, such as fast breathing and a tight jaw. Take a few slow breaths before you answer, then ask yourself which expectation was not met."
+      }
+    },
+    "courses": [
+      7
+    ],
+    "lessons": [
+      [
+        7,
+        2
+      ]
+    ]
+  },
+  {
+    "slug": "fear",
+    "section": "darshan",
+    "kind": "topic",
+    "parent": "emotional-perspective",
+    "icon": "fas fa-cloud",
+    "i18n": {
+      "hi": {
+        "title": "भय",
+        "summary": "भय सावधान करता है, पर कल्पना से बढ़ा हुआ भय जीवन को छोटा कर देता है।",
+        "body": "भय का एक काम है: वह हमें वास्तविक ख़तरे से बचाता है। कठिनाई उस भय से है जो केवल कल्पना में रहता है, जैसे “यदि ऐसा हो गया तो?”\n\nभय को नाम दें और लिखें कि सबसे बुरा क्या हो सकता है और आप तब क्या करेंगे। अस्पष्ट भय जब स्पष्ट प्रश्न बन जाता है, तो उसका उत्तर भी मिलने लगता है। धीमी, गहरी साँस शरीर को यह संकेत देती है कि इस क्षण आप सुरक्षित हैं।"
+      },
+      "en": {
+        "title": "Fear (Bhaya)",
+        "summary": "Fear keeps us careful, but fear fed by imagination makes life smaller.",
+        "body": "Fear has a job: it protects us from real danger. The difficulty is the fear that lives only in imagination, the “what if?”.\n\nName the fear. Write down the worst that could happen and what you would do then. When a vague fear becomes a clear question, answers begin to appear. Slow, deep breathing tells the body that you are safe at this moment."
+      }
+    },
+    "courses": [
+      7
+    ],
+    "lessons": [
+      [
+        7,
+        5
+      ]
+    ]
+  },
+  {
+    "slug": "attachment",
+    "section": "darshan",
+    "kind": "topic",
+    "parent": "emotional-perspective",
+    "icon": "fas fa-link",
+    "i18n": {
+      "hi": {
+        "title": "मोह",
+        "summary": "प्रेम जोड़ता है, मोह बाँधता है। दोनों का अंतर समझना ही मुक्ति का आरंभ है।",
+        "body": "मोह वह स्थिति है जिसमें हम किसी व्यक्ति, वस्तु या विचार को वैसा नहीं देख पाते जैसा वह है। लगता है कि उसके बिना हम अधूरे हैं।\n\nप्रेम दूसरे का भला चाहता है, जबकि मोह उसे खोने से डरता है। मोह छोड़ने का अर्थ संबंध छोड़ना नहीं है। इसका अर्थ है यह स्वीकार करना कि हर वस्तु और संबंध बदलता है, और फिर भी पूरे मन से अपना कर्तव्य निभाना।"
+      },
+      "en": {
+        "title": "Attachment (Moha)",
+        "summary": "Love connects, attachment binds. Freedom begins with seeing the difference.",
+        "body": "Moha is a state in which we cannot see a person, a thing or an idea as it really is. We feel incomplete without it.\n\nLove wants the good of the other; attachment is afraid of losing them. Letting go of attachment does not mean leaving a relationship. It means accepting that every thing and every relationship changes, and still doing our part wholeheartedly."
+      }
+    },
+    "courses": [
+      7
+    ],
+    "lessons": [
+      [
+        7,
+        3
+      ]
+    ]
+  },
+  {
+    "slug": "ego",
+    "section": "darshan",
+    "kind": "topic",
+    "parent": "emotional-perspective",
+    "icon": "fas fa-crown",
+    "i18n": {
+      "hi": {
+        "title": "अहंकार",
+        "summary": "“मैं” और “मेरा” का भाव। सांख्य में यह सृष्टि के विकास का एक तत्त्व भी है।",
+        "body": "सांख्य में अहंकार केवल घमंड नहीं है। यह वह तत्त्व है जो बुद्धि से उत्पन्न होता है और हर अनुभव पर “मैं” और “मेरा” की छाप लगाता है।\n\nसामान्य जीवन में यही भाव तुलना, आहत होने और अपनी भूल न मानने में दिखता है। एक सरल अभ्यास है: दिन में एक बार किसी की बात बिना बीच में बोले पूरी सुनें, और जहाँ भूल हो वहाँ सीधे कहें, “मुझसे गलती हुई।”"
+      },
+      "en": {
+        "title": "Ego (Ahankar)",
+        "summary": "The sense of “I” and “mine”. In Samkhya it is also a principle in the unfolding of creation.",
+        "body": "In Samkhya, ahankar is more than pride. It is the principle that arises from buddhi (intellect) and puts the stamp of “I” and “mine” on every experience.\n\nIn daily life it shows in comparison, in feeling hurt and in not admitting a mistake. A simple practice: once a day, listen to someone to the end without interrupting, and where you were wrong, say plainly, “That was my mistake.”"
+      }
+    },
+    "courses": [
+      7
+    ],
+    "lessons": [
+      [
+        7,
+        7
+      ],
+      [
+        7,
+        14
+      ]
+    ]
+  },
+  {
+    "slug": "greed",
+    "section": "darshan",
+    "kind": "topic",
+    "parent": "emotional-perspective",
+    "icon": "fas fa-coins",
+    "i18n": {
+      "hi": {
+        "title": "लोभ",
+        "summary": "आवश्यकता की सीमा होती है, लोभ की नहीं।",
+        "body": "आवश्यकता पूरी होने पर शांत हो जाती है। लोभ पूरा होने पर और बढ़ता है। यही दोनों का अंतर है।\n\nकुछ लेने या ख़रीदने से पहले पूछें: क्या इससे मेरी कोई वास्तविक आवश्यकता पूरी होगी? जो है उसके लिए कृतज्ञता और उसका एक भाग बाँटने की आदत, लोभ को धीरे-धीरे कम करती है। योगसूत्र में इसी को संतोष और अपरिग्रह कहा गया है।"
+      },
+      "en": {
+        "title": "Greed (Lobha)",
+        "summary": "A need has a limit. Greed does not.",
+        "body": "A need grows quiet once it is met. Greed grows larger. That is the difference between them.\n\nBefore you take or buy something, ask: does this meet a real need? Gratitude for what is there, and the habit of sharing part of it, slowly weaken greed. The Yoga Sutras call this contentment (santosha) and non-hoarding (aparigraha)."
+      }
+    },
+    "courses": [
+      7
+    ],
+    "lessons": [
+      [
+        7,
+        8
+      ]
+    ]
+  },
+  {
+    "slug": "jealousy",
+    "section": "darshan",
+    "kind": "topic",
+    "parent": "emotional-perspective",
+    "icon": "fas fa-balance-scale",
+    "i18n": {
+      "hi": {
+        "title": "ईर्ष्या",
+        "summary": "ईर्ष्या दूसरे के सुख को अपनी कमी की तरह दिखाती है।",
+        "body": "ईर्ष्या तुलना से जन्म लेती है। दूसरे के पास जो है उसे देखकर मन कहता है कि मुझसे कुछ छिन गया, जबकि वास्तव में कुछ छिना नहीं होता।\n\nयोगसूत्र (1.33) इसका उपाय बताता है: सुखी व्यक्ति के प्रति मैत्री का भाव। जिससे ईर्ष्या हो, उसकी किसी एक अच्छी बात की सच्ची प्रशंसा करें। फिर देखें कि वह भाव आपकी किस इच्छा की ओर संकेत कर रहा है, और उस दिशा में एक छोटा कदम उठाएँ।"
+      },
+      "en": {
+        "title": "Jealousy (Irshya)",
+        "summary": "Jealousy makes another person’s happiness look like our own loss.",
+        "body": "Jealousy is born of comparison. Seeing what someone else has, the mind says that something was taken from us, when nothing was.\n\nThe Yoga Sutras (1.33) offer a remedy: friendliness towards those who are happy. Sincerely praise one good quality of the person you envy. Then notice which wish of your own the feeling points to, and take one small step towards it."
+      }
+    },
+    "courses": [
+      7
+    ],
+    "lessons": [
+      [
+        7,
+        4
+      ]
+    ]
+  },
+  {
+    "slug": "addiction",
+    "section": "darshan",
+    "kind": "topic",
+    "parent": "emotional-perspective",
+    "icon": "fas fa-ban",
+    "i18n": {
+      "hi": {
+        "title": "नशा",
+        "summary": "नशा पहले राहत देता है, फिर स्वतंत्रता छीन लेता है।",
+        "body": "नशा केवल शराब, तंबाकू या ड्रग्स का नहीं होता। जिस आदत के बिना मन बेचैन हो जाए और जो हानि जानते हुए भी न छूटे, वह नशे का रूप ले सकती है।\n\nअक्सर उसके पीछे कोई पीड़ा, अकेलापन या खालीपन होता है। इसलिए केवल रोकना पर्याप्त नहीं है। दिनचर्या, साधना, परिवार का साथ और उचित चिकित्सा, सभी की भूमिका है।\n\n> शराब या किसी दवा का नियमित सेवन अचानक बंद करना ख़तरनाक हो सकता है। छोड़ने से पहले चिकित्सक से सलाह लें।"
+      },
+      "en": {
+        "title": "Addiction (Nasha)",
+        "summary": "Addiction first brings relief, then takes away freedom.",
+        "body": "Addiction is not only to alcohol, tobacco or drugs. A habit without which the mind becomes restless, and which continues although we know it harms us, can become an addiction.\n\nOften there is pain, loneliness or emptiness behind it, so stopping alone is not enough. Daily routine, spiritual practice, the support of family and proper medical care all have a part.\n\n> Suddenly stopping regular use of alcohol or some medicines can be dangerous. Ask a doctor before you stop."
+      }
+    },
+    "courses": [
+      7
+    ],
+    "lessons": [
+      [
+        7,
+        6
+      ]
+    ]
+  },
+  {
+    "slug": "three-bodies",
+    "section": "darshan",
+    "kind": "topic",
+    "icon": "fas fa-user",
+    "i18n": {
+      "hi": {
+        "title": "तीन शरीर",
+        "summary": "स्थूल, सूक्ष्म और कारण: मनुष्य केवल दिखाई देने वाला शरीर नहीं है।",
+        "body": "भारतीय दर्शन मनुष्य को तीन स्तरों पर देखता है:\n\n- **स्थूल शरीर**: जो दिखाई देता है और भोजन से पलता है।\n- **सूक्ष्म शरीर**: मन, बुद्धि, अहंकार और इंद्रियों की शक्तियाँ।\n- **कारण शरीर**: वह बीज अवस्था जिससे बाकी दोनों प्रकट होते हैं।\n\nआत्मा या पुरुष इन तीनों का साक्षी है और इनसे अलग है। सांख्य मुख्य रूप से स्थूल और सूक्ष्म शरीर की चर्चा करता है। तीन शरीरों का यह विभाजन वेदांत में मिलता है।"
+      },
+      "en": {
+        "title": "Three bodies",
+        "summary": "Gross, subtle and causal: a human being is more than the visible body.",
+        "body": "Indian philosophy looks at a human being on three levels:\n\n- **Gross body (sthool sharir)**: what we can see, nourished by food.\n- **Subtle body (sukshma sharir)**: mind, intellect, ego and the powers of the senses.\n- **Causal body (karan sharir)**: the seed state from which the other two appear.\n\nThe self, atman or Purusha, is the witness of all three and is separate from them. Samkhya mainly discusses the gross and the subtle body. The division into three bodies is found in Vedanta."
+      }
+    },
+    "courses": [
+      5
+    ]
+  },
+  {
+    "slug": "sthool-sharir",
+    "section": "darshan",
+    "kind": "topic",
+    "parent": "three-bodies",
+    "icon": "fas fa-child",
+    "i18n": {
+      "hi": {
+        "title": "स्थूल शरीर",
+        "summary": "पंचमहाभूतों से बना, दिखाई देने वाला शरीर।",
+        "body": "स्थूल शरीर पृथ्वी, जल, अग्नि, वायु और आकाश, इन पाँच महाभूतों से बना है। यह जन्म लेता है, बढ़ता है, बदलता है और एक दिन नष्ट हो जाता है। तैत्तिरीय उपनिषद इसे अन्नमय कोश कहता है, क्योंकि यह अन्न से बनता और पलता है।\n\nशरीर साधना का पहला साधन है। इसलिए उचित आहार, विहार और विश्राम को भी साधना का अंग माना गया है।"
+      },
+      "en": {
+        "title": "Gross body (Sthool Sharir)",
+        "summary": "The visible body, made of the five elements.",
+        "body": "The gross body is made of the five elements: earth, water, fire, air and space. It is born, grows, changes and one day perishes. The Taittiriya Upanishad calls it annamaya kosha, the sheath made of food, because food builds and sustains it.\n\nThe body is the first instrument of practice. That is why right food, activity and rest are considered part of spiritual practice too."
+      }
+    }
+  },
+  {
+    "slug": "sukshma-sharir",
+    "section": "darshan",
+    "kind": "topic",
+    "parent": "three-bodies",
+    "icon": "fas fa-wind",
+    "i18n": {
+      "hi": {
+        "title": "सूक्ष्म शरीर",
+        "summary": "मन, बुद्धि, अहंकार, इंद्रियों और तन्मात्राओं से बना शरीर, जो स्थूल शरीर के साथ नष्ट नहीं होता।",
+        "body": "सांख्य के अनुसार सूक्ष्म या लिंग शरीर अठारह तत्त्वों से बना है:\n\n- बुद्धि, अहंकार और मन\n- पाँच ज्ञानेंद्रियाँ और पाँच कर्मेंद्रियाँ\n- पाँच तन्मात्राएँ\n\nसांख्यकारिका (39-42) बताती है कि स्थूल शरीर नष्ट हो जाता है, पर सूक्ष्म शरीर धर्म-अधर्म आदि भावों के संस्कार लिए एक शरीर से दूसरे शरीर में जाता है, जैसे एक नट अलग-अलग भूमिकाएँ निभाता है।\n\nनीचे दिए गए पाठ इन्हीं कारिकाओं को विस्तार से समझाते हैं।"
+      },
+      "en": {
+        "title": "Subtle body (Sukshma Sharir)",
+        "summary": "The body of mind, intellect, ego, senses and subtle elements, which does not perish with the gross body.",
+        "body": "According to Samkhya the subtle body, or linga sharir, has eighteen parts:\n\n- intellect, ego and mind\n- the five senses of knowledge and the five organs of action\n- the five subtle elements (tanmatras)\n\nThe Samkhyakarika (39-42) says that the gross body perishes, while the subtle body carries the impressions of virtue, vice and other dispositions from one body to the next, as an actor plays different roles.\n\nThe lessons below explain these verses in detail."
+      }
+    },
+    "courses": [
+      5
+    ],
+    "lessons": [
+      [
+        5,
+        34
+      ],
+      [
+        5,
+        35
+      ],
+      [
+        5,
+        37
+      ]
+    ]
+  },
+  {
+    "slug": "karan-sharir",
+    "section": "darshan",
+    "kind": "topic",
+    "parent": "three-bodies",
+    "icon": "fas fa-seedling",
+    "i18n": {
+      "hi": {
+        "title": "कारण शरीर",
+        "summary": "बीज अवस्था, जिससे सूक्ष्म और स्थूल शरीर प्रकट होते हैं।",
+        "body": "वेदांत में कारण शरीर को अविद्या का बीज रूप माना गया है। जैसे बीज में पूरा वृक्ष छिपा रहता है, वैसे ही इसमें हमारे संस्कार अव्यक्त रूप में रहते हैं।\n\nगहरी नींद में स्थूल शरीर और मन, दोनों शांत हो जाते हैं। फिर भी जागने पर हम कहते हैं, “मैं सुख से सोया।” परंपरा इस अनुभव को कारण शरीर से जोड़ती है। आत्मा इससे भी परे है।"
+      },
+      "en": {
+        "title": "Causal body (Karan Sharir)",
+        "summary": "The seed state from which the subtle and gross bodies appear.",
+        "body": "Vedanta describes the causal body as ignorance (avidya) in seed form. As a whole tree lies hidden in a seed, our impressions rest here unmanifest.\n\nIn deep sleep both the gross body and the mind become quiet. Yet on waking we say, “I slept happily.” Tradition connects this experience with the causal body. The self is beyond even this."
+      }
+    }
+  },
+  {
+    "slug": "clinical-health",
+    "section": "health",
+    "kind": "topic",
+    "icon": "fas fa-stethoscope",
+    "i18n": {
+      "hi": {
+        "title": "चिकित्सकीय स्वास्थ्य",
+        "summary": "रोग की पहचान, जाँच और उपचार: डॉक्टर से कब और कैसे मिलें।",
+        "body": "शरीर कोई नया या असामान्य संकेत दे, तो पहला कदम है सही पहचान। अनुमान से दवा लेने के बजाय योग्य चिकित्सक से मिलें, ताकि कारण समझकर उपचार हो सके।\n\n## मिलने से पहले क्या लिख लें\n\n- लक्षण कब शुरू हुए और कब बढ़ते या घटते हैं\n- पहले की बीमारियाँ, ऑपरेशन और एलर्जी\n- जो दवाएँ, जड़ी-बूटियाँ या सप्लीमेंट आप ले रहे हैं\n- पुरानी जाँच की रिपोर्ट\n\n## कब प्रतीक्षा न करें\n\nसीने में दर्द, साँस लेने में कठिनाई, अचानक कमज़ोरी या बोलने में लड़खड़ाहट, बेहोशी या तेज़ रक्तस्राव हो, तो तुरंत नज़दीकी अस्पताल जाएँ या आपातकालीन नंबर **112** पर फ़ोन करें। ऐसे में ऑनलाइन परामर्श की प्रतीक्षा न करें।\n\nयोग, आहार और ध्यान उपचार के सहायक हैं। चल रही दवा अपने चिकित्सक से पूछे बिना बंद न करें।"
+      },
+      "en": {
+        "title": "Clinical health",
+        "summary": "Finding out what is wrong, tests and treatment: when and how to see a doctor.",
+        "body": "When the body gives a new or unusual sign, the first step is to find out what it is. Instead of guessing at a medicine, see a qualified doctor, so that the treatment fits the cause.\n\n## What to note down before the visit\n\n- When the symptoms began, and what makes them better or worse\n- Earlier illnesses, operations and allergies\n- Medicines, herbs or supplements you are taking\n- Reports of earlier tests\n\n## When not to wait\n\nFor chest pain, trouble breathing, sudden weakness or slurred speech, fainting or heavy bleeding, go to the nearest hospital at once or call the emergency number **112**. Do not wait for an online consultation.\n\nYoga, diet and meditation support treatment. Do not stop a medicine you have been given without asking your doctor."
+      }
+    },
+    "courses": [
+      6
+    ],
+    "lessons": [
+      [
+        6,
+        14
+      ],
+      [
+        6,
+        15
+      ],
+      [
+        6,
+        22
+      ],
+      [
+        6,
+        23
+      ],
+      [
+        6,
+        24
+      ]
+    ],
+    "doctors": [
+      "physical",
+      "chronical"
+    ]
+  },
+  {
+    "slug": "physical-health",
+    "section": "health",
+    "kind": "topic",
+    "icon": "fas fa-child",
+    "i18n": {
+      "hi": {
+        "title": "शारीरिक स्वास्थ्य",
+        "summary": "आहार, विहार और विचार: रोज़ की तीन आदतें जिन पर शरीर का स्वास्थ्य टिका है।",
+        "body": "> युक्ताहारविहारस्य युक्तचेष्टस्य कर्मसु।\n> युक्तस्वप्नावबोधस्य योगो भवति दुःखहा॥\n\nभगवद्गीता (6.17) कहती है कि जिसका आहार-विहार, कर्म, सोना और जागना संतुलित है, उसके लिए योग दुःख को दूर करने वाला होता है।\n\nशरीर का स्वास्थ्य किसी एक बड़े प्रयास से नहीं, रोज़ की छोटी आदतों से बनता है। यहाँ उन्हें तीन भागों में समझाया गया है:\n\n- **आहार**: क्या, कितना और कब खाएँ\n- **विहार**: दिनचर्या, व्यायाम, विश्राम और नींद\n- **मानसिक विचार**: मन की वे आदतें जिनका असर शरीर पर पड़ता है"
+      },
+      "en": {
+        "title": "Physical health",
+        "summary": "Food, daily routine and thought: three everyday habits on which the health of the body rests.",
+        "body": "> Yuktahara-viharasya yukta-cheshtasya karmasu\n> yukta-svapnavabodhasya yogo bhavati duhkha-ha\n\nThe Bhagavad Gita (6.17) says that yoga ends the sorrow of one whose food and recreation, work, sleep and waking are all in balance.\n\nThe health of the body is not built by one great effort but by small daily habits. They are explained here in three parts:\n\n- **Aahar**: what, how much and when to eat\n- **Vihar**: daily routine, exercise, rest and sleep\n- **Mansik Vichar**: habits of the mind that affect the body"
+      }
+    },
+    "courses": [
+      6
+    ],
+    "lessons": [
+      [
+        6,
+        1
+      ],
+      [
+        6,
+        25
+      ],
+      [
+        7,
+        10
+      ]
+    ],
+    "doctors": [
+      "physical"
+    ],
+    "events": [
+      4
+    ]
+  },
+  {
+    "slug": "aahar",
+    "section": "health",
+    "kind": "topic",
+    "parent": "physical-health",
+    "icon": "fas fa-utensils",
+    "i18n": {
+      "hi": {
+        "title": "आहार",
+        "summary": "भोजन: क्या, कितना और कब खाएँ, और विरुद्ध आहार किसे कहते हैं।",
+        "body": "आयुर्वेद में आहार को स्वास्थ्य का पहला आधार माना गया है। अच्छा भोजन महँगा या कठिन नहीं होता। वह ताज़ा, सादा और अपनी भूख के अनुसार होता है।\n\n## रोज़ के लिए सरल नियम\n\n- भूख लगने पर खाएँ और पेट भरने से थोड़ा पहले रुकें\n- भोजन का समय नियमित रखें, रात का भोजन हल्का रखें\n- अनाज, दाल, सब्ज़ी और फल, सब थाली में हों\n- बिना टीवी या मोबाइल के, चबाकर खाएँ\n\n## विरुद्ध आहार\n\nआयुर्वेद कुछ भोजनों को साथ खाने से मना करता है, जैसे दूध के साथ मछली। इन्हें विरुद्ध आहार कहते हैं। हमारे कोर्स का एक पूरा पाठ इसी विषय पर है।\n\nमधुमेह, गुर्दे की बीमारी, गर्भावस्था या किसी एलर्जी में आहार बदलने से पहले अपने चिकित्सक से पूछें।"
+      },
+      "en": {
+        "title": "Aahar: food",
+        "summary": "What, how much and when to eat, and which foods Ayurveda says do not go together.",
+        "body": "Ayurveda counts food as the first support of health. Good food need not be costly or complicated. It is fresh, simple and suited to your hunger.\n\n## Simple rules for every day\n\n- Eat when you are hungry, and stop a little before you are full\n- Keep regular meal times and a light dinner\n- Have grain, dal, vegetables and fruit on the plate\n- Eat slowly, without the television or phone\n\n## Foods that do not go together\n\nAyurveda advises against certain combinations, such as milk with fish. They are called viruddha aahar, and one full lesson of our course is about them.\n\nIf you have diabetes, kidney disease or an allergy, or are pregnant, ask your doctor before changing your diet."
+      }
+    },
+    "courses": [
+      6
+    ],
+    "lessons": [
+      [
+        6,
+        9
+      ],
+      [
+        6,
+        8
+      ],
+      [
+        6,
+        16
+      ],
+      [
+        6,
+        20
+      ]
+    ]
+  },
+  {
+    "slug": "vihar",
+    "section": "health",
+    "kind": "topic",
+    "parent": "physical-health",
+    "icon": "fas fa-running",
+    "i18n": {
+      "hi": {
+        "title": "विहार",
+        "summary": "दिनचर्या: चलना-फिरना, विश्राम, नींद और दिन का क्रम।",
+        "body": "विहार का अर्थ है हम दिन कैसे बिताते हैं: कब उठते हैं, कितना चलते हैं, कब विश्राम करते हैं और कब सोते हैं। भोजन अच्छा हो पर दिनचर्या बिगड़ी हो, तो उसका पूरा लाभ नहीं मिलता।\n\n## एक संतुलित दिन\n\n- उठने और सोने का समय लगभग एक रखें\n- रोज़ कुछ देर पैदल चलें या अपनी क्षमता के अनुसार आसन करें\n- लंबे समय तक बैठना पड़े, तो बीच-बीच में उठें\n- सोने से एक घंटा पहले स्क्रीन बंद करें\n- अधिकांश वयस्कों को सात घंटे या अधिक नींद चाहिए\n\nशुरुआत किसी एक बात से करें और उसे कुछ सप्ताह निभाएँ। हृदय रोग, जोड़ों का दर्द या कोई पुरानी बीमारी हो, तो नया व्यायाम चिकित्सक से पूछकर शुरू करें।"
+      },
+      "en": {
+        "title": "Vihar: daily routine",
+        "summary": "Movement, rest, sleep and the order of the day.",
+        "body": "Vihar means the way we spend the day: when we rise, how much we move, when we rest and when we sleep. Good food does not give its full benefit when the routine is disturbed.\n\n## A balanced day\n\n- Rise and go to bed at about the same time\n- Walk for a while every day, or practise asanas within your ability\n- If you must sit for long, stand up now and then\n- Put screens away an hour before bed\n- Most adults need seven hours of sleep or more\n\nBegin with one habit and keep it for a few weeks. If you have heart disease, joint pain or a long illness, ask your doctor before starting a new exercise."
+      }
+    },
+    "lessons": [
+      [
+        7,
+        10
+      ],
+      [
+        7,
+        11
+      ]
+    ]
+  },
+  {
+    "slug": "mansik-vichar",
+    "section": "health",
+    "kind": "topic",
+    "parent": "physical-health",
+    "icon": "fas fa-lightbulb",
+    "i18n": {
+      "hi": {
+        "title": "मानसिक विचार",
+        "summary": "विचारों की आदतें और शरीर पर उनका असर।",
+        "body": "लंबे समय का तनाव केवल मन में नहीं रहता। वह नींद, पाचन और रक्तचाप पर भी असर डालता है। इसलिए शरीर की देखभाल में विचारों की देखभाल भी आती है।\n\n## छोटा दैनिक अभ्यास\n\n1. दिन में एक बार पाँच मिनट शांत बैठें और केवल साँस को आते-जाते देखें।\n2. जो विचार बार-बार लौटता है, उसे एक वाक्य में लिख लें।\n3. पूछें: क्या यह मेरे हाथ में है? यदि हाँ, तो अगला छोटा कदम लिखें। यदि नहीं, तो उसे छोड़ने का अभ्यास करें।\n\nसांख्य मन को साक्षी भाव से देखना सिखाता है: विचार मैं नहीं हूँ, विचार मुझे दिखाई देता है। यही दूरी मन को हल्का करती है।"
+      },
+      "en": {
+        "title": "Mansik Vichar: thought",
+        "summary": "Habits of thought and what they do to the body.",
+        "body": "Long-lasting stress does not stay in the mind. It also affects sleep, digestion and blood pressure. Caring for the body therefore includes caring for our thoughts.\n\n## A short daily practice\n\n1. Once a day, sit quietly for five minutes and simply watch the breath come and go.\n2. Write down in one sentence the thought that keeps returning.\n3. Ask: is this in my hands? If yes, write the next small step. If no, practise letting it go.\n\nSamkhya teaches us to watch the mind as a witness: I am not the thought, the thought is something I see. That distance makes the mind lighter."
+      }
+    },
+    "lessons": [
+      [
+        7,
+        12
+      ],
+      [
+        7,
+        13
+      ]
+    ]
+  },
+  {
+    "slug": "mental-health",
+    "section": "health",
+    "kind": "topic",
+    "icon": "fas fa-brain",
+    "i18n": {
+      "hi": {
+        "title": "मानसिक स्वास्थ्य",
+        "summary": "चिंता, अवसाद और नींद की समस्या: सहायता कब और कहाँ लें।",
+        "body": "उदासी, चिंता या थकान कभी-कभी सबको होती है। पर यदि यह दो सप्ताह से अधिक रहे और नींद, काम या संबंधों पर असर डाले, तो सहायता लेना समझदारी है। मानसिक रोग कमज़ोरी नहीं है, और उसका उपचार संभव है।\n\n## क्या मदद करता है\n\n- किसी भरोसेमंद व्यक्ति से बात करना\n- नियमित नींद, हल्का व्यायाम और ध्यान\n- मनोचिकित्सक, मनोवैज्ञानिक या परामर्शदाता से मिलना\n\nध्यान और योग सहायक हैं, पर वे उपचार का स्थान नहीं लेते।\n\n## तुरंत सहायता\n\nयदि आपको या आपके किसी परिचित को स्वयं को हानि पहुँचाने के विचार आएँ, तो अकेले न रहें। भारत सरकार की निःशुल्क सेवा **टेली-मानस** को **14416** पर दिन या रात कभी भी फ़ोन करें। तत्काल खतरे में **112** पर फ़ोन करें।"
+      },
+      "en": {
+        "title": "Mental health",
+        "summary": "Anxiety, depression and trouble sleeping: when to seek help, and where.",
+        "body": "Everyone feels sad, worried or tired at times. If it lasts more than two weeks and affects sleep, work or relationships, it is wise to seek help. Mental illness is not weakness, and it can be treated.\n\n## What helps\n\n- Talking to someone you trust\n- Regular sleep, light exercise and meditation\n- Seeing a psychiatrist, psychologist or counsellor\n\nMeditation and yoga are a support. They do not replace treatment.\n\n## Immediate help\n\nIf you or someone you know has thoughts of self-harm, do not stay alone with them. Call **Tele-MANAS**, the free service of the Government of India, on **14416** at any hour. In immediate danger, call **112**."
+      }
+    },
+    "courses": [
+      7
+    ],
+    "lessons": [
+      [
+        6,
+        28
+      ],
+      [
+        7,
+        12
+      ]
+    ],
+    "doctors": [
+      "mental"
+    ],
+    "events": [
+      1,
+      3,
+      5,
+      6
+    ]
+  },
+  {
+    "slug": "emotional-health",
+    "section": "health",
+    "kind": "topic",
+    "icon": "fas fa-heart",
+    "i18n": {
+      "hi": {
+        "title": "भावनात्मक स्वास्थ्य",
+        "summary": "अपनी भावनाओं को पहचानना, सहना और सही दिशा देना।",
+        "body": "भावनाएँ शत्रु नहीं हैं। क्रोध बताता है कि कोई सीमा टूटी है, भय बताता है कि कुछ बचाना है। कठिनाई तब होती है जब भावना हमारी जगह निर्णय लेने लगे।\n\n## तीन कदम\n\n1. **नाम दें**: “मुझे इस समय क्रोध आ रहा है।”\n2. **रुकें**: उत्तर देने से पहले कुछ धीमी साँसें लें।\n3. **चुनें**: अब क्या करना उचित है?\n\nकाम, क्रोध, भय, मोह, अहंकार, लोभ, ईर्ष्या और नशा, इन आठ विकारों को [भावनात्मक दृष्टिकोण](/darshan/emotional-perspective) में अलग-अलग समझाया गया है। Emotional Command कोर्स इन्हीं पर अभ्यास सहित आगे ले जाता है।"
+      },
+      "en": {
+        "title": "Emotional health",
+        "summary": "Recognising our feelings, bearing them and giving them the right direction.",
+        "body": "Feelings are not enemies. Anger tells us that a limit was crossed, fear that something needs protection. The difficulty begins when a feeling makes our decisions for us.\n\n## Three steps\n\n1. **Name it**: “I am feeling angry now.”\n2. **Pause**: take a few slow breaths before you answer.\n3. **Choose**: what is the right thing to do now?\n\nDesire, anger, fear, attachment, ego, greed, jealousy and addiction are each explained under [Emotional perspective](/darshan/emotional-perspective). The Emotional Command course goes further, with practice."
+      }
+    },
+    "courses": [
+      7
+    ],
+    "lessons": [
+      [
+        6,
+        29
+      ],
+      [
+        7,
+        1
+      ],
+      [
+        7,
+        2
+      ],
+      [
+        7,
+        5
+      ]
+    ],
+    "doctors": [
+      "mental"
+    ],
+    "events": [
+      3
+    ]
+  },
+  {
+    "slug": "ayurvedic-health",
+    "section": "health",
+    "kind": "topic",
+    "icon": "fas fa-mortar-pestle",
+    "i18n": {
+      "hi": {
+        "title": "आयुर्वेदिक स्वास्थ्य",
+        "summary": "वात, पित्त, कफ और दिनचर्या: आयुर्वेद स्वास्थ्य को कैसे देखता है।",
+        "body": "आयुर्वेद का अर्थ है आयु का ज्ञान। वह शरीर को तीन दोषों के संतुलन से समझाता है:\n\n- **वात**: गति, जैसे साँस और चलना-फिरना\n- **पित्त**: ताप और पाचन\n- **कफ**: स्थिरता और स्निग्धता\n\nधातु शरीर को धारण करते हैं और मल का समय पर निकलना भी उतना ही आवश्यक है। हर व्यक्ति की प्रकृति अलग होती है, इसलिए एक ही उपाय सबके लिए नहीं होता।\n\nजड़ी-बूटियाँ भी औषधि हैं। उनकी मात्रा होती है और वे दूसरी दवाओं के साथ मिलकर असर बदल सकती हैं। उन्हें योग्य वैद्य की सलाह से लें और अपने डॉक्टर को भी बताएँ।"
+      },
+      "en": {
+        "title": "Ayurvedic health",
+        "summary": "Vata, pitta, kapha and daily routine: how Ayurveda looks at health.",
+        "body": "Ayurveda means the knowledge of life. It explains the body through the balance of three doshas:\n\n- **Vata**: movement, such as breathing and walking\n- **Pitta**: heat and digestion\n- **Kapha**: stability and lubrication\n\nThe dhatus sustain the body, and timely removal of waste is just as important. Each person has their own nature, so one remedy does not suit everyone.\n\nHerbs are medicines too. They have a dose, and they can change the effect of other medicines. Take them on the advice of a qualified vaidya, and tell your doctor about them as well."
+      }
+    },
+    "courses": [
+      6
+    ],
+    "lessons": [
+      [
+        6,
+        3
+      ],
+      [
+        6,
+        4
+      ],
+      [
+        6,
+        5
+      ],
+      [
+        6,
+        6
+      ],
+      [
+        6,
+        7
+      ]
+    ]
+  },
+  {
+    "slug": "overall-health",
+    "section": "health",
+    "kind": "topic",
+    "icon": "fas fa-balance-scale",
+    "i18n": {
+      "hi": {
+        "title": "समग्र मानव स्वास्थ्य",
+        "summary": "शरीर, मन, इंद्रियों और आत्मा का एक साथ स्वस्थ होना।",
+        "body": "> समदोषः समाग्निश्च समधातुमलक्रियः।\n> प्रसन्नात्मेन्द्रियमनाः स्वस्थ इत्यभिधीयते॥\n\nसुश्रुत संहिता के अनुसार वही स्वस्थ है जिसके दोष, अग्नि, धातु और मल की क्रियाएँ संतुलित हों, और जिसकी आत्मा, इंद्रियाँ और मन प्रसन्न हों। स्वास्थ्य केवल रोग का न होना नहीं है।\n\nइसीलिए इस भाग में शरीर, मन, भावना, चिकित्सा और आयुर्वेद को साथ रखा गया है। एक भाग की देखभाल दूसरे को भी सहारा देती है।\n\n## कहाँ से शुरू करें\n\n- कोई लक्षण है: [चिकित्सकीय स्वास्थ्य](/health/clinical-health)\n- आदतें सुधारनी हैं: [शारीरिक स्वास्थ्य](/health/physical-health)\n- मन भारी है: [मानसिक स्वास्थ्य](/health/mental-health)"
+      },
+      "en": {
+        "title": "Overall human health",
+        "summary": "Body, mind, senses and self, well together.",
+        "body": "> Sama-doshah samagnish cha sama-dhatu-mala-kriyah\n> prasannatmendriya-manah svastha ity abhidhiyate\n\nThe Sushruta Samhita calls a person healthy when the doshas, digestion, tissues and removal of waste are in balance, and when the self, senses and mind are content. Health is more than the absence of disease.\n\nThat is why this part of the site keeps body, mind, emotion, medicine and Ayurveda together. Caring for one supports the others.\n\n## Where to begin\n\n- You have a symptom: [Clinical health](/health/clinical-health)\n- You want better habits: [Physical health](/health/physical-health)\n- Your mind is heavy: [Mental health](/health/mental-health)"
+      }
+    },
+    "courses": [
+      6
+    ],
+    "lessons": [
+      [
+        6,
+        1
+      ],
+      [
+        6,
+        2
+      ],
+      [
+        6,
+        15
+      ]
+    ],
+    "doctors": [
+      "physical",
+      "mental",
+      "chronical"
+    ],
+    "events": [
+      2
+    ]
+  }
+]

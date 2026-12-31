@@ -1,0 +1,42 @@
+{
+  "darshan": {
+    "title": "Darshan",
+    "deva": "दर्शन",
+    "lead": "Teachings on life, the mind and the self, in the light of Sankhya, Yoga and Vedanta.",
+    "soonTitle": "Teachings are on their way",
+    "soonText": "The first articles and videos will appear here soon."
+  },
+  "health": {
+    "title": "Health"
+  },
+  "kind": {
+    "topic": "Topic",
+    "series": "Series",
+    "teacher": "Teacher"
+  },
+  "articleKind": {
+    "article": "Article",
+    "video": "Video",
+    "audio": "Audio"
+  },
+  "teachings_one": "{{count}} teaching",
+  "teachings_other": "{{count}} teachings",
+  "readMore": "Read more",
+  "subtopics": "In this topic",
+  "teachingsTitle": "Teachings",
+  "lessonsTitle": "Lessons from our courses",
+  "lessonsLead": "These lessons explain the topic in depth. They are part of the course.",
+  "free": "Free",
+  "openCourse": "Open the course",
+  "programmesTitle": "Related programmes",
+  "coursesTitle": "Related courses",
+  "coursesLead": "Continue with a complete course.",
+  "viewCourse": "View course",
+  "more": "More in {{title}}",
+  "emptyTitle": "More is on its way",
+  "emptyText": "Articles and videos on this topic will be added soon.",
+  "previous": "Previous",
+  "next": "Next",
+  "listen": "Listen",
+  "allIn": "All teachings: {{title}}"
+}

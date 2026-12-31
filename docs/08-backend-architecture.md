@@ -115,7 +115,7 @@ Layer rules:
 ## 5. Global middleware order (`app.ts`)
 
 1. `requestId` (UUID → `X-Request-Id`)
-2. `helmet` (CSP allowing YouTube, Google Fonts, Google Maps, jsDelivr if used)
+2. `helmet` (headers of the API's own answers; the website's pages have their own, step 11)
 3. `cors` (only `APP_URL`; credentials)
 4. `compression`
 5. `express.json({ limit: '1mb' })`, `express.urlencoded({ extended: false })`
@@ -123,8 +123,9 @@ Layer rules:
 7. `session` (user cookie on `/api`; admin cookie on `/api/admin`)
 8. `csrf` (skip for GET/HEAD/OPTIONS)
 9. `pino-http`
-10. Routes: `/api/auth`, `/api/books`, `/api/courses`, `/api/payments`, `/api/library`, `/api/orders`, `/api/doctors`, `/api/consultations`, `/api/events`, `/api/event-bookings`, `/api/contact`, `/api/guidance-requests`, `/api/newsletter`, `/api/settings`, `/api/admin/*`, legacy `*.php` redirects
-11. `notFound` → `error`
+10. Routes: `/api/auth`, `/api/books`, `/api/courses`, `/api/payments`, `/api/library`, `/api/orders`, `/api/doctors`, `/api/consultations`, `/api/events`, `/api/event-bookings`, `/api/contact`, `/api/guidance-requests`, `/api/newsletter`, `/api/settings`, `/api/visits`, `/api/admin/*`, legacy `*.php` redirects
+11. The built website, if there is one (`SITE_DIR`): its files, and `index.html` for every page address, with the security headers in `shared/siteHeaders.ts`
+12. `notFound` → `error`
 
 ---
 
@@ -153,6 +154,7 @@ Layer rules:
 | `public/doctors` | Doctor photos | Static | 5 MB · images |
 | `public/events` | Event images | Static | 5 MB · images |
 | `private/books/pdf` | Book PDFs | `GET /api/library/books/:id/pdf` (entitled) | 50 MB · pdf |
+| `private/lessons` | PDF lessons of courses | `GET /api/courses/:slug/lessons/:id/pdf` (entitled, or a free lesson) | 50 MB · pdf |
 | `private/payments` | Payment screenshots | `GET /api/admin/payments/:id/screenshot` | 5 MB · jpg/png/webp/gif |
 | `private/doctors/cv` | Doctor CVs | `GET /api/doctors/:id/cv` (user) | 10 MB · pdf/doc/docx |
 
@@ -171,8 +173,11 @@ Layer rules:
 | `payment-approved` / `payment-rejected` | Admin action | Customer |
 | `order-status-changed` | Order shipped/delivered/cancelled | Customer |
 | `reset-password` | Forgot password | User |
+| `confirm-email` | Sign-up, or a login before the address is confirmed ([D-40](14-open-questions-and-decisions.md#3-decisions-log)) | New customer |
 | `consultation-received` (+ admin copy) | Consultation request | Patient + admin |
 | `contact-received`, `guidance-received`, `newsletter-welcome` | Forms | Admin / user |
+
+**Language:** emails to customers are in Hindi or English ([D-39](14-open-questions-and-decisions.md#3-decisions-log)); emails to the admin are in English. All texts are in `services/email/templates/texts.ts`, where the compiler checks that Hindi has every text of English. `services/language.ts` reads the language of a request (`langOf`), keeps it on the account (`rememberLang`) and picks the title of an item (`textIn`). Links go to the page in the same language (`pageUrl`).
 
 Transport: SMTP via Nodemailer; sender `MAIL_FROM` on the sanyod.in domain (SPF/DKIM configured). Sending happens after the DB commit; failures are logged and retried 3× with backoff (in-process queue in release 1). A failed email never fails the user's request (the success message mentions the email status like live).
 
@@ -185,8 +190,10 @@ Transport: SMTP via Nodemailer; sender `MAIL_FROM` on the sanyod.in domain (SPF/
 ```dotenv
 NODE_ENV=development
 PORT=4000
+LISTEN_HOST=                            # empty: 127.0.0.1 in development, all addresses in production
 APP_URL=http://localhost:5173          # frontend origin (CORS, email links)
 TRUST_PROXY=1                           # behind Nginx
+SITE_DIR=                               # built website; empty: ../frontend/dist in production, none in development
 
 MONGODB_URI=mongodb://localhost:27017/sanyod
 SESSION_SECRET=change-me-long-random
@@ -252,10 +259,10 @@ See [05 § B.6](05-authentication.md#b6-security-checklist) and [12 § 9](12-mig
 
 - Every admin route behind `requireAdmin`; superadmin-only routes behind `requireSuperAdmin`.
 - User-owned queries are always filtered by `req.user.id`.
-- Locked video IDs never leave the server.
+- Locked lessons never leave the server: no YouTube ID, text or PDF.
 - Private files are never placed under a static path.
 - Mongo injection protection (`express-mongo-sanitize`, zod types) and ObjectId validation for params.
-- `helmet` CSP; HSTS at Nginx.
+- Page security headers (CSP, `X-Frame-Options`, HSTS and others) come from `shared/siteHeaders.ts`. **A new outside host (video, audio, map, font, picture, analytics) must be added there, otherwise browsers block it.** `vite preview` sends the same headers, so try a new page with it; the dev server does not send them.
 - Dependencies scanned (`npm audit` in CI).
 
 ---
@@ -266,7 +273,8 @@ See [05 § B.6](05-authentication.md#b6-security-checklist) and [12 § 9](12-mig
 | --- | --- | --- |
 | `npm run dev` | `tsx watch src/server.ts` | Development |
 | `npm run build` / `start` | `tsc` / `node dist/server.js` | Production |
-| `npm run seed` | `scripts/seed.ts` | Seed data visible on live ([09 Part C](09-database-models.md#part-c--seed-data-visible-on-the-live-site-12-oct-2026)) + settings + a dev admin |
+| `npm run seed` | `scripts/seed.ts` | Fills empty collections with the data visible on live ([09 Part C](09-database-models.md#part-c--seed-data-visible-on-the-live-site-12-oct-2026)) + settings + a dev admin |
+| `npm run seed:topics` | `scripts/seed-topics.ts` | Adds missing Darshan and Health topics as drafts ([D-34](14-open-questions-and-decisions.md#3-decisions-log)) |
 | `npm run create-admin` | `scripts/create-admin.ts` | Create an admin/superadmin |
 | `npm run migrate:mysql` | `scripts/migrate-mysql.ts` | MySQL dump → MongoDB ([12 § 7](12-migration-plan.md#7-data-and-file-migration)) |
 | `npm run migrate:files` | `scripts/migrate-files.ts` | Copy/rename legacy files → storage, update references |

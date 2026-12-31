@@ -1010,6 +1010,24 @@ img.fit-img {
   color: #b9b2c6;
 }
 
+/* Visitor counter */
+.visitor-band .value {
+  font-size: clamp(2.4rem, 6vw, 3.8rem);
+  font-variant-numeric: tabular-nums;
+}
+.visitor-band .label {
+  font-size: 1rem;
+}
+.visitor-line {
+  display: block;
+  margin-bottom: 0.35rem;
+  color: #d9d4e2;
+}
+.visitor-line strong {
+  color: #fff;
+  font-variant-numeric: tabular-nums;
+}
+
 /* Quote */
 .quote-card {
   position: relative;
@@ -1197,6 +1215,54 @@ img.fit-img {
   line-height: 2;
 }
 
+/* Text from the admin panel (components/common/RichText.tsx) */
+.prose h2,
+.prose h3 {
+  margin: 2rem 0 0.8rem;
+}
+.prose > :first-child {
+  margin-top: 0;
+}
+.prose ul,
+.prose ol {
+  margin-bottom: 1.1rem;
+  padding-left: 1.4rem;
+}
+.prose li {
+  margin-bottom: 0.45rem;
+}
+.prose li::marker {
+  color: var(--saffron-600);
+}
+.prose blockquote {
+  margin: 1.6rem 0;
+  padding: 1rem 1.25rem;
+  border-left: 3px solid var(--saffron);
+  border-radius: 0 var(--r-sm) var(--r-sm) 0;
+  background: var(--saffron-50);
+  color: var(--ink);
+}
+
+/* Darshan and Health topics */
+.topic-card .topic-thumb {
+  position: relative;
+  display: block;
+  aspect-ratio: 16 / 10;
+  border-radius: var(--r);
+  overflow: hidden;
+  background: var(--surface-2);
+  margin-bottom: 1.1rem;
+}
+.topic-image {
+  aspect-ratio: 16 / 9;
+  margin-bottom: 2rem;
+}
+.topic-image.portrait {
+  aspect-ratio: 4 / 5;
+  max-width: 320px;
+  margin-inline: auto;
+}
+
 /* Feature split (image + text) */
 .split-media {
   position: relative;
@@ -1357,6 +1423,74 @@ img.fit-img {
 .site-header .header-actions .btn {
   white-space: nowrap;
 }
+/* Language switch: both languages side by side; where space is short, only the one to switch to. */
+.lang-switch {
+  display: inline-flex;
+  flex-shrink: 0;
+  padding: 3px;
+  border: 1.5px solid var(--line);
+  border-radius: var(--r-pill);
+  background: var(--surface);
+  font-size: 0.85rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+.lang-switch > * {
+  padding: 0.3rem 0.75rem;
+  border-radius: var(--r-pill);
+  color: var(--text);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.lang-switch > a:hover {
+  color: var(--ink);
+  background: var(--surface-2);
+}
+.lang-switch > .active {
+  color: var(--saffron-600);
+  background: var(--saffron-50);
+}
+@media (min-width: 1200px) {
+  .lang-switch {
+    order: 1;
+    margin-left: 0.75rem;
+  }
+}
+@media (max-width: 1199.98px) {
+  .lang-switch {
+    margin-left: auto;
+    margin-right: 0.5rem;
+  }
+}
+@media (max-width: 575.98px), (min-width: 1200px) and (max-width: 1319.98px) {
+  .lang-switch > .active {
+    display: none;
+  }
+}
+@media (max-width: 575.98px) {
+  .lang-switch > a {
+    padding: 0.35rem 0.65rem;
+  }
+  /* Logo, switch and menu button stay on one line down to 320px. */
+  .site-header .brand {
+    gap: 0.5rem;
+    margin-right: 0.5rem !important;
+  }
+  .site-header .brand img {
+    height: 34px;
+  }
+  .site-header .brand-name {
+    font-size: 1.1rem;
+  }
+  .site-header .brand-tagline {
+    font-size: 0.62rem;
+  }
+}
+@media (max-width: 359.98px) {
+  .site-header .brand-tagline {
+    display: none;
+  }
+}
 /* Name shown at the top of the account menu when the chip shows only the avatar. */
 .user-menu-name {
   display: none;
@@ -1368,7 +1502,7 @@ img.fit-img {
 }
 /* The menu collapses into the hamburger below 1200px (navbar-expand-xl in NavBar.tsx). */
 @media (min-width: 1200px) and (max-width: 1399.98px) {
-  /* Logo + 9 items + account must fit on one line: tighter items, avatar-only account chip. */
+  /* Logo + menu + language switch + account must fit on one line: tighter items, avatar-only account chip. */
   .site-header .nav-link {
     padding: 0.5rem 0.5rem !important;
     font-size: 0.92rem;
@@ -1712,15 +1846,6 @@ img.fit-img {
 }
 
 /* Quote inside long-form content */
-.about-quote {
-  border-left: 3px solid var(--saffron);
-  background: var(--saffron-50);
-  border-radius: 0 var(--r) var(--r) 0;
-  padding: 1rem 1.25rem;
-  margin: 1.25rem 0 0;
-  color: var(--ink);
-  font-style: italic;
-}
 
 /* Highlighted pricing plan */
 .plan-featured {
@@ -1883,6 +2008,50 @@ kbd {
   }
 }
 
+/* Text and PDF lessons in the course player */
+.lesson-pane {
+  background: #fff;
+  padding: 1.5rem;
+}
+.lesson-pdf-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+@media (min-width: 992px) {
+  .lesson-pane {
+    height: calc((min(1140px, 100vw - 3.5rem) * 2 / 3) * 9 / 16);
+    overflow-y: auto;
+  }
+  .lesson-text {
+    padding: 2rem 2.5rem;
+  }
+  .lesson-pdf.inline {
+    display: flex;
+    flex-direction: column;
+    padding: 0;
+    overflow: hidden;
+  }
+  .lesson-pdf.inline .lesson-pdf-bar {
+    padding: 0.75rem 1.25rem;
+  }
+  .lesson-pdf iframe {
+    flex: 1;
+    width: 100%;
+    border: 0;
+  }
+}
+
+/* Book a course is based on */
+.course-book {
+  display: grid;
+  grid-template-columns: 84px 1fr;
+  gap: 1.1rem;
+  align-items: start;
+}
+
 /* Segmented tabs (health categories, programme categories) */
 .segmented {
   display: inline-flex;
@@ -1955,6 +2124,21 @@ kbd {
 /* Main book cover on the book page: smaller on phones so the title shows without scrolling. */
 .book-cover-main {
   max-width: 360px;
+}
+
+/* The visitor's own programme bookings. */
+.booking-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  padding: 0.75rem 0;
+}
+.booking-row + .booking-row {
+  border-top: 1px solid var(--line);
+}
+.booking-result:focus {
+  outline: none;
 }
 
 /* Sticky purchase bar on course / book pages (phones and tablets; the aside does this job on lg+). */
@@ -2196,6 +2380,10 @@ kbd {
   .list-compact .card-soft > :not(.icon-badge) {
     grid-column: 2;
     justify-self: start;
+  }
+  .list-compact .topic-card > .topic-thumb {
+    grid-column: 1 / -1;
+    justify-self: stretch;
   }
   .list-compact .card-soft h3 {
     font-size: 1.05rem;

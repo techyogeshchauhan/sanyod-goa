@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from './zod';
 import {
   NAME_MAX_LENGTH,
   NAME_MIN_LENGTH,
@@ -7,19 +7,19 @@ import {
 } from '../constants';
 
 const email = z
-  .string({ required_error: 'Email is required' })
+  .string({ error: 'Email is required' })
   .trim()
   .toLowerCase()
   .email('Please enter a valid email address');
 
 const password = z
-  .string({ required_error: 'Password is required' })
+  .string({ error: 'Password is required' })
   .min(PASSWORD_MIN_LENGTH, `Minimum ${PASSWORD_MIN_LENGTH} characters`)
   .refine((v) => new TextEncoder().encode(v).length <= PASSWORD_MAX_LENGTH, 'Password is too long');
 
 export const registerSchema = z.object({
   name: z
-    .string({ required_error: 'Full name is required' })
+    .string({ error: 'Full name is required' })
     .trim()
     .min(NAME_MIN_LENGTH, 'Please enter your full name')
     .max(NAME_MAX_LENGTH, 'Name is too long'),
@@ -29,7 +29,9 @@ export const registerSchema = z.object({
 
 export const loginSchema = z.object({
   email,
-  password: z.string({ required_error: 'Password is required' }).min(1, 'Password is required'),
+  password: z.string({ error: 'Password is required' }).min(1, 'Password is required'),
+  /** From the link in the confirmation email: this login also confirms the address. */
+  confirmToken: z.string().max(200).optional(),
 });
 
 export const forgotPasswordSchema = z.object({ email });
@@ -50,8 +52,8 @@ export const resetPasswordSchema = z
   });
 
 export const adminLoginSchema = z.object({
-  username: z.string({ required_error: 'Username is required' }).trim().min(1, 'Username is required'),
-  password: z.string({ required_error: 'Password is required' }).min(1, 'Password is required'),
+  username: z.string({ error: 'Username is required' }).trim().min(1, 'Username is required'),
+  password: z.string({ error: 'Password is required' }).min(1, 'Password is required'),
   remember: z.boolean().optional().default(false),
 });
 

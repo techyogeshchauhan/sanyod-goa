@@ -1,6 +1,6 @@
 /**
  * Creates (or resets) a website user account: sets the password, reactivates the account,
- * clears any pending reset link and signs out the user's existing sessions.
+ * confirms the email address, clears any pending reset link and signs out the user's existing sessions.
  * Usage: npm run create-user -- --email <address> --password <pw> [--name "Full Name"]
  * (--name is required when the account does not exist yet.)
  */
@@ -38,12 +38,12 @@ async function main() {
     ? await User.findByIdAndUpdate(
         existing._id,
         {
-          $set: { passwordHash, isActive: true, ...(name ? { name } : {}) },
-          $unset: { passwordResetTokenHash: 1, passwordResetExpires: 1, legacyPasswordHash: 1, legacyAlgo: 1 },
+          $set: { passwordHash, isActive: true, emailConfirmed: true, ...(name ? { name } : {}) },
+          $unset: { passwordResetTokenHash: 1, passwordResetExpires: 1, legacyPasswordHash: 1, legacyAlgo: 1, emailTokenHash: 1, emailTokenExpires: 1, emailTokenSentAt: 1 },
         },
-        { new: true },
+        { returnDocument: 'after' },
       )
-    : await User.create({ email, name, passwordHash, isActive: true });
+    : await User.create({ email, name, passwordHash, isActive: true, emailConfirmed: true });
 
   // A changed password signs the account out everywhere (as the website's own password reset does).
   const signedOut = existing

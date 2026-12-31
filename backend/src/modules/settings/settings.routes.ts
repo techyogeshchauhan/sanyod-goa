@@ -1,7 +1,6 @@
 import { Router } from 'express';
 import { getSettingsCached, type SettingsAttrs } from '../../models/Settings';
 import type { PublicSettings } from '../../shared/types/catalog';
-import { publicUrl } from '../../services/storage';
 import { browserCache } from '../../services/cache';
 import { asyncHandler } from '../../utils/asyncHandler';
 
@@ -9,11 +8,6 @@ export const settingsRouter = Router();
 
 export function toPublicSettings(s: Readonly<SettingsAttrs>): PublicSettings {
   return {
-    upiIdDefault: s.upiIdDefault ?? '',
-    upiIdPdf: s.upiIdPdf ?? '',
-    upiIdHardcopy: s.upiIdHardcopy ?? '',
-    qrImageBooks: publicUrl(s.qrImageBooks) ?? '',
-    qrImageCourses: publicUrl(s.qrImageCourses) ?? '',
     contactEmail: s.contactEmail ?? '',
     contactPhone: s.contactPhone ?? '',
     location: s.location ?? '',
@@ -27,7 +21,7 @@ export function toPublicSettings(s: Readonly<SettingsAttrs>): PublicSettings {
   };
 }
 
-/** UPI IDs and QR images shown on the payment screens. */
+/** Contact details shown on every page. UPI details come with each book, course and programme. */
 settingsRouter.get(
   '/public',
   browserCache(),

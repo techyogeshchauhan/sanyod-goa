@@ -1,13 +1,14 @@
 import { Router } from 'express';
 import { z } from 'zod';
 import { requireUser, sessionUser } from '../../middleware/auth';
-import { formLimiter } from '../../middleware/rateLimit';
+import { paymentLimiter } from '../../middleware/rateLimit';
 import { imageField, uploadedFile, uploadFields } from '../../middleware/upload';
 import { validate } from '../../middleware/validate';
 import { Order } from '../../models/Order';
 import { Payment } from '../../models/Payment';
 import { createPaymentSchema, type CreatePaymentInput } from '../../shared/schemas/purchases';
 import type { PaymentCreated } from '../../shared/types/catalog';
+import { langOf } from '../../services/language';
 import { createPayment } from '../../services/purchases';
 import { asyncHandler } from '../../utils/asyncHandler';
 import { notFound } from '../../utils/errors';
@@ -16,18 +17,18 @@ import { toOrderSummary, toPaymentSummary } from '../catalog/serializers';
 export const paymentsRouter = Router();
 export const ordersRouter = Router();
 
-const ITEM_FIELDS = 'title slug cover image';
+const ITEM_FIELDS = 'title slug cover image i18n.hi.title i18n.en.title';
 const objectId = z.object({ id: z.string().regex(/^[a-f0-9]{24}$/i, 'Invalid id') });
 
 /** Book (PDF / hard copy) or course purchase: UPI transaction ID + screenshot, reviewed by the admin. */
 paymentsRouter.post(
   '/',
   requireUser,
-  formLimiter,
+  paymentLimiter,
   uploadFields([imageField('screenshot')]),
   validate({ body: createPaymentSchema }),
   asyncHandler(async (req, res) => {
-    const { payment, emailSent } = await createPayment(sessionUser(req), req.body as CreatePaymentInput, uploadedFile(req, 'screenshot'));
+    const { payment, emailSent } = await createPayment(sessionUser(req), req.body as CreatePaymentInput, uploadedFile(req, 'screenshot'), langOf(req));
     await payment.populate('item', ITEM_FIELDS);
     const data: PaymentCreated = { payment: toPaymentSummary(payment), emailSent };
     res.status(201).json({ data });

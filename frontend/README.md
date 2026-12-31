@@ -8,12 +8,12 @@ The replica's web client: the public SANYOD website and (later) the `/admin` pan
 | --- | --- |
 | 1 · Foundation | ✅ Vite + React + TS, legacy CSS pipeline with page scoping, layout shell (topbar, navbar, footer, back-to-top), auth pages (login, register, forgot, reset), auth provider + guards, API client with CSRF, all routes registered |
 | 2 · Static pages | ✅ Home, About, Contact, Peace Building, the four Spirituality pages, Personality Test (quiz script ported). The template Blog page was removed (Q7) |
-| 3–5 · Commerce | ✅ Books + purchase (PDF / hard copy with address), My Books, book view, PDF reader, My Orders; courses, course details, playlist (free/locked videos), course payment, success page, My Courses; Health + doctor profile + consultation form; Programmes + booking modal |
-| 6 · Admin | ✅ `/admin`: login, dashboard, payment review (screenshot, approve/reject), orders + tracking, books, courses + videos, doctors, consultations, programmes, bookings, users (+ manual access), messages, newsletter (CSV), settings (UPI IDs, QR codes), admin accounts, activity log |
+| 3–5 · Commerce | ✅ Books + purchase (PDF / hard copy with address), My Books, book view, PDF reader, My Orders; courses, course details, playlist (free/locked lessons: video, text, PDF), course payment, success page, My Courses; Health + doctor profile + consultation form; Programmes + booking modal |
+| 6 · Admin | ✅ `/admin`: login, dashboard, payment review (screenshot, approve/reject), orders + tracking, books, courses + lessons, doctors, consultations, programmes, bookings, users (+ manual access), messages, newsletter (CSV), settings (UPI IDs, QR codes), admin accounts, activity log |
 
 ## Run locally
 
-Requires Node 20+ and the backend running on port 4000 (see [`../backend/README.md`](../backend/README.md)).
+Requires Node 20.19+ and the backend running on port 4000 (see [`../backend/README.md`](../backend/README.md)).
 
 ```bash
 npm install
@@ -33,6 +33,10 @@ npm run dev        # http://localhost:5173 (proxies /api and legacy *.php URLs t
 | `npm run assets -- images img` | Copy public asset folders from the PHP site (read-only) into `public/`, renaming files with spaces (`public/asset-map.json`) |
 
 > In Git Bash, prefix commands that take `/paths` with `MSYS_NO_PATHCONV=1`.
+
+## Languages
+
+The site opens in Hindi; English is at `/en` ([D-39](../docs/14-open-questions-and-decisions.md#3-decisions-log)). Build with `VITE_DEFAULT_LANG=en` to swap the two. To add a text, put it into `src/i18n/en/<area>.json` and `src/i18n/hi/<area>.json` and use `t('…')`; `npm test` compares the two files. A new error or success message in the API needs its Hindi in `src/i18n/hi/messages.json`, and the same command tells you if it is missing. More in [docs/07 § 4.1](../docs/07-frontend-architecture.md#41-languages). The browser tests read English texts, so they run as a visitor who has chosen English; `language.spec.ts` covers Hindi.
 
 ## Design system
 

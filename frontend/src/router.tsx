@@ -1,5 +1,6 @@
 import { lazy, Suspense, type ReactNode } from 'react';
 import { createBrowserRouter, Navigate } from 'react-router-dom';
+import { BASENAME } from '@/i18n/lang';
 import { PublicLayout } from '@/layouts/PublicLayout';
 import NotFoundPage from '@/pages/NotFoundPage';
 import RouteErrorPage from '@/pages/RouteErrorPage';
@@ -32,6 +33,10 @@ const MyCoursesPage = lazy(() => import('@/pages/courses/MyCoursesPage'));
 const HealthPage = lazy(() => import('@/pages/health/HealthPage'));
 const DoctorDetailPage = lazy(() => import('@/pages/health/DoctorDetailPage'));
 const ProgramsPage = lazy(() => import('@/pages/programs/ProgramsPage'));
+const ProgramPage = lazy(() => import('@/pages/programs/ProgramPage'));
+const DarshanPage = lazy(() => import('@/pages/topics/DarshanPage'));
+const TopicPage = lazy(() => import('@/pages/topics/TopicPage'));
+const ArticlePage = lazy(() => import('@/pages/topics/ArticlePage'));
 const AdminApp = lazy(() => import('@/admin/AdminApp'));
 
 function Page({ children }: { children: ReactNode }) {
@@ -64,7 +69,8 @@ export const router = createBrowserRouter([
     errorElement: <RouteErrorPage />,
     children: [
       { index: true, element: page(<HomePage />) },
-      { path: 'programs', element: userOnly(<ProgramsPage />) },
+      { path: 'programs', element: page(<ProgramsPage />) },
+      { path: 'programs/:slug', element: page(<ProgramPage />) },
       { path: 'personality-test', element: page(<PersonalityTestPage />) },
       { path: 'books', element: page(<BooksPage />) },
       { path: 'books/:slug', element: userOnly(<BookDetailPage />) },
@@ -79,6 +85,11 @@ export const router = createBrowserRouter([
       { path: 'my-courses', element: userOnly(<MyCoursesPage />) },
       { path: 'health', element: page(<HealthPage />) },
       { path: 'health/doctors/:slug', element: userOnly(<DoctorDetailPage />) },
+      { path: 'health/:topic', element: page(<TopicPage section="health" />) },
+      { path: 'health/:topic/:article', element: page(<ArticlePage section="health" />) },
+      { path: 'darshan', element: page(<DarshanPage />) },
+      { path: 'darshan/:topic', element: page(<TopicPage section="darshan" />) },
+      { path: 'darshan/:topic/:article', element: page(<ArticlePage section="darshan" />) },
       { path: 'spirituality/indian-knowledge', element: page(<IndianKnowledgePage />) },
       { path: 'spirituality/library', element: page(<SpiritualLibraryPage />) },
       { path: 'spirituality/community', element: page(<CommunityPage />) },
@@ -129,4 +140,4 @@ export const router = createBrowserRouter([
   },
   // Admin panel: its own layout, session and bundle.
   { path: 'admin/*', element: page(<AdminApp />), errorElement: <RouteErrorPage /> },
-]);
+], { basename: BASENAME });

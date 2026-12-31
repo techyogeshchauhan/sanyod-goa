@@ -122,7 +122,7 @@ Front-end routes and guards:
   <Route path="courses" element={<CoursesPage />} />
   <Route path="courses/:slug" element={<CourseDetailPage />} />
   <Route path="courses/:slug/payment" element={<RequireAuth><CoursePaymentPage /></RequireAuth>} />
-  <Route path="programs" element={<RequireAuth><ProgramsPage /></RequireAuth>} />
+  <Route path="programs" element={<ProgramsPage />} />
   <Route path="health" element={<HealthPage />} />
   <Route path="health/doctors/:slug" element={<RequireAuth><DoctorDetailPage /></RequireAuth>} />
   <Route path="my-books" element={<RequireAuth><MyBooksPage /></RequireAuth>} />
@@ -302,40 +302,47 @@ Environment variables are specified per project: backend in [08-backend-architec
 
 ## 11. Deployment
 
+The steps in order: [15-launch-checklist.md](15-launch-checklist.md).
+
 | Item | Recommendation |
 | --- | --- |
 | Server | Ubuntu 22.04 VPS; Docker Compose (`api`, `mongo` or Atlas, `nginx`) or PM2 |
-| Nginx | Serve `frontend/dist` (SPA fallback to `index.html`), `/api` → Node, `/Books/`, `/Courses/`, `/uploads/doctors/`, `/assets/img/events/` as static, **deny** private storage paths, legacy `.php` → Express redirect handler |
-| HTTPS | Let's Encrypt (certbot), HSTS |
+| Nginx | Passes everything to the API (below). In production the API also serves the built website with its security headers and cache times, `/media`, and the old `.php` redirects; private files are never under a public path |
+| Settings | `backend/.env`: `NODE_ENV=production`, `APP_URL=https://sanyod.in`, `LISTEN_HOST=127.0.0.1`, `TRUST_PROXY=1` (the number of proxies; with 0 all visitors share one login limit), a new `SESSION_SECRET`, and working `SMTP_*` values (without them new customers cannot confirm their address) |
+| HTTPS | Let's Encrypt (certbot). Required: login cookies are sent over HTTPS only in production, and the pages tell browsers to use only HTTPS for a year (HSTS) |
 | Backups | Daily `mongodump` + storage sync to offsite (S3/R2), 30-day retention |
 | Monitoring | Uptime monitor, pino logs → file/Logtail, error alerts by email |
 | CI/CD | GitHub Actions: lint, type-check, unit tests, Playwright visual tests, build, deploy |
 
-### Static file caching (Nginx)
+### Nginx in front of the API
 
-Repeat visits and reloads depend on these headers. Vite puts a content hash in every JS/CSS file
-name, so those can be cached for a year; `index.html` must always be revalidated so a new deploy
-is picked up at once. Web-sized images are in `/_img/` (made by `npm run images` in `frontend/`).
+Build both parts (`npm run build` in `frontend/` and in `backend/`), run `npm start` in `backend/`, and let
+Nginx handle only HTTPS. Don't serve `frontend/dist` from Nginx or another host directly: the pages would
+lose the security headers, unless you copy every header of `backend/src/shared/siteHeaders.ts` there.
 
 ```nginx
-gzip on;
-gzip_types text/css application/javascript application/json image/svg+xml;
+server {
+  listen 80;
+  server_name sanyod.in www.sanyod.in;
+  return 301 https://sanyod.in$request_uri;
+}
+server {
+  listen 443 ssl;
+  server_name sanyod.in;                   # certbot adds the certificate lines
+  client_max_body_size 60m;                # book PDFs of up to 50 MB
 
-location /assets/ {                      # hashed JS, CSS, fonts
-  add_header Cache-Control "public, max-age=31536000, immutable";
-  try_files $uri =404;
-}
-location ~ ^/(_img|Books|Courses|images|uploads)/ {
-  add_header Cache-Control "public, max-age=2592000";   # 30 days
-  try_files $uri =404;
-}
-location = /index.html {
-  add_header Cache-Control "no-cache";
-}
-location / {
-  try_files $uri /index.html;            # SPA fallback
+  location / {
+    proxy_pass http://127.0.0.1:4000;
+    proxy_set_header Host $host;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;   # without it nobody can log in
+  }
 }
 ```
+
+Cache times: Vite puts a content hash in every JS/CSS file name, so `/assets/` is cached for a year;
+pictures for 30 days; `index.html` is always checked again, so a new deploy is picked up at once.
+Web-sized images are in `/_img/` (made by `npm run images` in `frontend/`).
 
 The API already compresses JSON, caches public catalogue reads in memory (cleared on every admin
 write) and sends `Cache-Control: public, max-age=30` on public lists. Host the API in the same

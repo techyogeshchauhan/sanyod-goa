@@ -1,0 +1,63 @@
+{
+  "mainMenu": "Main",
+  "toggleMenu": "Toggle navigation",
+  "skipToContent": "Skip to content",
+  "nav": {
+    "home": "Home",
+    "darshan": "Darshan",
+    "darshanAll": "All teachings",
+    "courses": "Courses",
+    "books": "Books",
+    "programmes": "Programmes",
+    "health": "Health",
+    "consultation": "Doctors & consultation",
+    "personalityTest": "Personality Test",
+    "spirituality": "Spirituality",
+    "indianKnowledge": "Indian Knowledge & Wisdom",
+    "library": "Spiritual Library",
+    "community": "Community & Satsang",
+    "guidance": "Personal Guidance",
+    "about": "About",
+    "aboutUs": "About SANYOD",
+    "peaceBuilding": "Peace Building",
+    "contact": "Contact"
+  },
+  "account": {
+    "menu": "Account menu: {{name}}",
+    "user": "User",
+    "myBooks": "My Books",
+    "myCourses": "My Courses",
+    "myOrders": "My Orders",
+    "login": "Log in",
+    "join": "Join free",
+    "logout": "Logout"
+  },
+  "language": {
+    "label": "Language",
+    "switchTo": "Read this page in {{language}}"
+  },
+  "visitors": {
+    "all": "Visitors so far",
+    "since": "Visitors since {{date}}"
+  },
+  "footer": {
+    "explore": "Explore",
+    "spirituality": "Spirituality",
+    "sanyod": "SANYOD",
+    "contact": "Get in touch",
+    "hours": "Opening hours",
+    "newsletterTitle": "Stay in touch",
+    "newsletterText": "New courses, books and satsang dates, straight to your inbox.",
+    "emailLabel": "Email address",
+    "emailPlaceholder": "Your email address",
+    "subscribe": "Subscribe",
+    "subscribed": "Thank you! You are subscribed.",
+    "badEmail": "Please enter a valid email address.",
+    "subscribeFailed": "Subscription failed. Please try again later.",
+    "rights": "© {{year}} San-sankhya Yog Darshan. All rights reserved.",
+    "adminLogin": "Admin Login",
+    "credit": "Designed by Hawkswave, New Delhi",
+    "about": "San stands for Sankhya (सांख्य), Yo for Yog (योग) and D for Darshan (दर्शन). Sadhak <b>Jamwant</b> is a dedicated student of Sankhya Yog Darshan and a guide to all-round growth in life. The journey began with the ancient Indian philosophies of Sankhya and Yog, which offer a distinctive way to understand life in terms of <b>scientific, spiritual, physical and mental health</b>."
+  },
+  "tagline": "Sankhya Yog Darshan"
+}

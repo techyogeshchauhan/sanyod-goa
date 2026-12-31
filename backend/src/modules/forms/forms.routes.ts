@@ -10,7 +10,7 @@ import {
   type GuidanceRequestInput,
   type NewsletterInput,
 } from '../../shared/schemas/forms';
-import { sendMail } from '../../services/email/mailer';
+import { sendMailInBackground } from '../../services/email/mailer';
 import { adminNotificationEmail } from '../../services/email/templates/adminNotification';
 import { adminNotifyAddress } from '../../services/purchases';
 import { asyncHandler } from '../../utils/asyncHandler';
@@ -35,7 +35,7 @@ formsRouter.post(
     if (!isBot(req)) {
       const { website: _ignored, ...input } = req.body as ContactInput;
       await ContactMessage.create({ ...input, ip: req.ip });
-      await sendMail(
+      sendMailInBackground(
         adminNotificationEmail(await adminNotifyAddress(), 'New contact message', {
           Name: input.name,
           Email: input.email,
@@ -58,7 +58,7 @@ formsRouter.post(
     if (!isBot(req)) {
       const { website: _ignored, ...input } = req.body as GuidanceRequestInput;
       await GuidanceRequest.create({ ...input, ip: req.ip });
-      await sendMail(
+      sendMailInBackground(
         adminNotificationEmail(await adminNotifyAddress(), 'New free consultation request', {
           Name: input.name,
           Email: input.email,

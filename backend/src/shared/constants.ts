@@ -6,6 +6,8 @@ export const NAME_MIN_LENGTH = 2;
 export const NAME_MAX_LENGTH = 100;
 
 export const RESET_TOKEN_TTL_MINUTES = 60;
+/** How long the link that confirms a new customer's email address works. */
+export const CONFIRM_TOKEN_TTL_HOURS = 24;
 
 export const ORDER_NUMBER_PREFIX = 'ORD';
 
@@ -21,8 +23,26 @@ export const ITEM_TYPES = ['book_pdf', 'book_hardcopy', 'course'] as const;
 export const ENTITLEMENT_TYPES = ['book_pdf', 'course'] as const;
 export const DOCTOR_CATEGORIES = ['physical', 'mental', 'chronical'] as const;
 export const EVENT_CATEGORIES = ['retreat', 'seminar', 'online'] as const;
+/** Parts of the site that are built from topics (admin: "Darshan & Health topics"). */
+export const TOPIC_SECTIONS = ['darshan', 'health'] as const;
+/** topic: a subject; series: a series of teachings; teacher: a person's page with their teachings. */
+export const TOPIC_KINDS = ['topic', 'series', 'teacher'] as const;
+export const ARTICLE_KINDS = ['article', 'video', 'audio'] as const;
+/** video: recorded lessons; book: based on one or more books; content: texts and PDFs to read. */
+export const COURSE_TYPES = ['video', 'book', 'content'] as const;
+/** What a course lesson consists of. Any course can mix them. */
+export const LESSON_KINDS = ['video', 'text', 'pdf'] as const;
+/** Icons (Font Awesome) a topic without a picture can use. */
+export const TOPIC_ICONS = [
+  'fas fa-om', 'fas fa-spa', 'fas fa-dharmachakra', 'fas fa-praying-hands', 'fas fa-book-open', 'fas fa-scroll', 'fas fa-user', 'fas fa-users',
+  'fas fa-sun', 'fas fa-moon', 'fas fa-fire', 'fas fa-bolt', 'fas fa-wind', 'fas fa-tint', 'fas fa-seedling', 'fas fa-leaf', 'fas fa-mountain', 'fas fa-globe-asia',
+  'fas fa-heart', 'fas fa-heartbeat', 'fas fa-brain', 'fas fa-eye', 'fas fa-child', 'fas fa-running', 'fas fa-utensils', 'fas fa-mortar-pestle', 'fas fa-stethoscope',
+  'fas fa-balance-scale', 'fas fa-crown', 'fas fa-coins', 'fas fa-link', 'fas fa-ghost', 'fas fa-ban', 'fas fa-cloud', 'fas fa-star', 'fas fa-lightbulb',
+] as const;
 export const PREFERRED_TIMES = ['morning', 'afternoon', 'evening', 'any'] as const;
 export const CONSULTATION_STATUSES = ['pending', 'confirmed', 'completed', 'cancelled'] as const;
+/** How long a course stays open, counted from the approval of the payment. Book PDFs have no end date. */
+export const COURSE_ACCESS_YEARS = 1;
 export const BOOKING_STATUSES = ['pending', 'confirmed', 'cancelled'] as const;
 export const PAYMENT_METHODS = ['upi', 'card', 'netbanking', 'wallet'] as const;
 export const MESSAGE_STATUSES = ['new', 'read', 'replied'] as const;
@@ -33,17 +53,43 @@ export const PREFERRED_TIME_LABELS: Record<(typeof PREFERRED_TIMES)[number], str
   evening: 'Evening (4 PM - 8 PM)',
   any: 'Any time',
 };
-/** State list of the books_details.php shipping form. */
+/** Every Indian state and union territory: printed books are delivered across India. */
 export const SHIPPING_STATES = [
+  'Andaman and Nicobar Islands',
+  'Andhra Pradesh',
+  'Arunachal Pradesh',
+  'Assam',
+  'Bihar',
+  'Chandigarh',
+  'Chhattisgarh',
+  'Dadra and Nagar Haveli and Daman and Diu',
   'Delhi',
-  'Maharashtra',
-  'Karnataka',
-  'Tamil Nadu',
-  'Uttar Pradesh',
+  'Goa',
   'Gujarat',
-  'Rajasthan',
-  'West Bengal',
-  'Punjab',
   'Haryana',
+  'Himachal Pradesh',
+  'Jammu and Kashmir',
+  'Jharkhand',
+  'Karnataka',
+  'Kerala',
+  'Ladakh',
+  'Lakshadweep',
+  'Madhya Pradesh',
+  'Maharashtra',
+  'Manipur',
+  'Meghalaya',
+  'Mizoram',
+  'Nagaland',
+  'Odisha',
+  'Puducherry',
+  'Punjab',
+  'Rajasthan',
+  'Sikkim',
+  'Tamil Nadu',
+  'Telangana',
+  'Tripura',
+  'Uttar Pradesh',
+  'Uttarakhand',
+  'West Bengal',
 ] as const;
 export const PREFERRED_MENTORS = ['swami', 'priya', 'rajan', 'any'] as const;

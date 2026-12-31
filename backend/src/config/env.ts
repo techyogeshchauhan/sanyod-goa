@@ -2,7 +2,9 @@ import path from 'node:path';
 import dotenv from 'dotenv';
 import { z } from 'zod';
 
-dotenv.config({ path: path.resolve(__dirname, '../../.env'), quiet: true });
+const BACKEND_DIR = path.resolve(__dirname, '../..');
+
+dotenv.config({ path: path.join(BACKEND_DIR, '.env'), quiet: true });
 
 const bool = z
   .enum(['true', 'false', '1', '0'])
@@ -12,6 +14,8 @@ const bool = z
 const envSchema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   PORT: z.coerce.number().int().positive().default(4000),
+  /** Network address the API listens on; see listenHost below for the default. */
+  LISTEN_HOST: z.string().optional().transform((v) => v?.trim() || undefined),
   APP_URL: z.string().url().default('http://localhost:5173'),
   TRUST_PROXY: z.coerce.number().int().min(0).default(0),
 
@@ -42,8 +46,16 @@ const envSchema = z.object({
   MAX_IMAGE_UPLOAD_MB: z.coerce.number().positive().default(5),
   MAX_PDF_UPLOAD_MB: z.coerce.number().positive().default(50),
 
-  /** Uploaded files: <dir>/public (served at /media) and <dir>/private (PDFs, screenshots, CVs). */
-  STORAGE_DIR: z.string().default(path.resolve(__dirname, '../../storage')),
+  /**
+   * Uploaded files: <dir>/public (served at /media) and <dir>/private (PDFs, screenshots, CVs).
+   * Always absolute here; a relative value such as ./storage is relative to backend/.
+   */
+  STORAGE_DIR: z
+    .string()
+    .optional()
+    .transform((v) => path.resolve(BACKEND_DIR, v?.trim() || 'storage')),
+  /** The built website (frontend/dist), served by the API; see siteDir below for the default. */
+  SITE_DIR: z.string().optional().transform((v) => (v?.trim() ? path.resolve(BACKEND_DIR, v.trim()) : undefined)),
   /** The old PHP site folder (e.g. D:/sanyod.in); seed/migration copy book PDFs and uploads from it. */
   LEGACY_SITE_DIR: z.string().optional().transform((v) => v || undefined),
 
@@ -82,3 +94,11 @@ if (!parsed.success) {
 export const env = parsed.data;
 export const isProduction = env.NODE_ENV === 'production';
 export const isTest = env.NODE_ENV === 'test';
+/**
+ * Outside production only this computer can reach the API: it may be connected to the live database, and
+ * others on the same Wi-Fi must not get to it. In production undefined means every network address,
+ * which containers and hosting panels need.
+ */
+export const listenHost = env.LISTEN_HOST ?? (isProduction ? undefined : '127.0.0.1');
+/** In production the API also serves the website, if it has been built. In development Vite does. */
+export const siteDir = env.SITE_DIR ?? (isProduction ? path.resolve(BACKEND_DIR, '../frontend/dist') : undefined);

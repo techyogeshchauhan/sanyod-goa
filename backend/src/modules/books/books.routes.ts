@@ -1,9 +1,13 @@
 import { Router } from 'express';
 import { z } from 'zod';
-import { Book } from '../../models/Book';
+import { Book, type BookDoc } from '../../models/Book';
+import { BOOK_TEXTS, i18nOf } from '../../models/i18n';
+import { getSettingsCached } from '../../models/Settings';
+import { activeUser } from '../../middleware/auth';
 import { validate } from '../../middleware/validate';
-import type { BookDetailResponse } from '../../shared/types/catalog';
+import type { BookDetailResponse, BookFilter, BookFilters } from '../../shared/types/catalog';
 import { browserCache, cached } from '../../services/cache';
+import { payToForBook } from '../../services/payTo';
 import { bookPurchaseStatus } from '../../services/purchases';
 import { asyncHandler } from '../../utils/asyncHandler';
 import { notFound } from '../../utils/errors';
@@ -22,6 +26,18 @@ function regexEscape(value: string) {
   return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
+/** The different values of a field, with the number of books. `value` is what the filter takes; the label exists in both languages. */
+function choices(books: BookDoc[], field: 'category' | 'language'): BookFilter[] {
+  const found = new Map<string, BookFilter>();
+  for (const book of books) {
+    const value = book[field];
+    if (!value) continue;
+    const known = found.get(value);
+    found.set(value, { ...i18nOf(book, { [field]: 'label' }), ...known, value, label: value, count: (known?.count ?? 0) + 1 });
+  }
+  return [...found.values()].sort((a, b) => a.value.localeCompare(b.value));
+}
+
 /** books.php: published books, in admin order then newest first. */
 booksRouter.get(
   '/',
@@ -36,7 +52,7 @@ booksRouter.get(
     if (query.featured === 'false') filter.isFeatured = false;
     if (query.q) {
       const matcher = new RegExp(regexEscape(query.q), 'i');
-      filter.$or = ['title', 'author', 'description', 'category', 'language'].map((field) => ({ [field]: matcher }));
+      filter.$or = BOOK_TEXTS.flatMap((f) => [f, `i18n.hi.${f}`, `i18n.en.${f}`]).map((field) => ({ [field]: matcher }));
     }
     const load = async () => (await Book.find(filter).sort({ sortOrder: 1, createdAt: -1 })).map(toBookSummary);
     // The plain list (what the Books page asks for) is cached; searches and filters go to the database.
@@ -50,16 +66,9 @@ booksRouter.get(
   '/filters',
   browserCache(),
   asyncHandler(async (_req, res) => {
-    const data = await cached('books:filters', async () => {
-      const filter = { isPublished: true };
-      const [categories, languages] = await Promise.all([
-        Book.distinct('category', { ...filter, category: { $nin: ['', null] } }),
-        Book.distinct('language', { ...filter, language: { $nin: ['', null] } }),
-      ]);
-      return {
-        categories: (categories as string[]).sort((a, b) => a.localeCompare(b)),
-        languages: (languages as string[]).sort((a, b) => a.localeCompare(b)),
-      };
+    const data = await cached('books:filters', async (): Promise<BookFilters> => {
+      const books = await Book.find({ isPublished: true }, 'category language i18n');
+      return { categories: choices(books, 'category'), languages: choices(books, 'language') };
     });
     res.json({ data });
   }),
@@ -75,9 +84,10 @@ booksRouter.get(
       return doc ? { id: String(doc._id), detail: toBookDetail(doc) } : null;
     });
     if (!book) throw notFound('Book not found!');
-    const user = req.session.user;
+    const [user, settings] = await Promise.all([activeUser(req), getSettingsCached()]);
     const data: BookDetailResponse = {
       book: book.detail,
+      payTo: { pdf: payToForBook('pdf', settings), hardcopy: payToForBook('hardcopy', settings) },
       purchase: user ? await bookPurchaseStatus(user.id, book.id) : null,
     };
     res.json({ data });

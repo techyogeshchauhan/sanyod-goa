@@ -1,5 +1,6 @@
 /// <reference types="node" />
 import { expect, test, type Browser, type Page } from '@playwright/test';
+import { newCustomer } from './helpers';
 
 // Full purchase flows through the real UI: customer pays → admin approves in the admin panel
 // → customer gets access. Needs an admin account:
@@ -19,23 +20,6 @@ const utr = () => `UTR${Date.now()}${Math.floor(Math.random() * 1000)}`;
 
 test.skip(!ADMIN_USER || !ADMIN_PASSWORD, 'Set E2E_ADMIN_USER and E2E_ADMIN_PASSWORD');
 test.describe.configure({ mode: 'serial' });
-
-async function registerCustomer(page: Page) {
-  const email = `e2e-buyer-${Date.now()}@example.com`;
-  await page.goto('/register');
-  await page.fill('#name', 'E2E Buyer');
-  await page.fill('#email', email);
-  await page.fill('#password', 'secret123');
-  await page.click('button:has-text("Register")');
-  // Registration does not sign in (SEC-04): it answers generically, then the customer signs in.
-  await expect(page.locator('.alert-success')).toContainText('If this address was available');
-  await page.click('.alert-success a:has-text("Sign in")');
-  await page.fill('#email', email);
-  await page.fill('#password', 'secret123');
-  await page.click('button:has-text("Login")');
-  await expect(page).toHaveURL(/\/$/);
-  return email;
-}
 
 async function adminPage(browser: Browser) {
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
@@ -60,7 +44,7 @@ async function approve(admin: Page, orderNumber: string) {
 }
 
 test('book PDF: buy → admin approves → read online', async ({ page, browser }) => {
-  await registerCustomer(page);
+  await newCustomer(page);
   await page.goto('/books/patience-in-life');
   await expect(page.locator('.book-title')).toHaveText('Patience in Life');
   await page.getByRole('button', { name: 'Select PDF Version' }).click();
@@ -90,15 +74,17 @@ test('book PDF: buy → admin approves → read online', async ({ page, browser 
 });
 
 test('hard copy: address → admin approves and ships → My Orders shows tracking', async ({ page, browser }) => {
-  await registerCustomer(page);
+  await newCustomer(page);
   await page.goto('/books/patience-in-life');
   await page.getByRole('button', { name: 'Select Hard Book' }).click();
   await expect(page.locator('#hardbook-address')).toBeVisible();
   await page.fill('#phone', '9876543210');
   await page.fill('#address', '12 MG Road, Near Temple');
-  await page.fill('#city', 'Pune');
-  await page.selectOption('#state', 'Maharashtra');
-  await page.fill('#pincode', '411001');
+  await page.fill('#city', 'Panaji');
+  await page.selectOption('#state', 'Goa');
+  await page.fill('#pincode', '403001');
+  // The printed book costs its own price; shipping is free, not the difference to the PDF price.
+  await expect(page.locator('#payment-section .summary-line')).toHaveText([/Hard Book\s*₹300/, /Shipping.*FREE/, /Platform fee\s*₹0/, /Total\s*₹300/]);
   await page.fill('#transaction_id', utr());
   await page.setInputFiles('#screenshot', screenshot);
   await page.getByRole('button', { name: /Submit Payment/ }).click();
@@ -124,7 +110,7 @@ test('hard copy: address → admin approves and ships → My Orders shows tracki
 });
 
 test('course: buy → admin approves → videos play', async ({ page, browser }) => {
-  await registerCustomer(page);
+  await newCustomer(page);
   await page.goto('/courses/emotional-command');
   await page.getByRole('button', { name: 'Buy Now' }).click();
   await page.locator('.swal2-confirm', { hasText: 'Proceed to Payment' }).click();
@@ -135,7 +121,7 @@ test('course: buy → admin approves → videos play', async ({ page, browser })
   await page.setInputFiles('#screenshot', screenshot);
   await page.getByRole('button', { name: /Submit Payment for Approval/ }).click();
   await expect(page).toHaveURL(/\/payment\/success\?id=/);
-  await expect(page.locator('h2')).toHaveText('Payment Submitted Successfully!');
+  await expect(page.locator('h2', { hasText: 'Payment Submitted Successfully!' })).toBeVisible();
   const orderNumber = ((await page.locator('.card-body .h5').first().textContent()) as string).replace('#', '');
 
   const admin = await adminPage(browser);
@@ -150,7 +136,7 @@ test('course: buy → admin approves → videos play', async ({ page, browser })
 });
 
 test('consultation request and event booking', async ({ page }) => {
-  await registerCustomer(page);
+  await newCustomer(page);
   await page.goto('/health/doctors/manoranjan-shau');
   await page.fill('#patientPhone', '9876543210');
   await page.fill('#patientAge', '35');
@@ -164,18 +150,26 @@ test('consultation request and event booking', async ({ page }) => {
   await expect(page.locator('.alert-success')).toContainText('Consultation request submitted successfully');
 
   await page.goto('/programs');
-  await page.locator('.btn-booking', { hasText: 'Book Now' }).first().click();
-  await expect(page.locator('#bookingModal')).toBeVisible();
-  await expect(page.locator('#event_name')).toHaveValue('3-Day Meditation Retreat');
-  await page.fill('#transaction_id', utr());
-  await page.fill('#user_phone', '9876543210');
+  // An "anytime" programme: the seeded dated ones pass and are then no longer listed.
+  await page.locator('[data-category="online"]').click();
+  await page.getByRole('link', { name: /Enroll now.*Online Meditation Course/ }).click();
+  await expect(page.locator('main h1')).toHaveText('Online Meditation Course');
+  await expect(page.locator('#upi-id')).toBeVisible();
   await page.getByRole('button', { name: /I Have Paid/ }).click();
-  await expect(page.locator('#bookingModal .alert-success')).toContainText('Booking details submitted successfully!');
+  await expect(page.locator('#bookingForm')).toContainText('Transaction ID must be at least 8 characters long.');
+  await page.fill('#transaction_id', utr());
+  await page.fill('#user_phone', '+91 98765 43210');
+  await expect(page.locator('#user_phone')).toHaveValue('9876543210');
+  await page.getByRole('button', { name: /I Have Paid/ }).click();
+  await expect(page.locator('.booking-status')).toContainText('We have received your booking');
+  await expect(page.locator('#bookingForm')).toHaveCount(0);
+  await page.goto('/programs');
+  await expect(page.locator('.booking-row')).toContainText('Online Meditation Course');
+  await expect(page.locator('.booking-row')).toContainText('Being checked');
 });
 
 test('personality test gives a result', async ({ page }) => {
   await page.goto('/personality-test');
-  await page.locator('#englishBtn').click();
   for (let i = 0; i < 40; i++) {
     await page.locator('.question-container.active .option-item').first().click();
     if (await page.locator('#submitBtn').isVisible()) break;

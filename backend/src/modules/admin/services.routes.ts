@@ -5,6 +5,7 @@ import { validate } from '../../middleware/validate';
 import { Consultation, type ConsultationDoc } from '../../models/Consultation';
 import { Doctor, type DoctorDoc } from '../../models/Doctor';
 import { Event, type EventDoc } from '../../models/Event';
+import { DOCTOR_TEXTS, EVENT_PAGE_TEXTS, i18nOf } from '../../models/i18n';
 import { EventBooking, type EventBookingDoc } from '../../models/EventBooking';
 import {
   doctorFormSchema,
@@ -19,12 +20,16 @@ import {
 } from '../../shared/schemas/admin';
 import type { AdminBooking, AdminConsultation, AdminDoctor, AdminEvent, UserRef } from '../../shared/types/admin';
 import type { BookingStatus, ConsultationStatus } from '../../shared/types/catalog';
-import { sendMail } from '../../services/email/mailer';
+import type { Lang } from '../../shared/utils/i18n';
+import { sendMailInBackground } from '../../services/email/mailer';
 import { consultationStatusEmail, eventBookingEmail } from '../../services/email/templates/orders';
+import { textIn } from '../../services/language';
 import { deleteStored, publicUrl, saveUpload, sendPrivateFile } from '../../services/storage';
+import { assertTransactionNotAccepted } from '../../services/transactionIds';
 import { asyncHandler } from '../../utils/asyncHandler';
 import { conflict, notFound } from '../../utils/errors';
 import { audit, createdAt, defined, iso, paged, searchFilter, skip, slugify, uniqueSlug } from './helpers';
+import { applyItemPayment, type ItemPayment } from './itemPayment';
 
 export const servicesRouter = Router();
 
@@ -34,6 +39,8 @@ const userRef = (u: unknown): UserRef | null => {
   const v = u as { _id: Types.ObjectId; name: string; email: string };
   return { id: String(v._id), name: v.name, email: v.email };
 };
+/** Language for an email to the customer who made a (populated) request. */
+const langOfUser = (user: unknown): Lang => (user as { lang?: Lang } | null | undefined)?.lang ?? 'en';
 
 // ---- Doctors ----------------------------------------------------------------------
 
@@ -43,7 +50,9 @@ function toAdminDoctor(d: DoctorDoc): AdminDoctor {
     legacyIds: d.legacyIds ?? [],
     slug: d.slug,
     name: d.name,
-    categories: (d.categories ?? []).map((c) => ({ category: c.category, specialisations: c.specialisations ?? '' })),
+    ...i18nOf(d, DOCTOR_TEXTS),
+    categories: (d.categories ?? []).map((c) => ({ category: c.category, specialisations: c.specialisations ?? '', ...i18nOf(c, ['specialisations']) })),
+    topicIds: (d.topics ?? []).map(String),
     qualification: d.qualification ?? '',
     experienceYears: d.experienceYears ?? null,
     fee: d.fee,
@@ -63,7 +72,7 @@ servicesRouter.get(
   validate({ query: listQuerySchema }),
   asyncHandler(async (req, res) => {
     const q = req.query as unknown as ListQuery;
-    const filter = { ...searchFilter(q.q, ['name', 'qualification', 'categories.specialisations']), ...(q.category ? { 'categories.category': q.category } : {}) };
+    const filter: Record<string, unknown> = { ...searchFilter(q.q, ['name', 'i18n.hi.name', 'qualification', 'categories.specialisations']), ...(q.category ? { 'categories.category': q.category } : {}) };
     const [items, total] = await Promise.all([
       Doctor.find(filter).sort({ sortOrder: 1, createdAt: 1 }).skip(skip(q)).limit(q.pageSize),
       Doctor.countDocuments(filter),
@@ -97,7 +106,9 @@ const doctorUpload = uploadFields([imageField('photo'), cvField('cv')]);
 function doctorFields(input: DoctorFormInput) {
   return defined({
     name: input.name,
+    i18n: input.i18n ?? null,
     categories: input.categories,
+    topics: input.topicIds,
     qualification: input.qualification ?? '',
     // An emptied optional field is null, which clears it (defined() keeps nulls).
     experienceYears: input.experienceYears,
@@ -206,7 +217,7 @@ servicesRouter.get(
   validate({ query: listQuerySchema }),
   asyncHandler(async (req, res) => {
     const q = req.query as unknown as ListQuery;
-    const filter = {
+    const filter: Record<string, unknown> = {
       ...searchFilter(q.q, ['patientName', 'patientEmail', 'patientPhone', 'medicalIssue']),
       ...(q.status ? { status: q.status } : {}),
     };
@@ -223,7 +234,7 @@ servicesRouter.patch(
   validate({ params: idParamSchema, body: updateConsultationSchema }),
   asyncHandler(async (req, res) => {
     const { status, adminNotes, notify } = req.body as { status: ConsultationStatus; adminNotes?: string; notify?: boolean };
-    const c = await Consultation.findById(req.params.id).populate('doctor', 'name').populate('user', 'name email');
+    const c = await Consultation.findById(req.params.id).populate('doctor', 'name i18n').populate('user', 'name email lang');
     if (!c) throw notFound('Consultation not found');
     const changed = c.status !== status;
     c.status = status;
@@ -231,8 +242,9 @@ servicesRouter.patch(
     if (adminNotes !== undefined) c.adminNotes = adminNotes || undefined;
     await c.save();
     if (changed && notify !== false && status !== 'pending') {
-      const doctorName = (c.doctor as unknown as { name?: string } | null)?.name ?? '';
-      await sendMail(consultationStatusEmail({ to: c.patientEmail, name: c.patientName, doctorName, status }));
+      const lang = langOfUser(c.user);
+      const doctorName = textIn(c.doctor as unknown as DoctorDoc | null, 'name', lang);
+      sendMailInBackground(consultationStatusEmail({ to: c.patientEmail, name: c.patientName, lang, doctorName, status }));
     }
     await audit(req, 'consultation.update', 'Consultation', c._id, { status });
     res.json({ data: toAdminConsultation(c) });
@@ -241,14 +253,19 @@ servicesRouter.patch(
 
 // ---- Events -------------------------------------------------------------------------------
 
+/** `e` must have been loaded with `+joinUrl`. */
 function toAdminEvent(e: EventDoc, bookings: number): AdminEvent {
   return {
     id: String(e._id),
     legacyId: e.legacyId ?? null,
     slug: e.slug,
     title: e.title,
+    ...i18nOf(e, EVENT_PAGE_TEXTS),
     category: e.category,
     description: e.description ?? '',
+    details: e.details ?? '',
+    topicIds: (e.topics ?? []).map(String),
+    joinUrl: e.joinUrl ?? '',
     badge: e.badge ?? '',
     startDate: iso(e.startDate),
     dateText: e.dateText ?? '',
@@ -261,6 +278,8 @@ function toAdminEvent(e: EventDoc, bookings: number): AdminEvent {
     enrolledCount: e.enrolledCount ?? 0,
     rating: e.rating ?? null,
     ctaLabel: e.ctaLabel ?? 'Book Now',
+    upiId: e.upiId ?? '',
+    qrImage: publicUrl(e.qrImage),
     isPublished: e.isPublished ?? true,
     sortOrder: e.sortOrder ?? 0,
     bookings,
@@ -280,9 +299,9 @@ servicesRouter.get(
   validate({ query: listQuerySchema }),
   asyncHandler(async (req, res) => {
     const q = req.query as unknown as ListQuery;
-    const filter = { ...searchFilter(q.q, ['title', 'location']), ...(q.category ? { category: q.category } : {}) };
+    const filter: Record<string, unknown> = { ...searchFilter(q.q, ['title', 'location', 'i18n.hi.title']), ...(q.category ? { category: q.category } : {}) };
     const [items, total] = await Promise.all([
-      Event.find(filter).sort({ category: 1, sortOrder: 1, createdAt: 1 }).skip(skip(q)).limit(q.pageSize),
+      Event.find(filter).select('+joinUrl').sort({ category: 1, sortOrder: 1, createdAt: 1 }).skip(skip(q)).limit(q.pageSize),
       Event.countDocuments(filter),
     ]);
     const counts = await bookingsByEvent(items.map((e) => e._id));
@@ -290,13 +309,17 @@ servicesRouter.get(
   }),
 );
 
-const eventUpload = uploadFields([imageField('image')]);
+const eventUpload = uploadFields([imageField('image'), imageField('qrImage')]);
 
 function eventFields(input: EventFormInput) {
   return defined({
     title: input.title,
+    i18n: input.i18n ?? null,
     category: input.category,
     description: input.description,
+    details: input.details,
+    topics: input.topicIds,
+    joinUrl: input.joinUrl,
     badge: input.badge ?? '',
     startDate: input.startDate,
     dateText: input.dateText ?? '',
@@ -321,14 +344,20 @@ servicesRouter.post(
   asyncHandler(async (req, res) => {
     const input = req.body as EventFormInput;
     const slug = await uniqueSlug(Event, input.slug ?? slugify(input.title, 'event'));
+    const payment: ItemPayment = { upiId: '', qrImage: '' };
+    const paymentChange = await applyItemPayment(req, input, payment);
     const image = uploadedFile(req, 'image');
-    const event = await Event.create({
-      ...eventFields(input),
-      slug,
-      image: image ? await saveUpload('public', 'events', image, 'event') : undefined,
-    });
-    await audit(req, 'event.create', 'Event', event._id, { title: event.title });
-    res.status(201).json({ data: toAdminEvent(event, 0) });
+    const imageKey = image ? await saveUpload('public', 'events', image, 'event') : undefined;
+    try {
+      const event = await Event.create({ ...eventFields(input), ...payment, slug, image: imageKey });
+      await audit(req, 'event.create', 'Event', event._id, { title: event.title });
+      await paymentChange?.done('Event', event._id, event.title);
+      res.status(201).json({ data: toAdminEvent(event, 0) });
+    } catch (err) {
+      await deleteStored('public', imageKey);
+      await paymentChange?.undo();
+      throw err;
+    }
   }),
 );
 
@@ -338,14 +367,21 @@ servicesRouter.patch(
   validate({ params: idParamSchema, body: eventFormSchema }),
   asyncHandler(async (req, res) => {
     const input = req.body as EventFormInput;
-    const event = await Event.findById(req.params.id);
+    const event = await Event.findById(req.params.id).select('+joinUrl');
     if (!event) throw notFound('Event not found');
+    const paymentChange = await applyItemPayment(req, input, event);
     Object.assign(event, eventFields(input));
     if (input.slug && input.slug !== event.slug) event.slug = await uniqueSlug(Event, input.slug, event._id);
     const image = uploadedFile(req, 'image');
     const old = event.image;
     if (image) event.image = await saveUpload('public', 'events', image, 'event');
-    await event.save();
+    try {
+      await event.save();
+    } catch (err) {
+      await paymentChange?.undo();
+      throw err;
+    }
+    await paymentChange?.done('Event', event._id, event.title);
     if (image && !isLegacyPath(old)) await deleteStored('public', old);
     await audit(req, 'event.update', 'Event', event._id, { title: event.title });
     const counts = await bookingsByEvent([event._id]);
@@ -364,6 +400,7 @@ servicesRouter.delete(
     }
     await event.deleteOne();
     if (!isLegacyPath(event.image)) await deleteStored('public', event.image);
+    await deleteStored('public', event.qrImage);
     await audit(req, 'event.delete', 'Event', event._id, { title: event.title });
     res.status(204).end();
   }),
@@ -382,7 +419,8 @@ function toAdminBooking(b: EventBookingDoc): AdminBooking {
     email: b.email,
     phone: b.phone,
     amount: b.amount,
-    upiTransactionId: b.upiTransactionId,
+    upiTransactionId: b.upiTransactionId ?? '',
+    paidToUpiId: b.paidToUpiId ?? '',
     status: b.status ?? 'pending',
     createdAt: createdAt(b),
   };
@@ -411,9 +449,10 @@ servicesRouter.patch(
   validate({ params: idParamSchema, body: updateBookingSchema }),
   asyncHandler(async (req, res) => {
     const { status, notify } = req.body as { status: BookingStatus; notify?: boolean };
-    const b = await EventBooking.findById(req.params.id).populate('event').populate('user', 'name email');
+    const b = await EventBooking.findById(req.params.id).populate('event', '+joinUrl').populate('user', 'name email lang');
     if (!b) throw notFound('Booking not found');
     const previous = b.status;
+    if (status === 'confirmed' && previous !== 'confirmed' && b.upiTransactionId) await assertTransactionNotAccepted(b.upiTransactionId, b._id);
     b.status = status;
     b.reviewedAt = new Date();
     b.reviewedBy = req.session.admin?.id as unknown as Types.ObjectId;
@@ -425,16 +464,19 @@ servicesRouter.patch(
       // Never below 0 (the count can also be edited by hand).
       else if (previous === 'confirmed') await Event.updateOne({ _id: ev._id, enrolledCount: { $gt: 0 } }, { $inc: { enrolledCount: -1 } });
       if (notify !== false && status !== 'pending') {
-        await sendMail(
+        const lang = langOfUser(b.user);
+        sendMailInBackground(
           eventBookingEmail({
             to: b.email,
             name: b.name,
-            eventTitle: ev.title,
-            dateText: ev.dateText ?? '',
-            timeText: ev.timeText ?? '',
-            location: ev.location ?? '',
+            lang,
+            eventTitle: textIn(ev, 'title', lang),
+            dateText: textIn(ev, 'dateText', lang),
+            timeText: textIn(ev, 'timeText', lang),
+            location: textIn(ev, 'location', lang),
             amount: b.amount,
-            transactionId: b.upiTransactionId,
+            transactionId: b.upiTransactionId ?? '',
+            joinUrl: ev.joinUrl ?? '',
             status,
           }),
         );

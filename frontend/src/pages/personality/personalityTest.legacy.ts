@@ -1,9 +1,14 @@
 // @ts-nocheck -- verbatim port of the inline script on live Personality_Test.php (quiz texts in
 // Hindi/English, Prakriti/Guna scoring, Karma (kundli) form). Only the start-up changed: it runs
-// after React renders the page markup instead of on window.onload, and the three buttons that used
-// inline onclick="…" attributes get listeners here. Listeners live on page elements and go away
+// after React renders the page markup instead of on window.onload, the three buttons that used
+// inline onclick="…" attributes get listeners here, and the language is that of the site (D-39). Listeners live on page elements and go away
 // with them when the page unmounts.
-export function setupPersonalityTest(): void {
+/** What was typed into a field, safe to place in the HTML of the birth chart. */
+export function kundliInput(id: string): string {
+    return document.getElementById(id).value.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+}
+
+export function setupPersonalityTest(currentLanguage: 'hindi' | 'english'): void {
     // React StrictMode re-runs effects on the same DOM: wire the page only once per mount.
     const root = document.getElementById('quizForm');
     if (!root || root.dataset.ready) return;
@@ -852,15 +857,12 @@ export function setupPersonalityTest(): void {
     };
 
     // Current state
-    let currentLanguage = 'hindi';
     let currentTestType = 'physical';
     let currentQuestion = 0;
     let totalQuestions = 0;
     let answers = [];
     
     // DOM elements
-    const hindiBtn = document.getElementById('hindiBtn');
-    const englishBtn = document.getElementById('englishBtn');
     const physicalTab = document.getElementById('physicalTab');
     const emotionsTab = document.getElementById('emotionsTab');
     const kundliTab = document.getElementById('kundliTab');
@@ -896,10 +898,7 @@ export function setupPersonalityTest(): void {
     function initQuiz() {
         updateTestContent();
         updateHeaderImage();
-        
-        // Set up language switchers
-        hindiBtn.addEventListener('click', () => switchLanguage('hindi'));
-        englishBtn.addEventListener('click', () => switchLanguage('english'));
+        updateKundliFormLabels();
         
         // Set up test type tabs
         physicalTab.addEventListener('click', () => switchTestType('physical'));
@@ -911,26 +910,6 @@ export function setupPersonalityTest(): void {
         
         // Initialize first test
         switchTestType('physical');
-    }
-
-    // Switch language
-    function switchLanguage(lang) {
-        currentLanguage = lang;
-        hindiBtn.classList.toggle('active', lang === 'hindi');
-        englishBtn.classList.toggle('active', lang === 'english');
-        updateTestContent();
-        updateHeaderImage();
-        updateKundliFormLabels();
-        
-        // Reload current test questions if not on kundli tab
-        if (currentTestType !== 'kundli') {
-            const questions = content[currentLanguage][currentTestType + 'Questions'];
-            totalQuestions = questions.length;
-            answers = Array(totalQuestions).fill(null);
-            showQuestion(currentQuestion);
-            updateProgressBar();
-            updateQuestionCounter();
-        }
     }
 
     // Switch test type
@@ -1087,10 +1066,10 @@ export function setupPersonalityTest(): void {
     function generateKundli(event) {
         event.preventDefault();
         
-        const name = document.getElementById('name').value;
-        const dob = document.getElementById('dob').value;
-        const time = document.getElementById('time').value;
-        const place = document.getElementById('place').value;
+        const name = kundliInput('name');
+        const dob = kundliInput('dob');
+        const time = kundliInput('time');
+        const place = kundliInput('place');
         
         // Simple Karma Situation based on input
         const kundliResult = generateKundliAnalysis(name, dob, time, place);

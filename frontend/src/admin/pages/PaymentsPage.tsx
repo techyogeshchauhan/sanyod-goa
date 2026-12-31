@@ -81,6 +81,7 @@ export default function PaymentsPage() {
                     <td>{rupees(p.amount, false)}</td>
                     <td>
                       <code>{p.upiTransactionId}</code>
+                      {p.paidToUpiId && <div className="small text-muted">to {p.paidToUpiId}</div>}
                     </td>
                     <td>
                       <StatusBadge status={p.status} />
@@ -143,7 +144,7 @@ function PaymentReview({ payment, onClose }: { payment: AdminPayment; onClose: (
       title: wasApproved ? 'Reject an approved payment?' : 'Reject this payment?',
       // Text only: nothing user-supplied goes into this HTML.
       html: wasApproved
-        ? `<small>The customer <b>loses access</b> to this item${payment.itemType === 'book_hardcopy' ? ' and the hard-copy order is <b>cancelled</b>' : ''}.</small>`
+        ? `<small>The customer <b>loses access</b> to this item, unless another approved purchase also covers it${payment.itemType === 'book_hardcopy' ? ' and the hard-copy order is <b>cancelled</b>' : ''}.</small>`
         : undefined,
       input: 'text',
       inputLabel: 'Reason (sent to the customer)',
@@ -208,6 +209,7 @@ function PaymentReview({ payment, onClose }: { payment: AdminPayment; onClose: (
               <tr><th>Amount</th><td><strong>{rupees(payment.amount, false)}</strong></td></tr>
               <tr><th>Method</th><td>{METHOD[payment.paymentMethod]}</td></tr>
               <tr><th>Transaction ID</th><td><code className="fs-6">{payment.upiTransactionId}</code></td></tr>
+              {payment.paidToUpiId && <tr><th>Paid to</th><td><code className="fs-6">{payment.paidToUpiId}</code></td></tr>}
               <tr><th>Submitted</th><td>{dateTime(payment.createdAt)}</td></tr>
               {payment.reviewedAt && (
                 <tr><th>Reviewed</th><td>{dateTime(payment.reviewedAt)}{payment.reviewedBy && ` by ${payment.reviewedBy}`}</td></tr>

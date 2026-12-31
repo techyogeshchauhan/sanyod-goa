@@ -2,6 +2,7 @@ import type { ConsultationInput, EventBookingInput } from '@shared/schemas/purch
 import type {
   Address,
   BookDetailResponse,
+  BookFilters,
   BookSummary,
   ConsultationSummary,
   CourseDetailResponse,
@@ -9,8 +10,11 @@ import type {
   DoctorDetail,
   DoctorSummary,
   EventBookingSummary,
+  BookingCreated,
+  EventDetailResponse,
   EventSummary,
   ItemType,
+  LessonText,
   LibraryBook,
   LibraryCourse,
   OrderSummary,
@@ -39,7 +43,7 @@ export const settingsApi = {
 export const booksApi = {
   list: (params?: { q?: string; category?: string; language?: string; featured?: boolean }) =>
     unwrap<BookSummary[]>(api.get('/books', { params })),
-  filters: () => unwrap<{ categories: string[]; languages: string[] }>(api.get('/books/filters')),
+  filters: () => unwrap<BookFilters>(api.get('/books/filters')),
   get: (slug: string) => unwrap<BookDetailResponse>(api.get(`/books/${encodeURIComponent(slug)}`)),
 };
 
@@ -78,7 +82,11 @@ export const libraryApi = {
 
 export const courseDetailApi = {
   get: (slug: string) => unwrap<CourseDetailResponse>(api.get(`/courses/${encodeURIComponent(slug)}`)),
+  /** The lessons, without the content of texts and PDFs. */
   videos: (slug: string) => unwrap<CourseVideo[]>(api.get(`/courses/${encodeURIComponent(slug)}/videos`)),
+  lesson: (slug: string, id: string) => unwrap<LessonText>(api.get(`/courses/${encodeURIComponent(slug)}/lessons/${id}`)),
+  lessonPdfUrl: (slug: string, id: string, download = false) =>
+    `${import.meta.env.VITE_API_URL ?? '/api'}/courses/${encodeURIComponent(slug)}/lessons/${id}/pdf${download ? '?download=1' : ''}`,
 };
 
 export const healthApi = {
@@ -91,6 +99,7 @@ export const healthApi = {
 
 export const eventsApi = {
   list: () => unwrap<EventSummary[]>(api.get('/events')),
-  book: (input: EventBookingInput) => unwrap<Message>(api.post('/event-bookings', input)),
+  get: (slug: string) => unwrap<EventDetailResponse>(api.get(`/events/${encodeURIComponent(slug)}`)),
+  book: (input: EventBookingInput) => unwrap<BookingCreated>(api.post('/event-bookings', input)),
   myBookings: () => unwrap<EventBookingSummary[]>(api.get('/event-bookings')),
 };

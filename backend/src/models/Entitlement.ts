@@ -20,7 +20,7 @@ const entitlementSchema = new Schema(
     },
     payment: { type: Schema.Types.ObjectId, ref: 'Payment', required: true },
     grantedAt: { type: Date, default: Date.now },
-    /** null = lifetime access. */
+    /** Courses: one year after the approval (courseAccessEnd). null = no end date (book PDFs, customers of the old site). */
     expiresAt: { type: Date, default: null },
   },
   { timestamps: true },

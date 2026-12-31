@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
 import { optimizedSrc } from '@/utils/images';
 
 /** Two-column layout of the account pages: form card + calm image panel. */
@@ -18,6 +19,7 @@ export function AuthShell({
   children: ReactNode;
   footer?: ReactNode;
 }) {
+  const { t } = useTranslation('auth');
   return (
     <section className="auth-wrap">
       <div className="container">
@@ -38,8 +40,8 @@ export function AuthShell({
             </div>
             <div className="auth-aside-inner">
               <div className="eyebrow-deva">योगः कर्मसु कौशलम्</div>
-              <p className="h4 mb-1">“Yoga is skill in action.”</p>
-              <p className="small text-muted mb-0">Bhagavad Gita 2.50</p>
+              <p className="h4 mb-1">{t('quote')}</p>
+              <p className="small text-muted mb-0">{t('quoteSource')}</p>
             </div>
           </aside>
         </div>

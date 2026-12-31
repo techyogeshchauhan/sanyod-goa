@@ -22,6 +22,9 @@ import { legacyRouter, registerLegacyResolver } from './modules/legacy/legacyRed
 import { libraryRouter } from './modules/library/library.routes';
 import { ordersRouter, paymentsRouter } from './modules/payments/payments.routes';
 import { settingsRouter } from './modules/settings/settings.routes';
+import { siteRouter } from './modules/site/site';
+import { topicsRouter } from './modules/topics/topics.routes';
+import { visitsRouter } from './modules/visits/visits.routes';
 import { Book } from './models/Book';
 import { Course } from './models/Course';
 import { Doctor } from './models/Doctor';
@@ -31,6 +34,8 @@ import { logger } from './utils/logger';
 export interface AppOptions {
   /** MongoDB URI for the session stores (same database as Mongoose). */
   mongoUri: string;
+  /** Folder of the built website; without it the app answers only API requests. */
+  siteDir?: string;
 }
 
 async function courseSlug(legacyId: number) {
@@ -53,7 +58,7 @@ registerLegacyResolver('/books_details.php', async (id) => {
 registerLegacyResolver('/doctor_detail.php', doctorSlug);
 registerLegacyResolver('/download_cv.php', doctorSlug);
 
-export function createApp({ mongoUri }: AppOptions) {
+export function createApp({ mongoUri, siteDir }: AppOptions) {
   const app = express();
   app.disable('x-powered-by');
   if (env.TRUST_PROXY > 0) app.set('trust proxy', env.TRUST_PROXY);
@@ -72,6 +77,8 @@ export function createApp({ mongoUri }: AppOptions) {
       },
       // Uploaded images are shown by the web app (another port in development).
       crossOriginResourcePolicy: { policy: 'same-site' },
+      // Not for subdomains: some may not have a certificate.
+      strictTransportSecurity: { includeSubDomains: false },
     }),
   );
   app.use(cors({ origin: env.APP_URL, credentials: true }));
@@ -107,11 +114,14 @@ export function createApp({ mongoUri }: AppOptions) {
   api.use('/consultations', consultationsRouter);
   api.use('/events', eventsRouter);
   api.use('/event-bookings', eventBookingsRouter);
+  api.use('/topics', topicsRouter);
+  api.use('/visits', visitsRouter);
   api.use('/', formsRouter);
   app.use('/api', api);
 
   app.use(legacyRouter);
   app.use('/api', notFoundHandler);
+  if (siteDir) app.use(siteRouter(siteDir));
   app.use(notFoundHandler);
   app.use(errorHandler);
   return app;

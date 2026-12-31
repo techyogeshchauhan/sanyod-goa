@@ -33,12 +33,13 @@ Confidence marks: ✅ Live · 📄 Code · 🔎 Inferred · ❓ Unknown.
 | Session type | **Server-side sessions**: `express-session` + `connect-mongo`; opaque session ID in an **httpOnly, Secure, SameSite=Lax** cookie | Closest to PHP sessions; instantly revocable (logout, deactivation, password change); simple for a same-origin SPA |
 | Cookie names | `sanyod.sid` (users), `sanyod.admin.sid` (admins) | User and admin sessions are independent, as today |
 | User session lifetime | Rolling **7 days** of inactivity (live: until the browser closes; see decision D-03 in [14](14-open-questions-and-decisions.md)) | Convenience for course/PDF users |
-| Admin session lifetime | Browser session; **"Remember me" = 30 days** rolling | Matches the live admin form |
+| Admin session lifetime | Browser session, ended on the server after 12 hours without use; **"Remember me" = 30 days** rolling | Matches the live admin form |
 | Password hashing | **bcrypt**, cost 12 | Standard; compatible with PHP `password_hash` hashes |
 | Reset tokens | 32 random bytes (base64url) emailed; **SHA-256 hash stored**; 1 h expiry; single use | Fixes the plain-text token / on-screen link |
 | CSRF | SameSite=Lax cookie **plus** a CSRF token (double submit: `GET /api/auth/csrf` → header `X-CSRF-Token`) on every state-changing request | Defence in depth |
-| Rate limits | Login 5/min per IP+email · register 5/hour per IP · forgot-password 3/hour per email and 10/hour per IP · admin login 5/min per IP | Brute-force protection |
-| Account enumeration | Login: generic "Invalid email or password". Forgot-password: same response for known and unknown emails. Register: "Email already registered" (409) is allowed | Usability vs privacy balance |
+| Rate limits | Login 5/min per IP+email and 20 failed logins/15 min per IP (all accounts together) · register 5/hour per IP · forgot-password 3/hour per email and 10/hour per IP · admin login 5/min per IP | Brute-force protection |
+| Account enumeration | Login: generic "Invalid email or password". Forgot-password: same response for known and unknown emails. Register: the same answer for new and known addresses | Nobody can find out who has an account |
+| Email confirmation | New customers open a link sent to their address (random token, SHA-256 hash stored, 24 h) and log in there. Only when `SMTP_HOST` is set. Accounts from before 2026-12-31 have no `emailConfirmed` field and count as confirmed | Nobody can open an account with someone else's address |
 
 Alternative considered: JWT access + refresh cookies. Not chosen, because revocation needs a store anyway and the SPA is same-origin.
 
@@ -73,19 +74,30 @@ sequenceDiagram
     V->>FE: Full Name, Email, Password
     FE->>FE: zod: name 2–100, email, password ≥ 6
     FE->>API: JSON + X-CSRF-Token
-    API->>DB: email unique? (409 if taken)
-    API->>DB: insert { name, email (lowercase), passwordHash }
-    API-->>FE: 201 { user } + session cookie (auto-login)
-    FE-->>V: redirect to the "from" page or Home
+    API->>DB: insert { name, email (lowercase), passwordHash, emailConfirmed: false }
+    API-->>FE: 200 "Almost done: if this address is new here, we have sent a link to it" (no session)
+    API->>V: email with a link to /login that holds a random token
+    V->>FE: opens the link, logs in with the chosen password
+    FE->>API: POST /api/auth/login { email, password, confirmToken }
+    API->>DB: token matches and is not older than 24 h: emailConfirmed = true
+    API-->>FE: { user } + session cookie
 ```
 
-Live doesn't show what happens after registration (❓). Replica: **auto-login and redirect** (decision D-04).
+This replaces the auto-login of decision D-04. Details:
+
+- The link alone opens nothing: the password is needed too. So an owner who opens the link of an account that a stranger made does not hand it over.
+- Signing up again with an address that was never confirmed or used sets the new name and password: nobody can block an address or prepare its password. An address that is in use is never changed.
+- Logging in without the link gives `403 EMAIL_NOT_CONFIRMED` and sends a new link, at most one email per address every 15 minutes. If the mail server does not take it: `503 EMAIL_UNAVAILABLE`.
+- A password reset confirms the address too, because its link went to the same inbox.
+- Emails to an unconfirmed address never repeat the name typed at sign-up: it may belong to a stranger.
+- Without `SMTP_HOST` nobody can be emailed, so accounts work at once. The API writes an error to its log at start-up when it runs in production without a mail server, or when the mail server refuses the login.
+- To help a customer whose email does not arrive: `npm run create-user` confirms the address and sets a password.
 
 #### Login / logout / current user
 
 | Step | Detail |
 | --- | --- |
-| `POST /api/auth/login { email, password }` | Find active user → `bcrypt.compare` (legacy formats: see B.5) → `req.session.regenerate()` → set `session.user` → `200 { user }` |
+| `POST /api/auth/login { email, password, confirmToken? }` | Find active user → `bcrypt.compare` (legacy formats: see B.5) → `req.session.regenerate()` → set `session.user` → `200 { user }` |
 | Failure | `401 { code: 'INVALID_CREDENTIALS', message: 'Invalid email or password' }`, shown in the red `.alert-danger` above the form (same place as live) |
 | `GET /api/auth/me` | `{ user }` or `{ user: null }`; called on app start to render the navbar |
 | `POST /api/auth/logout` | Destroy the session, clear the cookie → navigate to `/login` (live goes to `login.php`) |

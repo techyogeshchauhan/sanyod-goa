@@ -1,6 +1,6 @@
 import { randomBytes } from 'node:crypto';
 import type { Request } from 'express';
-import type { Model } from 'mongoose';
+import type { Model, Types } from 'mongoose';
 import { sessionAdmin } from '../../middleware/auth';
 import { AuditLog } from '../../models/AuditLog';
 import type { ListQuery } from '../../shared/schemas/admin';
@@ -12,7 +12,7 @@ export const iso = (d: Date | null | undefined): string | null => (d ? new Date(
 export const createdAt = (doc: unknown): string => iso((doc as { createdAt?: Date }).createdAt) ?? '';
 
 /** Records an admin write. Never fails the request. */
-export async function audit(req: Request, action: string, entity: string, entityId?: unknown, details?: Record<string, unknown>) {
+export async function audit(req: Request, action: string, entity: string, entityId?: Types.ObjectId | string, details?: Record<string, unknown>) {
   const admin = sessionAdmin(req);
   try {
     await AuditLog.create({ admin: admin.id, adminUsername: admin.username, action, entity, entityId: entityId ?? undefined, details });

@@ -1,4 +1,5 @@
 import { forwardRef, useState, type InputHTMLAttributes } from 'react';
+import { useTranslation } from 'react-i18next';
 
 type Props = Omit<InputHTMLAttributes<HTMLInputElement>, 'type'> & {
   /** Classes for the wrapper (e.g. spacing), so the eye button stays centred on the input. */
@@ -13,6 +14,7 @@ export const PasswordInput = forwardRef<HTMLInputElement, Props>(function Passwo
   { className = 'form-control', wrapperClassName = '', ...props },
   ref,
 ) {
+  const { t } = useTranslation();
   const [show, setShow] = useState(false);
   return (
     <div className={`password-field ${wrapperClassName}`.trim()}>
@@ -21,9 +23,9 @@ export const PasswordInput = forwardRef<HTMLInputElement, Props>(function Passwo
         type="button"
         className="password-toggle"
         onClick={() => setShow((s) => !s)}
-        aria-label={show ? 'Hide password' : 'Show password'}
+        aria-label={show ? t('hidePassword') : t('showPassword')}
         aria-pressed={show}
-        title={show ? 'Hide password' : 'Show password'}
+        title={show ? t('hidePassword') : t('showPassword')}
       >
         <i className={`fas ${show ? 'fa-eye-slash' : 'fa-eye'}`} aria-hidden="true"></i>
       </button>

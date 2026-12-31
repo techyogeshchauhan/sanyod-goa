@@ -3,6 +3,7 @@ import { requireUser } from '../../middleware/auth';
 import {
   forgotPasswordIpLimiter,
   forgotPasswordLimiter,
+  loginIpLimiter,
   loginLimiter,
   registerLimiter,
 } from '../../middleware/rateLimit';
@@ -22,7 +23,7 @@ export const authRouter = Router();
 authRouter.get('/csrf', ctrl.csrf);
 authRouter.get('/me', ctrl.me);
 authRouter.post('/register', registerLimiter, validate({ body: registerSchema }), asyncHandler(ctrl.register));
-authRouter.post('/login', loginLimiter, validate({ body: loginSchema }), asyncHandler(ctrl.login));
+authRouter.post('/login', loginIpLimiter, loginLimiter, validate({ body: loginSchema }), asyncHandler(ctrl.login));
 authRouter.post('/logout', requireUser, asyncHandler(ctrl.logout));
 authRouter.post(
   '/forgot-password',

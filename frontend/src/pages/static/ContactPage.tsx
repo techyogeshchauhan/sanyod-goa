@@ -1,4 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
+import { useTranslation } from 'react-i18next';
+import { Seo } from '@/components/common/Seo';
 import { PageHero } from '@/components/ui';
 import { PageError } from '@/components/common/PageState';
 import { settingsApi } from '@/api/catalog';
@@ -6,19 +8,21 @@ import { ContactForm } from './ContactForm';
 
 /** Contact (contact.php). */
 export default function ContactPage() {
+  const { t } = useTranslation('about');
   const { data: settings, isLoading, error } = useQuery({ queryKey: ['settings'], queryFn: settingsApi.public });
   const cards = settings ? [
-    ...(settings.location ? [{ icon: 'fas fa-map-marker-alt', title: 'Visit', text: settings.location, href: '' }] : []),
-    ...(settings.contactEmail ? [{ icon: 'fas fa-envelope', title: 'Email', text: settings.contactEmail, href: `mailto:${settings.contactEmail}` }] : []),
-    ...(settings.contactPhone ? [{ icon: 'fas fa-phone-alt', title: 'Call', text: settings.contactPhone, href: `tel:${settings.contactPhone}` }] : []),
+    ...(settings.location ? [{ icon: 'fas fa-map-marker-alt', title: t('contact.visit'), text: settings.location, href: '' }] : []),
+    ...(settings.contactEmail ? [{ icon: 'fas fa-envelope', title: t('contact.email'), text: settings.contactEmail, href: `mailto:${settings.contactEmail}` }] : []),
+    ...(settings.contactPhone ? [{ icon: 'fas fa-phone-alt', title: t('contact.call'), text: settings.contactPhone, href: `tel:${settings.contactPhone}` }] : []),
   ] : [];
   return (
     <>
+      <Seo title={t('contact.eyebrow')} description={t('contact.lead')} />
       <PageHero
-        crumbs={[{ label: 'Contact' }]}
-        eyebrow="Contact us"
-        title="We'd love to hear from you"
-        lead="Questions about a course, a book order, a retreat or personal guidance? Write to us and we will reply within one working day."
+        crumbs={[{ label: t('contact.crumb') }]}
+        eyebrow={t('contact.eyebrow')}
+        title={t('contact.title')}
+        lead={t('contact.lead')}
       />
       <section className="section">
         <div className="container">
@@ -27,7 +31,7 @@ export default function ContactPage() {
               <div className="d-grid gap-3">
                 {isLoading && <div className="text-center py-3"><span className="spinner-border spinner-border-sm" role="status" /></div>}
                 {error && <PageError error={error} />}
-                {!isLoading && cards.length === 0 && !error && <div className="alert alert-info">Contact details have not been configured yet.</div>}
+                {!isLoading && cards.length === 0 && !error && <div className="alert alert-info">{t('contact.none')}</div>}
                 {cards.map((c) => (
                   <div className="card-soft reveal d-flex gap-3 align-items-center" key={c.title}>
                     <span className="icon-badge mb-0">
@@ -50,7 +54,7 @@ export default function ContactPage() {
                     <span className="icon-badge indigo mb-0">
                       <i className="fas fa-clock"></i>
                     </span>
-                    <h3 className="h5 mb-0">Opening hours</h3>
+                    <h3 className="h5 mb-0">{t('contact.hours')}</h3>
                   </div>
                   <ul className="list-unstyled mb-0 small">
                     {settings.workingHours.map((h) => (
@@ -65,8 +69,8 @@ export default function ContactPage() {
             </div>
             <div className="col-lg-7">
               <div className="card-flat reveal">
-                <h2 className="h3 mb-1">Send your message</h2>
-                <p className="text-muted mb-4">All fields except phone and topic are required.</p>
+                <h2 className="h3 mb-1">{t('contact.send')}</h2>
+                <p className="text-muted mb-4">{t('contact.required')}</p>
                 <ContactForm />
               </div>
             </div>
@@ -74,7 +78,7 @@ export default function ContactPage() {
           {settings?.location && <div className="mt-4 reveal">
             <div className="rounded-xl overflow-hidden shadow-soft" style={{ height: 380 }}>
               <iframe
-                title="SANYOD on the map"
+                title={t('contact.map')}
                 src={`https://www.google.com/maps?q=${encodeURIComponent(settings.location)}&output=embed`}
                 style={{ border: 0, width: '100%', height: '100%' }}
                 loading="lazy"

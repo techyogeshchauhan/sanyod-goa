@@ -1,5 +1,6 @@
 import type { FieldValues, Path, UseFormSetError } from 'react-hook-form';
 import { ApiError } from '@/api/client';
+import { say } from '@/i18n/messages';
 
 /**
  * Maps an API error onto the form: field errors go to their inputs, and the returned
@@ -14,5 +15,5 @@ export function applyApiError<T extends FieldValues>(err: unknown, setError: Use
     }
     return err.message;
   }
-  return 'Something went wrong. Please try again.';
+  return say('Something went wrong. Please try again.');
 }

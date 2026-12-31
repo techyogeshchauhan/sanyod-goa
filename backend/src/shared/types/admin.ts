@@ -2,6 +2,7 @@
 import type { AdminRole } from './auth';
 import type {
   Address,
+  Award,
   BookingStatus,
   ConsultationStatus,
   DoctorCategory,
@@ -12,6 +13,9 @@ import type {
   PaymentStatus,
   PreferredTime,
 } from './catalog';
+import type { ArticleKind, TopicKind, TopicSection } from './content';
+import type { CourseType, LessonKind } from './course';
+import type { Translated } from '../utils/i18n';
 
 export interface DashboardStats {
   users: number;
@@ -24,6 +28,19 @@ export interface DashboardStats {
   revenueThisMonth: number;
   revenueTotal: number;
   recentPayments: AdminPayment[];
+}
+
+/** Visitors of one day ("2026-12-31", India). */
+export interface VisitorDay {
+  day: string;
+  visitors: number;
+  /** Of these, here for the first time. */
+  newVisitors: number;
+}
+
+export interface AdminVisits {
+  total: number;
+  days: VisitorDay[];
 }
 
 export interface UserRef {
@@ -42,6 +59,8 @@ export interface AdminPayment {
   amount: number;
   paymentMethod: PaymentMethod;
   upiTransactionId: string;
+  /** UPI ID the customer was asked to pay; empty for older records. */
+  paidToUpiId: string;
   status: PaymentStatus;
   rejectionReason: string | null;
   reviewedBy: string | null;
@@ -67,7 +86,7 @@ export interface AdminOrder {
   createdAt: string;
 }
 
-export interface AdminBook {
+export interface AdminBook extends Translated {
   id: string;
   legacyId: number | null;
   slug: string;
@@ -86,13 +105,54 @@ export interface AdminBook {
   reviewCount: number | null;
   cover: string;
   hasPdf: boolean;
+  awards: Award[];
   isPublished: boolean;
   sortOrder: number;
   sales: number;
   createdAt: string;
 }
 
-export interface AdminCourse {
+export interface AdminTopic extends Translated {
+  id: string;
+  section: TopicSection;
+  kind: TopicKind;
+  parentId: string | null;
+  slug: string;
+  title: string;
+  summary: string;
+  body: string;
+  icon: string;
+  image: string | null;
+  lessonIds: string[];
+  isPublished: boolean;
+  sortOrder: number;
+  articles: number;
+}
+
+/** A course lesson an admin can link to a topic. */
+export interface AdminLesson {
+  id: string;
+  title: string;
+  courseTitle: string;
+}
+
+export interface AdminArticle extends Translated {
+  id: string;
+  kind: ArticleKind;
+  slug: string;
+  title: string;
+  summary: string;
+  body: string;
+  image: string | null;
+  audio: string | null;
+  youtubeId: string;
+  topicIds: string[];
+  isPublished: boolean;
+  sortOrder: number;
+  createdAt: string;
+}
+
+export interface AdminCourse extends Translated {
   id: string;
   legacyId: number | null;
   slug: string;
@@ -103,7 +163,12 @@ export interface AdminCourse {
   discountPercent: number;
   level: string;
   hasCertificate: boolean;
+  type: CourseType;
+  bookIds: string[];
+  topicIds: string[];
   popularRank: number | null;
+  upiId: string;
+  qrImage: string | null;
   videoCount: number;
   isPublished: boolean;
   sortOrder: number;
@@ -111,22 +176,28 @@ export interface AdminCourse {
   createdAt: string;
 }
 
-export interface AdminVideo {
+/** A course lesson. */
+export interface AdminVideo extends Translated {
   id: string;
+  kind: LessonKind;
   title: string;
+  /** Empty unless it is a video. */
   youtubeId: string;
+  body: string;
+  hasPdf: boolean;
   isFree: boolean;
   durationSec: number | null;
   isPublished: boolean;
   sortOrder: number;
 }
 
-export interface AdminDoctor {
+export interface AdminDoctor extends Translated {
   id: string;
   legacyIds: number[];
   slug: string;
   name: string;
-  categories: { category: DoctorCategory; specialisations: string }[];
+  categories: ({ category: DoctorCategory; specialisations: string } & Translated)[];
+  topicIds: string[];
   qualification: string;
   experienceYears: number | null;
   fee: number;
@@ -159,13 +230,16 @@ export interface AdminConsultation {
   createdAt: string;
 }
 
-export interface AdminEvent {
+export interface AdminEvent extends Translated {
   id: string;
   legacyId: number | null;
   slug: string;
   title: string;
   category: EventCategory;
   description: string;
+  details: string;
+  topicIds: string[];
+  joinUrl: string;
   badge: string;
   startDate: string | null;
   dateText: string;
@@ -178,6 +252,8 @@ export interface AdminEvent {
   enrolledCount: number;
   rating: number | null;
   ctaLabel: 'Book Now' | 'Enroll Now';
+  upiId: string;
+  qrImage: string | null;
   isPublished: boolean;
   sortOrder: number;
   bookings: number;
@@ -192,7 +268,10 @@ export interface AdminBooking {
   email: string;
   phone: string;
   amount: number;
+  /** Empty for a free programme. */
   upiTransactionId: string;
+  /** UPI ID the customer was asked to pay; empty for older records. */
+  paidToUpiId: string;
   status: BookingStatus;
   createdAt: string;
 }
@@ -210,7 +289,7 @@ export interface AdminUser {
 
 export interface AdminUserDetail extends AdminUser {
   purchases: AdminPayment[];
-  entitlements: { id: string; itemType: 'book_pdf' | 'course'; itemId: string; itemTitle: string; grantedAt: string }[];
+  entitlements: { id: string; itemType: 'book_pdf' | 'course'; itemId: string; itemTitle: string; grantedAt: string; expiresAt: string | null }[];
   consultations: number;
   bookings: number;
 }
@@ -236,8 +315,9 @@ export interface AdminSubscriber {
 
 export interface AdminSettings {
   upiIdDefault: string;
-  upiIdPdf: string;
-  upiIdHardcopy: string;
+  upiIdBooks: string;
+  /** The separate IDs still in use because no shared books ID has been saved yet; null once it has. */
+  oldBookUpiIds: { pdf: string; hardcopy: string } | null;
   qrImageBooks: string;
   qrImageCourses: string;
   contactEmail: string;
@@ -246,6 +326,7 @@ export interface AdminSettings {
   workingHours: { label: string; value: string }[];
   socialLinks: { facebook: string; twitter: string; instagram: string; linkedin: string };
   adminNotifyEmail: string;
+  visitorsBefore: number;
 }
 
 export interface AdminAccount {

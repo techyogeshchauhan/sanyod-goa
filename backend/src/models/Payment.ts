@@ -24,6 +24,8 @@ const paymentSchema = new Schema(
     /** Method chosen on payment.php (books always use UPI). */
     paymentMethod: { type: String, enum: PAYMENT_METHODS, default: 'upi' },
     upiTransactionId: { type: String, required: true, trim: true },
+    /** UPI ID the customer was asked to pay (empty when only a QR picture was configured). */
+    paidToUpiId: { type: String, trim: true, default: '' },
     /** Private storage key of the payment screenshot (PHP: uploads/<time>_<name>). */
     screenshot: { type: String, required: true },
     /** Unique guard for a user's active purchase of a catalogue item. Cleared on rejection. */

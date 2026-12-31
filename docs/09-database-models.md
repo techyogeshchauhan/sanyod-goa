@@ -165,6 +165,8 @@ export interface StoredFile {
 }
 ```
 
+**Hindi and English texts:** `topics`, `articles`, `books`, `courses`, `courseVideos`, `events`, `doctors` (and each entry of `doctors.categories`) have an optional `i18n: { hi: { title, … }, en: { title, … } }`. The plain fields always hold a text (English, else Hindi). See `shared/utils/i18n.ts`, `models/i18n.ts` and [D-33](14-open-questions-and-decisions.md#3-decisions-log).
+
 ### B.4 Collections
 
 #### `users`
@@ -178,9 +180,12 @@ export interface StoredFile {
 | `passwordHash` | string | bcrypt; `select: false` |
 | `passwordResetTokenHash` | string | sha256 of the token; `select: false` |
 | `passwordResetExpires` | Date | now + 1 h |
+| `emailConfirmed` | boolean | `false` until the link sent at sign-up is used; missing on older accounts, which count as confirmed |
+| `emailTokenHash`, `emailTokenExpires`, `emailTokenSentAt` | string, Date, Date | sha256 of the token, now + 24 h, time of the last email; `select: false` |
 | `legacyPasswordHash`, `legacyAlgo` | string | only for migrated non-bcrypt hashes; removed after the first login ([05 § B.5](05-authentication.md#b5-migrating-existing-passwords)) |
 | `isActive` | boolean | default `true` |
 | `lastLoginAt` | Date | |
+| `lang` | `hi` / `en` | language of the last login, purchase, booking or consultation; used for later emails. Missing = English |
 | `createdAt` / `updatedAt` | Date | |
 
 Indexes: `{ email: 1 }` unique, `{ legacyId: 1 }` unique sparse.
@@ -212,6 +217,7 @@ Indexes: `{ email: 1 }` unique, `{ legacyId: 1 }` unique sparse.
 | `cover` | StoredFile | public image |
 | `pdf` | StoredFile | **private** |
 | `hardcopyAvailable` | boolean | default `true` |
+| `awards` | [{ name, year, i18n }] | prizes the book has won; shown on the book and on courses based on it |
 | `isPublished` | boolean | default `true` |
 | `sortOrder` | number | |
 
@@ -228,24 +234,55 @@ Indexes: `{ email: 1 }` unique, `{ legacyId: 1 }` unique sparse.
 | `discountPercent` | number | default 40; original price = `floor(price / (1 - discount/100))` |
 | `level` | string | default "All Levels" |
 | `hasCertificate` | boolean | default `true` |
-| `accessType` | `'lifetime'` | display "Lifetime Access" |
+| `type` | `'video' \| 'book' \| 'content'` | kind of course, for the filter on `/courses`; default `video` |
+| `books` | ObjectId[] → books | books the course is based on, in display order |
 | `isNewArrival` / `isPopular` | boolean | drive the home page "🎨 New Arrivals" / "🔥 Most Popular" lists (🔎 selection rule ❓) |
 | `isPublished`, `sortOrder` | | |
-| `videoCount` | number | denormalised count of published videos |
+| `videoCount` | number | denormalised count of published lessons of every kind; 0 = not on sale |
+| `upiId`, `qrImage` | string | optional: the item's own UPI ID and QR picture; empty = site default ([D-31](14-open-questions-and-decisions.md#3-decisions-log)) |
 
-#### `courseVideos`
+#### `courseVideos` (lessons)
 
 | Field | Type | Rules |
 | --- | --- | --- |
 | `course` | ObjectId → courses | required, indexed |
+| `kind` | `'video' \| 'text' \| 'pdf'` | default `video` |
 | `title` | string | required |
-| `youtubeId` | string | store the ID (e.g. `Aye-26h2v4s`); build the embed URL on the client |
+| `youtubeId` | string | videos only (required there); store the ID (e.g. `Aye-26h2v4s`); build the embed URL on the client |
+| `body` | string | text lessons only, with simple formatting; never part of a list |
+| `pdf` | StoredFile | PDF lessons only; **private**, `select: false` |
 | `isFree` | boolean | default `false` |
 | `sortOrder` | number | shown as "1.", "2.", … |
 | `durationSec` | number | optional |
 | `isPublished` | boolean | |
 
 Index: `{ course: 1, sortOrder: 1 }`.
+
+#### `topics` (Darshan and Health, [D-34](14-open-questions-and-decisions.md#3-decisions-log))
+
+| Field | Type | Rules |
+| --- | --- | --- |
+| `section` | `'darshan' \| 'health'` | required |
+| `kind` | `'topic' \| 'series' \| 'teacher'` | default `topic` |
+| `parent` | ObjectId → topics \| null | a top-level topic of the same section (two levels only) |
+| `slug` | string | unique in both sections; `doctors` is refused (`/health/doctors/…`) |
+| `title`, `summary`, `body` | string | `body` has simple formatting |
+| `icon`, `image` | string | the icon (one of `TOPIC_ICONS`) is shown when there is no picture |
+| `lessons` | ObjectId[] → courseVideos | only titles are public |
+| `isPublished`, `sortOrder` | | drafts by default |
+
+`courses.topics` (ObjectId[] → topics) puts a course on topic pages.
+
+#### `articles`
+
+| Field | Type | Rules |
+| --- | --- | --- |
+| `kind` | `'article' \| 'video' \| 'audio'` | |
+| `topics` | ObjectId[] → topics | at least one |
+| `slug`, `title`, `summary`, `body` | string | `slug` is unique |
+| `youtubeId` | string | videos only; everyone can watch it. Paid videos belong in `courseVideos` |
+| `audio`, `image` | string | public storage keys |
+| `isPublished`, `sortOrder` | | drafts by default |
 
 #### `payments`
 
@@ -256,6 +293,7 @@ Index: `{ course: 1, sortOrder: 1 }`.
 | `item` | ObjectId | ref by `itemType` (Book / Course / Event) |
 | `amount` | Money | **calculated on the server** from the item |
 | `upiTransactionId` | string | required, trimmed; unique per `itemType` (prevents duplicate claims) |
+| `paidToUpiId` | string | the UPI ID the customer was asked to pay ([D-31](14-open-questions-and-decisions.md#3-decisions-log)); also on `eventBookings` |
 | `screenshot` | StoredFile | **private**; jpg/png/webp/gif, ≤ 5 MB |
 | `status` | PaymentStatus | default `pending` |
 | `reviewedBy` | ObjectId → admins | |
@@ -289,7 +327,7 @@ Indexes: `{ user: 1, itemType: 1, item: 1, createdAt: -1 }`, `{ status: 1, creat
 | `item` | ObjectId | Book or Course |
 | `payment` | ObjectId | the approved payment that granted it |
 | `grantedAt` | Date | |
-| `expiresAt` | Date \| null | null = lifetime (the home page says "1 Year Access" while course pages say "Lifetime Access": **decision needed**) |
+| `expiresAt` | Date \| null | courses: the end of the same date one year after the approval (`courseAccessEnd`, Q5); null = no end date (book PDFs, purchases imported from the old site) |
 
 Unique index `{ user: 1, itemType: 1, item: 1 }`. Created when an admin approves a payment. An approved **hard-copy** purchase also grants `book_pdf` access (the current code treats either as purchased: 🔎 confirm).
 
@@ -305,6 +343,7 @@ Unique index `{ user: 1, itemType: 1, item: 1 }`. Created when an admin approves
 | `qualification` | string | BNYS, BHMS, Traditional Vaidya … |
 | `experienceYears` | number | |
 | `fee` | Money | ₹299 / ₹499 |
+| `topics` | ObjectId[] → topics | Health topics whose pages show the doctor |
 | `bio` | string | |
 | `photo` | StoredFile | public |
 | `cv` | StoredFile | downloadable |
@@ -337,15 +376,19 @@ Unique index `{ user: 1, itemType: 1, item: 1 }`. Created when an admin approves
 | `legacyId`, `slug` | | |
 | `title` | string | |
 | `category` | EventCategory | tab: Retreat Programs / Seminars & Workshops / Online Classes |
-| `description` | string | |
+| `description` | string | short, for the card |
+| `details` | string | full description with simple formatting, for `/programs/:slug` |
+| `topics` | ObjectId[] → topics | Darshan and Health topics whose pages show the programme |
+| `joinUrl` | string | private joining link; `select: false`, only sent with a confirmed booking |
 | `startDate`, `endDate` | Date | optional for "Online - Anytime" |
 | `dateText`, `timeText` | string | display text as on the current UI ("October 15, 2026", "9:00 AM - 5:00 PM", "Flexible") |
 | `location` | string | |
-| `price` | Money | |
+| `price` | Money | 0 = free, booked without payment |
 | `image` | StoredFile | |
-| `capacity` | number | optional |
+| `capacity` | number | optional number of seats; pending and confirmed bookings count |
 | `ctaLabel` | `'Book Now' \| 'Enroll Now'` | |
 | `isPublished`, `sortOrder` | | |
+| `upiId`, `qrImage` | string | optional: the item's own UPI ID and QR picture; empty = site default ([D-31](14-open-questions-and-decisions.md#3-decisions-log)) |
 
 #### `eventBookings`
 
@@ -354,7 +397,8 @@ Unique index `{ user: 1, itemType: 1, item: 1 }`. Created when an admin approves
 | `event` | ObjectId | |
 | `user` | ObjectId | |
 | `name`, `email`, `phone` | string | phone 10 digits |
-| `payment` | ObjectId → payments | itemType `event` |
+| `amount` | Money | copied from the programme |
+| `upiTransactionId` | string | missing on bookings of free programmes; unique among pending and confirmed bookings |
 | `status` | `'pending' \| 'confirmed' \| 'cancelled'` | |
 
 #### Other collections (new features, settings, sessions, audit)
@@ -364,8 +408,9 @@ Unique index `{ user: 1, itemType: 1, item: 1 }`. Created when an admin approves
 | `contactMessages` | name, email, phone, project, subject, message, status (`new`/`read`/`replied`) |
 | `guidanceRequests` | name, email, preferredMentor (`swami` \| `priya` \| `rajan` \| `any`, the live option values), goals (text, optional), plan (optional, if wired to the session plans), status |
 | `newsletterSubscribers` | email (unique), subscribedAt, isActive |
+| `visitDays` | `_id` (the day in India, `2026-12-31`), visitors (browsers seen that day), newVisitors (those never seen before). The sum of `newVisitors` is the public number ([D-38](14-open-questions-and-decisions.md#3-decisions-log)) |
 | `auditLogs` | actor (admin id), action, entity, entityId, before/after (diff), ip, at |
-| `settings` | single document `{ key: "site" }`: phone, email, address, workingHours[], socialLinks{}, upi { defaultId, hardcopyId, qrImage }, hardcopySurcharge, courseDiscountDefault |
+| `settings` | single document `{ key: "site" }`: phone, email, address, workingHours[], socialLinks{}, `visitorsBefore` (visitors before the counter started), `upiIdBooks`, `upiIdDefault`, `qrImageBooks`, `qrImageCourses` (`upiIdPdf` and `upiIdHardcopy` are used only until `upiIdBooks` is saved), hardcopySurcharge, courseDiscountDefault |
 | `sessions` | managed by `connect-mongo` (TTL index on `expires`); user and admin sessions |
 
 ### B.5 Example Mongoose model (pattern for all models)

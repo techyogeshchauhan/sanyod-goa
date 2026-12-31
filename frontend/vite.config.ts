@@ -2,6 +2,7 @@
 import { fileURLToPath, URL } from 'node:url';
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite';
+import { SITE_HEADERS } from '../backend/src/shared/siteHeaders';
 
 const src = fileURLToPath(new URL('./src', import.meta.url));
 const shared = fileURLToPath(new URL('../backend/src/shared', import.meta.url));
@@ -26,8 +27,11 @@ export default defineConfig({
       '^/[^?]*\\.php(\\?.*)?$': { target: API_TARGET, changeOrigin: false },
     },
   },
+  // The built site, with the same headers as in production.
+  preview: { headers: SITE_HEADERS },
   build: {
-    sourcemap: true,
+    // Source maps would publish the site's source code.
+    sourcemap: false,
   },
   test: {
     environment: 'jsdom',

@@ -1,89 +1,46 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test } from '@playwright/test';
+import { HOME, login, logout, newCustomer, openAccountMenu, register, uniqueEmail } from './helpers';
 
-const unique = () => `e2e-${Date.now()}-${Math.floor(Math.random() * 1e6)}@example.com`;
-
-async function openMenuIfCollapsed(page: Page) {
-  const toggler = page.locator('.navbar-toggler');
-  if (await toggler.isVisible()) {
-    await toggler.click();
-    await expect(page.locator('#navbarCollapse')).toHaveClass(/show/);
-  }
-}
-
-test('register → navbar shows the user → logout → login again', async ({ page }) => {
-  const email = unique();
+test('register → sign in → navbar shows the user → logout → login again', async ({ page }) => {
   await page.goto('/register');
-  await expect(page.locator('.register-card .card-header')).toHaveText('User Registration');
-  await page.fill('#name', 'E2E Seeker');
-  await page.fill('#email', email);
-  await page.fill('#password', 'secret123');
-  await page.click('button:has-text("Register")');
+  await expect(page.locator('.register-card .auth-title')).toHaveText('Create your account');
+  const email = await newCustomer(page, 'E2E Seeker');
+  await openAccountMenu(page);
+  await expect(page.locator('.user-menu-name')).toHaveText('E2E Seeker');
+  await expect(page.locator('.navbar a[href$="/my-books"]')).toBeVisible();
 
-  await expect(page).toHaveURL(/\/$/);
-  await openMenuIfCollapsed(page);
-  await expect(page.locator('.navbar')).toContainText('E2E Seeker');
-  await expect(page.locator('.navbar a[href="/my-books"]')).toBeVisible();
-
-  await page.getByRole('button', { name: 'Logout' }).click();
-  await expect(page).toHaveURL(/\/login$/);
-  await openMenuIfCollapsed(page);
-  await expect(page.locator('.navbar a[href="/login"]')).toBeVisible();
-
-  await page.fill('#email', email);
-  await page.fill('#password', 'wrong-pass');
-  await page.click('button:has-text("Login")');
+  await page.reload();
+  await logout(page);
+  await login(page, email, 'wrong-pass');
   await expect(page.locator('.login-card .alert-danger')).toHaveText('Invalid email or password');
-
-  await page.fill('#password', 'secret123');
-  await page.click('button:has-text("Login")');
-  await expect(page).toHaveURL(/\/$/);
+  await login(page, email);
+  await expect(page).toHaveURL(HOME);
 });
 
 test('protected page redirects to login and returns after login', async ({ page }) => {
-  const email = unique();
-  // Create the account through the API first.
-  await page.goto('/register');
-  await page.fill('#name', 'Return Tester');
-  await page.fill('#email', email);
-  await page.fill('#password', 'secret123');
-  await page.click('button:has-text("Register")');
-  await expect(page).toHaveURL(/\/$/);
-  await openMenuIfCollapsed(page);
-  await page.getByRole('button', { name: 'Logout' }).click();
-  await expect(page).toHaveURL(/\/login$/);
-
+  const email = await newCustomer(page, 'Return Tester');
+  await logout(page);
   await page.goto('/my-books');
   await expect(page).toHaveURL(/\/login$/);
-  await page.fill('#email', email);
-  await page.fill('#password', 'secret123');
-  await page.click('button:has-text("Login")');
+  await login(page, email);
   await expect(page).toHaveURL(/\/my-books$/);
 });
 
-test('duplicate email shows the server message under the field', async ({ page }) => {
-  const email = unique();
-  await page.goto('/register');
-  await page.fill('#name', 'First');
-  await page.fill('#email', email);
-  await page.fill('#password', 'secret123');
-  await page.click('button:has-text("Register")');
-  await expect(page).toHaveURL(/\/$/);
-  await openMenuIfCollapsed(page);
-  await page.getByRole('button', { name: 'Logout' }).click();
-
-  await page.goto('/register');
-  await page.fill('#name', 'Second');
-  await page.fill('#email', email);
-  await page.fill('#password', 'secret123');
-  await page.click('button:has-text("Register")');
-  await expect(page.locator('.register-card .alert-danger')).toHaveText('This email is already registered');
-  await expect(page.locator('.invalid-feedback')).toHaveText('This email is already registered');
+test('registering twice gives the same answer and keeps the first password', async ({ page }) => {
+  const email = uniqueEmail();
+  await register(page, email, 'First');
+  await register(page, email, 'Second');
+  await page.goto('/login');
+  await login(page, email);
+  await expect(page).toHaveURL(HOME);
+  await openAccountMenu(page);
+  await expect(page.locator('.user-menu-name')).toHaveText('First');
 });
 
 test('forgot password confirms without revealing whether the email exists', async ({ page }) => {
   await page.goto('/forgot-password');
   await page.fill('#email', 'nobody-here@example.com');
-  await page.click('button:has-text("Generate Reset Link")');
+  await page.click('button:has-text("Send reset link")');
   await expect(page.locator('.forget-card .alert-success')).toContainText('Check Your Email');
 });
 

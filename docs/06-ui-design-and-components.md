@@ -181,6 +181,7 @@ Font Awesome 5.15.4 (`fas`/`fab`), plus FA 6.0.0 on Health and 6.4.0 on Doctor p
 | --- | --- | --- | --- |
 | `Layout` | `bodyClass`, `pageClass` | All | header.php + footer.php |
 | `TopBar`, `NavBar`, `Footer`, `CopyrightBar`, `BackToTop` | auth state | All | header/footer |
+| `VisitorLine`, `VisitorBand` | visitor counter | All (footer), Home | new ([D-38](14-open-questions-and-decisions.md#3-decisions-log)); the number counts up, except with reduced motion |
 | `HeroSection` | `theme` = `vibrant` \| `divine` \| `library` \| `satsang` \| `guidance` \| `peace`; title, subtitle, buttons, stats | index, ind_know, lab, counity, presonal, Peace | `.hero-vibrant`, `.hero-divine`, `.library-hero`, `.satsang-hero`, `.guidance-hero`, `.hero` |
 | `SectionTitle` | text + highlighted span, theme | Most pages | `<h2>Why <span>SANYOD?</span></h2>` |
 | `IconFeatureCard` | icon, title, text, colour | index (Why SANYOD, Why Study), ind_know, lab, counity, presonal | `.category-card-vibrant`, etc. |
@@ -197,8 +198,9 @@ Font Awesome 5.15.4 (`fas`/`fab`), plus FA 6.0.0 on Health and 6.4.0 on Doctor p
 | `CourseCard` | image, title, short desc, price, discount, video count, purchased, logged-in | courses | `.subject-card`, `.price-section`, `.action-buttons` |
 | `CourseDetail` | course, purchased, logged-in | course_details | `.course-image-section`, `.course-detail-section` |
 | `PriceBlock` | current, original, discount % | course_details, courses | `.current-price`, `.original-price`, `.discount-badge` |
-| `VideoPlaylistModal` | course, videos, canAccess | courses, course_details | `#playlistModal`, `#mainVideoPlayer`, `#videoPlaylist` |
-| `VideoListItem` | n, title, free/paid, locked | playlist, course content | `.video-item.paid`, `.locked-badge` |
+| `PlaylistModal` + `LessonView` (video, text or PDF) | course, lessons, canAccess | courses, course_details | `#playlistModal`, `#mainVideoPlayer`, `#videoPlaylist` |
+| `LessonRow` | n, title, kind, length, free/paid, locked | playlist, course content | `.video-row.open`, `.locked`, `.current` |
+| `AwardChips` | awards of a book | books, book page, course based on the book | `.award-chips` |
 | `DoctorCategoryTabs` | categories | health | `.category-tab`, `.category-content` |
 | `DoctorCard` | photo, name, specialisations, qualification, experience, fee | health | `.doctor-card`, `.btn-detail` (whole card clickable) |
 | `DoctorProfile` | doctor | doctor_detail | rating, Verified, Available Today, category, qualification, experience, fee, bio |
@@ -207,7 +209,8 @@ Font Awesome 5.15.4 (`fas`/`fab`), plus FA 6.0.0 on Health and 6.4.0 on Doctor p
 | `ShippingAddressForm` | Address | books_details | `#hardbook-address`, `#address-form` |
 | `OrderSummary` | item, type, amount | books_details | |
 | `UpiPaymentPanel` | amount, upiId, qr, onSubmit | books_details, payment, programes | `.payment-section`, `.qr-container`, copy UPI button, transaction ID, screenshot |
-| `EventTabs` + `EventCard` + `BookingModal` | events by category | programes | `.content-section`, `#bookingModal`, `.upi-section` |
+| `EventGrid`, `BookingPanel` | programmes; one programme with its booking | programes, health, topics | `.btn-booking`, `#bookingForm`, `.booking-status` |
+| `MedicalNote` | — | every health page | `.medical-note` |
 | `AuthCard` | theme login/register/forgot/reset | auth pages | `.login-card`, `.register-card`, `.forget-card`, `.reset-card` |
 | `PasswordStrengthMeter` + requirements list | | reset_password | `.password-meter`, `.requirement-list` |
 | `FlashAlert` | success/error, dismissible | books_details, auth | Bootstrap `.alert` |
@@ -225,7 +228,8 @@ Font Awesome 5.15.4 (`fas`/`fab`), plus FA 6.0.0 on Health and 6.4.0 on Doctor p
 | Legacy URL | New route (proposal) | Access | React page | UI source |
 | --- | --- | --- | --- | --- |
 | `/index.php` | `/` | Public | `HomePage` | Live (local has a duplicate header) |
-| `/programes.php` | `/programs` | **User** | `ProgramsPage` | Local saved copy (live needs login) |
+| `/programes.php` | `/programs` | Public | `ProgramsPage` | Local saved copy (live needs login) |
+| — (new) | `/programs/:slug` | Public | `ProgramPage` | [D-35](14-open-questions-and-decisions.md#3-decisions-log) |
 | `/Personality_Test.php` | `/personality-test` | Public | `PersonalityTestPage` | Live = local |
 | `/books.php` | `/books` | Public | `BooksPage` | Live = local |
 | `/books_details.php?books=:id` | `/books/:slug` | **User** | `BookDetailPage` | Local saved copy (book 26) |
@@ -239,6 +243,9 @@ Font Awesome 5.15.4 (`fas`/`fab`), plus FA 6.0.0 on Health and 6.4.0 on Doctor p
 | `/my_courses.php` | `/my-courses` | **User** | `MyCoursesPage` | ❓ (live shows a warning): design new |
 | `/health.php` | `/health` | Public | `HealthPage` | Live |
 | `/doctor_detail.php?doctor_id=:id` | `/health/doctors/:slug` | **User** | `DoctorDetailPage` | Local saved copy (doctor 11) |
+| — (new) | `/darshan` | Public | `DarshanPage` | [D-34](14-open-questions-and-decisions.md#3-decisions-log) |
+| — (new) | `/darshan/:topic`, `/health/:topic` | Public | `TopicPage` | D-34 |
+| — (new) | `/darshan/:topic/:article`, `/health/:topic/:article` | Public | `ArticlePage` | D-34 |
 | `/ind_know.php` | `/spirituality/indian-knowledge` | Public | `IndianKnowledgePage` | Live = local |
 | `/lab.php` | `/spirituality/library` | Public | `SpiritualLibraryPage` | Live = local |
 | `/counity.php` | `/spirituality/community` | Public | `CommunityPage` | Live = local |
@@ -280,7 +287,9 @@ Section lists follow the live order. CSS and JS line numbers refer to the local 
 
 Behaviour: `createColorParticles()`, `createTypingAnimation()`/`type()`, IntersectionObserver reveal (cards start `opacity:0; translateY(30px)` and animate in over 0.6 s), hover effects.
 
-### 6.2 Programmes (`programes.php`, CSS 21–450, JS 1511) (login required; local copy)
+### 6.2 Programmes (`programes.php`, CSS 21–450, JS 1511) (login required on live; local copy)
+
+> Since [D-35](14-open-questions-and-decisions.md#3-decisions-log) the list is public and booking happens on the programme's own page (`/programs/:slug`) instead of a modal. The rest of this section describes the live site.
 
 - Category tabs switching `.content-section` panels: `#retreat` "Retreat Programs", `#seminar` "Seminars & Workshops", `#online` "Online Classes".
 - Event card: image, H5 title, date, time, location, price, button "Book Now" (retreat/seminar) or "Enroll Now" (online), with `data-event-*` attributes.
@@ -294,7 +303,7 @@ Behaviour: `createColorParticles()`, `createTypingAnimation()`/`type()`, Interse
 
 ### 6.4 Personality Test (`Personality_Test.php`, CSS 8–774, JS 880)
 
-- Top controls: language buttons **हिंदी / English**; test type buttons **Physical Test / Emotions Test / Karma Situation**.
+- Top controls (the live page also had language buttons; the test now follows the site, [D-39](14-open-questions-and-decisions.md#3-decisions-log)): test type buttons **Physical Test / Emotions Test / Karma Situation**.
 - Header image + description change per test (`updateHeaderImage`, `updateTestContent`; Unsplash images).
 - Quiz card (`#quizForm`): progress bar, "Question X of N", question text, 3 option tiles (one per dosha/guna), buttons **पिछला** (Previous), **अगला** (Next), **परिणाम देखें** (See result).
 - Result (`आपका परिणाम`): dominant type + description; for Emotions, three `.guna-score` boxes (Sattva green / Rajas orange / Tamas red) with values; **"आपके लिए सुझाव"** (suggestions) list.

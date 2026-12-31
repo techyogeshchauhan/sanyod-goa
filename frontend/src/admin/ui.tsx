@@ -146,13 +146,14 @@ export function QueryError({ error, onRetry }: { error: unknown; onRetry?: () =>
 
 export const errorMessage = (err: unknown) => (err instanceof ApiError ? err.message : 'Something went wrong. Please try again.');
 
+// titleText, not title: SweetAlert2 writes `title` as HTML, and messages can contain text typed by customers.
 export function toast(message: string, icon: 'success' | 'error' = 'success') {
-  void Swal.fire({ toast: true, position: 'top-end', icon, title: message, showConfirmButton: false, timer: 2500, timerProgressBar: true });
+  void Swal.fire({ toast: true, position: 'top-end', icon, titleText: message, showConfirmButton: false, timer: 2500, timerProgressBar: true });
 }
 
 export async function confirmAction(title: string, text: string, confirmText = 'Yes', danger = false): Promise<boolean> {
   const r = await Swal.fire({
-    title,
+    titleText: title,
     text,
     icon: danger ? 'warning' : 'question',
     showCancelButton: true,

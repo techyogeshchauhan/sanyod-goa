@@ -4,12 +4,14 @@ import { formLimiter } from '../../middleware/rateLimit';
 import { validate } from '../../middleware/validate';
 import { Consultation } from '../../models/Consultation';
 import { Doctor } from '../../models/Doctor';
+import { i18nOf } from '../../models/i18n';
 import { PREFERRED_TIME_LABELS } from '../../shared/constants';
 import { consultationSchema, type ConsultationInput } from '../../shared/schemas/purchases';
 import type { ConsultationSummary } from '../../shared/types/catalog';
-import { sendMail } from '../../services/email/mailer';
+import { sendMailInBackground } from '../../services/email/mailer';
 import { adminNotificationEmail } from '../../services/email/templates/adminNotification';
 import { consultationReceivedEmail } from '../../services/email/templates/orders';
+import { langOf, rememberLang, textIn } from '../../services/language';
 import { browserCache, cached } from '../../services/cache';
 import { adminNotifyAddress } from '../../services/purchases';
 import { sendPrivateFile } from '../../services/storage';
@@ -83,16 +85,19 @@ consultationsRouter.post(
       additionalNotes: input.additionalNotes,
       consentAccepted: true,
     });
-    await sendMail(
+    const lang = langOf(req);
+    rememberLang(user.id, lang);
+    sendMailInBackground(
       consultationReceivedEmail({
-        to: input.patientEmail,
+        to: user.email, // not the typed address: anyone could have emails sent to a stranger
         name: input.patientName,
-        doctorName: doctor.name,
+        lang,
+        doctorName: textIn(doctor, 'name', lang),
         date: input.appointmentDate,
-        time: PREFERRED_TIME_LABELS[input.preferredTime],
+        time: input.preferredTime,
       }),
     );
-    await sendMail(
+    sendMailInBackground(
       adminNotificationEmail(await adminNotifyAddress(), `New consultation request - Dr. ${doctor.name}`, {
         Patient: `${input.patientName} (${input.patientEmail}, ${input.patientPhone})`,
         Age: String(input.patientAge),
@@ -116,10 +121,11 @@ consultationsRouter.get(
   '/',
   requireUser,
   asyncHandler(async (req, res) => {
-    const list = await Consultation.find({ user: sessionUser(req).id }).sort({ createdAt: -1 }).populate('doctor', 'name');
+    const list = await Consultation.find({ user: sessionUser(req).id }).sort({ createdAt: -1 }).populate('doctor', 'name i18n');
     const data: ConsultationSummary[] = list.map((c) => ({
       id: String(c._id),
       doctorName: (c.doctor as unknown as { name?: string } | null)?.name ?? '',
+      ...i18nOf(c.doctor as unknown as { i18n?: unknown } | null, { name: 'doctorName' }),
       medicalIssue: c.medicalIssue,
       appointmentDate: c.appointmentDate.toISOString(),
       preferredTime: c.preferredTime ?? 'any',

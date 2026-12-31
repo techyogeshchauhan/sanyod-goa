@@ -15,6 +15,8 @@ The API that replaces the PHP form handlers. Base path: `/api`. JSON in and out,
 
 - Success: `200 { data }` or `201 { data }`. Lists: `{ data: T[], page, pageSize, total }`.
 - Error: `{ error: { code: string, message: string, fields?: Record<string, string> } }` with 400 (validation), 401 (not logged in), 403 (forbidden / not entitled), 404, 409 (conflict, e.g. email exists / duplicate UPI ID), 413 (file too large), 429 (rate limit), 500.
+- Books, courses, videos, programmes and doctors carry an optional `i18n` with both languages next to their plain fields; the client shows the current one. Admin forms send `i18n` as a JSON string; a form without it removes the translations.
+- `Accept-Language: hi` or `en` (sent by the website) sets the language of the emails to the customer. Messages in answers are always in English; the website translates them ([07 § 4.1](07-frontend-architecture.md#41-languages)).
 - Money is in **paise** (integer); the client formats it as `₹1,234.00`.
 - IDs are Mongo ObjectIds; `legacyId` is included where useful for redirects.
 
@@ -25,8 +27,8 @@ The API that replaces the PHP form handlers. Base path: `/api`. JSON in and out,
 | Method | Path | Auth | Body | Response | Replaces |
 | --- | --- | --- | --- | --- | --- |
 | GET | `/auth/csrf` | Public | — | `{ csrfToken }` (send as `X-CSRF-Token` on writes) | — |
-| POST | `/auth/register` | Guest | `{ name, email, password }` | `201 { user }` + session cookie (auto-login) | `register.php` |
-| POST | `/auth/login` | Guest | `{ email, password }` | `{ user }` + session cookie (`sanyod.sid`) | `login.php` |
+| POST | `/auth/register` | Guest | `{ name, email, password }` | `200 { message }`, the same for new and known addresses; no session. Sends the confirmation link ([05 § B.3](05-authentication.md#register)) | `register.php` |
+| POST | `/auth/login` | Guest | `{ email, password, confirmToken? }` | `{ user }` + session cookie (`sanyod.sid`); `403 EMAIL_NOT_CONFIRMED`, `503 EMAIL_UNAVAILABLE` | `login.php` |
 | POST | `/auth/logout` | User | — | `204` | `logout.php` |
 | GET | `/auth/me` | Public | — | `{ user \| null }` | header session check |
 | POST | `/auth/forgot-password` | Guest | `{ email }` | `200 { message }` (**always the same**) + email with link | `forget.php` |
@@ -40,6 +42,7 @@ Validation: `name` 2–100; `email` valid; `password` ≥ 6 (UI rule); `confirmP
 | Method | Path | Auth | Response | Notes |
 | --- | --- | --- | --- | --- |
 | GET | `/books` | Public | `[{ id, legacyId, slug, title, cover }]` | Published, sorted |
+| GET | `/books/filters` | Public | `{ categories, languages }`, each `[{ value, label, count, i18n? }]` | Spiritual Library. `value` goes into `?category=` / `?language=`; the label exists in both languages. `?q=` on `/books` searches the texts of both languages |
 | GET | `/books/:slug` | User | `{ id, slug, title, author, description, pages, publishedYear, rating, reviewCount, cover, pricePdf, priceHardcopy, hardcopyAvailable }` | Live requires login |
 | GET | `/books/:id/purchase-status` | User | `{ pdf: 'not_purchased'\|'pending'\|'approved'\|'rejected', hardcopy: …, order?: { orderNumber, status } }` | Latest payment per type |
 
@@ -75,13 +78,23 @@ Server rules:
 | GET | `/orders` | User | `[{ orderNumber, book: {title, cover}, amount, status, shippingAddress, createdAt, statusHistory }]` |
 | GET | `/orders/:orderNumber` | Owner | single order |
 
-## 6. Courses and videos
+## 6. Courses and lessons
 
 | Method | Path | Auth | Response | Notes |
 | --- | --- | --- | --- | --- |
 | GET | `/courses` | Public | `[{ id, legacyId, slug, title, shortDescription, image, price, discountPercent, originalPrice, videoCount, isPurchased?, isNewArrival, isPopular }]` | `?home=1` returns `{ newArrivals, popular }`; `isPurchased` only when logged in |
-| GET | `/courses/:slug` | Public | full course + `whatYouGet` list | |
-| GET | `/courses/:id/videos` | Public | `[{ id, order, title, isFree, canAccess, youtubeId? }]` | **`youtubeId` only when `isFree` or the user is entitled** (fixes the leak) |
+| GET | `/courses/:slug` | Public | `{ course (with type), books (with awards), payTo, purchase }` | `purchase` only for a logged-in user |
+| GET | `/courses/:slug/videos` | Public | `[{ id, order, kind, title, isFree, durationSec, canAccess, youtubeId? }]` | All lessons. **`youtubeId` only when `isFree` or the user is entitled** (fixes the leak); texts and PDFs are never in the list |
+| GET | `/courses/:slug/lessons/:id` | User | `{ id, title, body }` | A text lesson, for an entitled user or when it is free; else 403 `NOT_PURCHASED` |
+| GET | `/courses/:slug/lessons/:id/pdf` | User | the PDF | Same rule. `?download=1` saves it as a file |
+
+## 6a. Darshan and Health topics
+
+| Method | Path | Auth | Response |
+| --- | --- | --- | --- |
+| GET | `/topics/:section` | Public | published topics of `darshan` or `health` in menu order: `[{ slug, kind, title, summary, icon, image, parentSlug, articleCount }]` |
+| GET | `/topics/:section/:slug` | Public | `{ topic (with body), parent, children, articles, lessons, courses, events, doctors }`. `lessons` never contain a `youtubeId`; `events` are those that can still be booked |
+| GET | `/topics/:section/:slug/:article` | Public | `{ article (with body, youtubeId, audio), topic, previous, next }` |
 
 ## 7. Doctors and consultations
 
@@ -99,10 +112,10 @@ Validation: phone `^[0-9]{10}$`; age 1–120; `appointmentDate` ≥ today (Asia/
 
 | Method | Path | Auth | Response |
 | --- | --- | --- | --- |
-| GET | `/events` | User (live requires login) | `{ retreat: Event[], seminar: Event[], online: Event[] }` |
-| GET | `/events/:slug` | User | event |
-| — | booking | User | via `POST /payments` with `itemType=event` + `eventBooking` |
-| GET | `/event-bookings` | User | own bookings |
+| GET | `/events` | Public | programmes that can still be booked, by category and order; no UPI IDs |
+| GET | `/events/:slug` | Public | `{ event (with details, topics), payTo, state: 'open' \| 'full' \| 'closed', booking }`. `booking` is the viewer's own: `{ status, createdAt, joinUrl }`, with `joinUrl` only when confirmed. Past programmes keep their page |
+| POST | `/event-bookings` | User | `{ eventSlug, name, email, phone, upiTransactionId? }` → `201 { id, status, message }`. With a price: 400 without `upiTransactionId`, saved as `pending`. Free: `confirmed` at once; 409 `ALREADY_BOOKED` or `EVENT_FULL`. 409 `EVENT_PASSED` after the start day |
+| GET | `/event-bookings` | User | own bookings, with `joinUrl` when confirmed |
 
 ## 9. Forms (new: currently nothing is saved)
 
@@ -118,7 +131,9 @@ All three: rate-limited, spam check (honeypot field / Turnstile), admin email no
 
 | Method | Path | Auth | Response |
 | --- | --- | --- | --- |
-| GET | `/settings/public` | Public | `{ phone, email, address, workingHours, socialLinks, upi: { default, hardcopy, qrImage } }` |
+| GET | `/settings/public` | Public | `{ phone, email, address, workingHours, socialLinks }`. No UPI IDs: each book, course and programme returns its own `payTo: { upiId, qrImage }` (books: `payTo.pdf` and `payTo.hardcopy`) |
+| GET | `/visits` | Public | `{ total, since }`: visitors so far; `since` is the first day counted, or null if a starting figure is set ([D-38](14-open-questions-and-decisions.md#3-decisions-log)) |
+| POST | `/visits` | Public | Same answer. Counts this browser if its cookie `sanyod.visit` has no date or an earlier day's. Bots get the number without being counted. Limit: 100 new visits per hour and IP address |
 
 ---
 
@@ -128,18 +143,21 @@ All three: rate-limited, spam check (honeypot field / Turnstile), admin email no
 | --- | --- |
 | Auth | `POST /admin/auth/login { username, password, remember }` · `POST /admin/auth/logout` · `GET /admin/auth/me` |
 | Dashboard | `GET /admin/dashboard` → counts (users, pending payments by type, orders by status, consultations, bookings, revenue this month) |
+| Visitors | `GET /admin/visits?days=30` (7 to 366) → `{ total, days: [{ day, visitors, newVisitors }] }`, oldest day first, days without visitors included |
 | Payments | `GET /admin/payments?status=&itemType=&q=` · `GET /admin/payments/:id` · `GET /admin/payments/:id/screenshot` (stream) · `POST /admin/payments/:id/approve` (creates entitlement / confirms booking / sets order processing, emails the user) · `POST /admin/payments/:id/reject { reason }` |
 | Orders | `GET /admin/orders?status=` · `PATCH /admin/orders/:id { status, trackingNumber?, courier? }` |
-| Books | `GET/POST /admin/books` · `GET/PATCH/DELETE /admin/books/:id` · multipart `cover`, `pdf` |
+| Books | `GET/POST /admin/books` · `GET/PATCH/DELETE /admin/books/:id` · multipart `cover`, `pdf`; `awards` as a JSON list `[{ name, year, i18n }]` |
 | Courses | `GET/POST /admin/courses` · `GET/PATCH/DELETE /admin/courses/:id` (multipart `image`) |
-| Videos | `GET/POST /admin/courses/:id/videos` · `PATCH/DELETE /admin/videos/:id` · `POST /admin/courses/:id/videos/reorder { ids[] }` |
+| Lessons | `kind`, `title` and `youtube`, `body` or a multipart `pdf`: `GET/POST /admin/courses/:id/videos` · `PATCH/DELETE /admin/videos/:id` · `POST /admin/courses/:id/videos/reorder { ids[] }` |
+| Topics | `GET /admin/topics` (all, both sections) · `POST /admin/topics` · `PATCH/DELETE /admin/topics/:id` (multipart `image`) · `GET /admin/lessons` (course lessons that can be linked). A topic with sub-topics or articles can't be deleted (409) |
+| Articles | `GET /admin/articles?topicId=&status=&q=` · `POST /admin/articles` · `PATCH/DELETE /admin/articles/:id` (multipart `image`, `audio`) |
 | Doctors | `GET/POST /admin/doctors` · `PATCH/DELETE /admin/doctors/:id` (multipart `photo`, `cv`) |
 | Consultations | `GET /admin/consultations?status=` · `PATCH /admin/consultations/:id { status, adminNotes }` |
-| Events | `GET/POST /admin/events` · `PATCH/DELETE /admin/events/:id` (multipart `image`) · `GET /admin/event-bookings?eventId=` |
+| Events | `GET/POST /admin/events` · `PATCH/DELETE /admin/events/:id` (multipart `image`; `details`, `topicIds`, `joinUrl`) · `GET /admin/event-bookings?eventId=` · `PATCH /admin/event-bookings/:id { status, notify? }` |
 | Users | `GET /admin/users?q=` · `GET /admin/users/:id` (purchases, orders) · `PATCH /admin/users/:id { isActive }` |
 | Entitlements | `POST /admin/entitlements { userId, itemType, itemId }` (manual grant) · `DELETE /admin/entitlements/:id` |
 | Messages | `GET /admin/contact-messages` · `GET /admin/guidance-requests` · `GET /admin/newsletter-subscribers` (CSV export) · `PATCH …/:id { status }` |
-| Settings | `GET/PUT /admin/settings` (contact info, UPI IDs, QR image, working hours, social links) |
+| Settings | `GET/PUT /admin/settings` (contact info, `upiIdBooks`, `upiIdDefault`, optional QR images, working hours, social links, `visitorsBefore`). `PUT` is super admin only. The course and programme forms accept `upiId`, `qrImage` and `removeQrImage`; a change by an ordinary admin gets 403 |
 | Admins | `GET/POST /admin/admins` · `PATCH /admin/admins/:id` (superadmin only) |
 
 Every admin write is recorded in `auditLogs`.

@@ -12,8 +12,6 @@
     "location": "Sanyod Meditation Center",
     "price": 299900,
     "image": "/Books/retreat.jpg",
-    "enrolledCount": 35,
-    "rating": 4.9,
     "description": "Experience three days of meditation, mindfulness, relaxation and inner peace.",
     "ctaLabel": "Book Now",
     "sortOrder": 1
@@ -31,8 +29,6 @@
     "location": "Lucknow Meditation Center",
     "price": 349900,
     "image": "/Books/retreat2.jpg",
-    "enrolledCount": 28,
-    "rating": 4.8,
     "description": "Learn mindfulness techniques and practical methods for reducing stress.",
     "ctaLabel": "Book Now",
     "sortOrder": 2
@@ -50,8 +46,6 @@
     "location": "Sanyod Hall",
     "price": 49900,
     "image": "/Books/seminar.jpg",
-    "enrolledCount": 42,
-    "rating": 4.7,
     "description": "Learn practical meditation and breathing techniques for managing everyday stress.",
     "ctaLabel": "Book Now",
     "sortOrder": 3
@@ -69,8 +63,6 @@
     "location": "Sanyod Wellness Center",
     "price": 69900,
     "image": "/Books/seminar2.jpg",
-    "enrolledCount": 25,
-    "rating": 4.9,
     "description": "Discover the connection between yoga, breathing and meditation.",
     "ctaLabel": "Book Now",
     "sortOrder": 4
@@ -88,8 +80,6 @@
     "location": "Online",
     "price": 99900,
     "image": "/Books/online.jpg",
-    "enrolledCount": 120,
-    "rating": 4.9,
     "description": "Complete beginner-friendly meditation course with guided sessions.",
     "ctaLabel": "Enroll Now",
     "sortOrder": 5
@@ -107,8 +97,6 @@
     "location": "Online",
     "price": 149900,
     "image": "/Books/mindfulness.jpg",
-    "enrolledCount": 95,
-    "rating": 4.8,
     "description": "Learn advanced mindfulness techniques and develop a peaceful daily routine.",
     "ctaLabel": "Enroll Now",
     "sortOrder": 6

@@ -36,8 +36,9 @@ import type {
   AdminUserDetail,
   AuditEntry,
 } from '../../shared/types/admin';
-import { generateOrderNumber } from '../../services/purchases';
-import { deleteStored, publicUrl, saveUpload } from '../../services/storage';
+import { qrUrl } from '../../services/payTo';
+import { grantAccess, hasEnded, withOrderNumber } from '../../services/purchases';
+import { deleteStored, saveUpload } from '../../services/storage';
 import { asyncHandler } from '../../utils/asyncHandler';
 import { AppError, badRequest, conflict, notFound } from '../../utils/errors';
 import { hashPassword, verifyBcrypt } from '../../utils/passwords';
@@ -105,6 +106,7 @@ peopleRouter.get(
         itemId: String(g.item),
         itemTitle: titles.get(String(g.item)) ?? '(deleted item)',
         grantedAt: iso(g.grantedAt) ?? '',
+        expiresAt: iso(g.expiresAt),
       })),
       consultations,
       bookings,
@@ -118,7 +120,7 @@ peopleRouter.patch(
   validate({ params: idParamSchema, body: updateUserSchema }),
   asyncHandler(async (req, res) => {
     const { isActive } = req.body as { isActive: boolean };
-    const user = await User.findByIdAndUpdate(req.params.id, { $set: { isActive } }, { new: true });
+    const user = await User.findByIdAndUpdate(req.params.id, { $set: { isActive } }, { returnDocument: 'after' });
     if (!user) throw notFound('User not found');
     await audit(req, isActive ? 'user.activate' : 'user.deactivate', 'User', user._id, { email: user.email });
     res.json({ data: toAdminUser(user, await Payment.countDocuments({ user: user._id })) });
@@ -139,21 +141,28 @@ peopleRouter.post(
     if (!user || !item) throw notFound('User or item not found');
     // A manual grant has no payment of its own: record a zero-amount approved payment for the history.
     const existing = await Entitlement.findOne({ user: userId, itemType, item: itemId });
-    if (existing) throw conflict('ALREADY_GRANTED', 'This user already has access to this item.');
-    const payment = await Payment.create({
-      user: userId,
-      itemType,
-      item: itemId,
-      amount: 0,
-      paymentMethod: 'upi',
-      upiTransactionId: `MANUAL-${Date.now()}`,
-      screenshot: 'manual-grant',
-      orderNumber: generateOrderNumber(),
-      status: 'approved',
-      reviewedBy: sessionAdmin(req).id,
-      reviewedAt: new Date(),
-    });
-    const grant = await Entitlement.create({ user: userId, itemType, item: itemId, payment: payment._id, grantedAt: new Date(), expiresAt: null });
+    if (existing && !hasEnded(existing)) throw conflict('ALREADY_GRANTED', 'This user already has access to this item.');
+    const payment = await withOrderNumber((orderNumber) =>
+      Payment.create({
+        user: userId,
+        itemType,
+        item: itemId,
+        amount: 0,
+        paymentMethod: 'upi',
+        upiTransactionId: `MANUAL-${Date.now()}`,
+        screenshot: 'manual-grant',
+        orderNumber,
+        status: 'approved',
+        reviewedBy: sessionAdmin(req).id,
+        reviewedAt: new Date(),
+      }),
+    );
+    const grant = await grantAccess(payment, { extend: false });
+    if (String(grant.payment) !== String(payment._id)) {
+      // Granted by another request at the same moment.
+      await payment.deleteOne();
+      throw conflict('ALREADY_GRANTED', 'This user already has access to this item.');
+    }
     await audit(req, 'entitlement.grant', 'Entitlement', grant._id, { userId, itemType, itemId });
     res.status(201).json({ data: { id: String(grant._id) } });
   }),
@@ -167,9 +176,14 @@ peopleRouter.delete(
     if (!grant) throw notFound('Access record not found');
     // Keep the payment record consistent with the removed access, otherwise the user would still
     // show as "purchased" and be refused a new purchase (ALREADY_PURCHASED).
-    const payment = await Payment.findById(grant.payment);
+    // Not only grant.payment: access that began with a hard copy may also have been bought as a PDF.
+    // For a course only the payment of this year: earlier years were used and stay in the sales records.
+    const payments = await Payment.find({
+      ...(grant.itemType === 'course' ? { _id: grant.payment } : { user: grant.user, item: grant.item, itemType: grant.itemType }),
+      status: 'approved',
+    });
     let paymentEffect: 'deleted' | 'revoked' | 'kept' = 'kept';
-    if (payment && payment.status === 'approved' && payment.itemType === grant.itemType) {
+    for (const payment of payments) {
       if (payment.amount === 0 && payment.upiTransactionId.startsWith('MANUAL-')) {
         await payment.deleteOne(); // the ₹0 record existed only to log the manual grant
         paymentEffect = 'deleted';
@@ -202,7 +216,7 @@ peopleRouter.get(
     const q = req.query as unknown as ListQuery & { kind: 'contact' | 'guidance' };
     const status = q.status ? { status: q.status } : {};
     if (q.kind === 'contact') {
-      const filter = { ...searchFilter(q.q, ['name', 'email', 'subject', 'message']), ...status };
+      const filter: Record<string, unknown> = { ...searchFilter(q.q, ['name', 'email', 'subject', 'message']), ...status };
       const [items, total] = await Promise.all([
         ContactMessage.find(filter).sort({ createdAt: -1 }).skip(skip(q)).limit(q.pageSize),
         ContactMessage.countDocuments(filter),
@@ -220,7 +234,7 @@ peopleRouter.get(
       }));
       return res.json(paged(data, total, q));
     }
-    const filter = { ...searchFilter(q.q, ['name', 'email', 'goals']), ...status };
+    const filter: Record<string, unknown> = { ...searchFilter(q.q, ['name', 'email', 'goals']), ...status };
     const [items, total] = await Promise.all([
       GuidanceRequest.find(filter).sort({ createdAt: -1 }).skip(skip(q)).limit(q.pageSize),
       GuidanceRequest.countDocuments(filter),
@@ -246,7 +260,7 @@ peopleRouter.patch(
   asyncHandler(async (req, res) => {
     const { status } = req.body as { status: 'new' | 'read' | 'replied' };
     const model = req.params.kind === 'contact' ? ContactMessage : GuidanceRequest;
-    const doc = await (model as typeof ContactMessage).findByIdAndUpdate(req.params.id, { $set: { status } }, { new: true });
+    const doc = await (model as typeof ContactMessage).findByIdAndUpdate(req.params.id, { $set: { status } }, { returnDocument: 'after' });
     if (!doc) throw notFound('Message not found');
     await audit(req, 'message.update', req.params.kind === 'contact' ? 'ContactMessage' : 'GuidanceRequest', doc._id, { status });
     res.json({ data: { id: String(doc._id), status } });
@@ -280,7 +294,7 @@ peopleRouter.patch(
   '/newsletter-subscribers/:id',
   validate({ params: idParamSchema, body: z.object({ isActive: z.boolean() }) }),
   asyncHandler(async (req, res) => {
-    const doc = await NewsletterSubscriber.findByIdAndUpdate(req.params.id, { $set: { isActive: (req.body as { isActive: boolean }).isActive } }, { new: true });
+    const doc = await NewsletterSubscriber.findByIdAndUpdate(req.params.id, { $set: { isActive: (req.body as { isActive: boolean }).isActive } }, { returnDocument: 'after' });
     if (!doc) throw notFound('Subscriber not found');
     await audit(req, 'subscriber.update', 'NewsletterSubscriber', doc._id, { isActive: doc.isActive });
     res.json({ data: { id: String(doc._id), isActive: doc.isActive } });
@@ -293,10 +307,10 @@ async function adminSettings(): Promise<AdminSettings> {
   const s = await getSettings();
   return {
     upiIdDefault: s.upiIdDefault ?? '',
-    upiIdPdf: s.upiIdPdf ?? '',
-    upiIdHardcopy: s.upiIdHardcopy ?? '',
-    qrImageBooks: publicUrl(s.qrImageBooks) ?? '',
-    qrImageCourses: publicUrl(s.qrImageCourses) ?? '',
+    upiIdBooks: s.upiIdBooks ?? '',
+    oldBookUpiIds: !s.upiIdBooks && (s.upiIdPdf || s.upiIdHardcopy) ? { pdf: s.upiIdPdf ?? '', hardcopy: s.upiIdHardcopy ?? '' } : null,
+    qrImageBooks: qrUrl(s.qrImageBooks) ?? '',
+    qrImageCourses: qrUrl(s.qrImageCourses) ?? '',
     contactEmail: s.contactEmail ?? '',
     contactPhone: s.contactPhone ?? '',
     location: s.location ?? '',
@@ -308,6 +322,7 @@ async function adminSettings(): Promise<AdminSettings> {
       linkedin: s.socialLinks?.linkedin ?? '',
     },
     adminNotifyEmail: s.adminNotifyEmail ?? '',
+    visitorsBefore: s.visitorsBefore ?? 0,
   };
 }
 
@@ -327,14 +342,19 @@ peopleRouter.put(
   asyncHandler(async (req, res) => {
     const input = req.body as SettingsFormInput;
     const s = await getSettings();
-    const { facebookUrl, twitterUrl, instagramUrl, linkedinUrl, removeQrImageBooks, removeQrImageCourses, ...fields } = input;
-    Object.assign(s, fields, {
-      upiIdDefault: input.upiIdDefault ?? '',
-      upiIdPdf: input.upiIdPdf ?? '',
-      upiIdHardcopy: input.upiIdHardcopy ?? '',
+    const { facebookUrl, twitterUrl, instagramUrl, linkedinUrl, removeQrImageBooks, removeQrImageCourses, upiIdDefault, upiIdBooks, ...fields } = input;
+    const before = { upiIdDefault: s.upiIdDefault ?? '', upiIdBooks: s.upiIdBooks ?? '', visitors: s.visitorsBefore ?? 0 };
+    const after = { upiIdDefault: upiIdDefault ?? before.upiIdDefault, upiIdBooks: upiIdBooks ?? before.upiIdBooks };
+    const changed = { default: after.upiIdDefault !== before.upiIdDefault, books: after.upiIdBooks !== before.upiIdBooks };
+    // The older per-format IDs follow the shared one, so the previous version of the site also uses it.
+    if (changed.books) Object.assign(s, { upiIdPdf: after.upiIdBooks, upiIdHardcopy: after.upiIdBooks });
+    // From the first change on, programmes use the "courses and programmes" picture too (services/payTo.ts).
+    if (changed.default || removeQrImageCourses || uploadedFile(req, 'qrImageCourses')) s.defaultUpiSaved = true;
+    Object.assign(s, fields, after, {
       contactEmail: input.contactEmail ?? '',
       contactPhone: input.contactPhone ?? '',
       location: input.location ?? '',
+      visitorsBefore: input.visitorsBefore ?? 0,
       workingHours: input.workingHours,
       socialLinks: {
         facebook: facebookUrl ?? '',
@@ -344,19 +364,24 @@ peopleRouter.put(
       },
     });
     s.adminNotifyEmail = input.adminNotifyEmail;
-    const remove = { qrImageBooks: removeQrImageBooks, qrImageCourses: removeQrImageCourses };
+    // A QR picture belongs to one UPI ID: changing the ID drops it unless a new one is uploaded too.
+    const remove = { qrImageBooks: removeQrImageBooks || changed.books, qrImageCourses: removeQrImageCourses || changed.default };
     const replaced: string[] = [];
     for (const field of ['qrImageBooks', 'qrImageCourses'] as const) {
       const file = uploadedFile(req, field);
       if (!file && !remove[field]) continue;
       const old = s[field];
-      // A new upload replaces the QR; "remove" clears it (that payment route then needs a UPI ID).
+      // A new upload replaces the picture; without one the page draws the QR code from the UPI ID.
       s[field] = file ? await saveUpload('public', 'settings', file, 'qr') : '';
       if (old && !old.startsWith('/')) replaced.push(old);
     }
     await s.save();
     for (const old of replaced) await deleteStored('public', old);
-    await audit(req, 'settings.update', 'Settings', s._id);
+    await audit(req, 'settings.update', 'Settings', s._id, {
+      ...(changed.default ? { upiIdDefault: { from: before.upiIdDefault, to: after.upiIdDefault } } : {}),
+      ...(changed.books ? { upiIdBooks: { from: before.upiIdBooks, to: after.upiIdBooks } } : {}),
+      ...(before.visitors !== s.visitorsBefore ? { visitorsBefore: { from: before.visitors, to: s.visitorsBefore } } : {}),
+    });
     res.json({ data: await adminSettings() });
   }),
 );

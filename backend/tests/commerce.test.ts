@@ -10,11 +10,11 @@ import { Order } from '../src/models/Order';
 import { Payment } from '../src/models/Payment';
 import { getSettings } from '../src/models/Settings';
 import { User } from '../src/models/User';
-import { seedBooks, seedCourses, seedCourseVideos, seedDoctors, seedEvents } from '../src/scripts/seed';
+import { seedBooks, seedCourses, seedCourseVideos, seedDoctors } from '../src/scripts/seed';
 import { outbox } from '../src/services/email/mailer';
 import { PRIVATE_DIR } from '../src/services/storage';
 import { hashPassword } from '../src/utils/passwords';
-import { csrfAgent, setupTestApp, teardownTestApp } from './helpers';
+import { csrfAgent, seedUpcomingEvents, setupTestApp, teardownTestApp } from './helpers';
 
 let app: Express;
 
@@ -27,7 +27,7 @@ beforeAll(async () => {
   await seedCourseVideos();
   await seedBooks();
   await seedDoctors();
-  await seedEvents();
+  await seedUpcomingEvents();
   // A PDF for book 26 in (test) private storage.
   const key = 'Books_pdf/bookpdf_6944e136963a3.pdf';
   mkdirSync(path.join(PRIVATE_DIR, 'Books_pdf'), { recursive: true });
@@ -217,7 +217,7 @@ describe('course videos', () => {
     const res = await pay(c, { itemType: 'course', itemSlug: 'emotional-command', upiTransactionId: 'COURSE000001', paymentMethod: 'upi' }).expect(201);
     expect(res.body.data.payment.amount).toBe(49_900);
     const pending = await c.agent.get('/api/courses/emotional-command').expect(200);
-    expect(pending.body.data.purchase).toEqual({ status: 'pending', canWatch: false });
+    expect(pending.body.data.purchase).toEqual({ status: 'pending', canWatch: false, expiresAt: null });
 
     const admin = await loggedInAdmin();
     await admin.post(`/api/admin/payments/${res.body.data.payment.id}/approve`).expect(200);

@@ -39,8 +39,9 @@ There is **no doctor, author or instructor role**. Doctors are content records; 
 | `/courses`, `/courses/:slug` | courses, course_details | ✅ | ✅ | ✅ | ✅ public |
 | `/courses/:slug/payment` | payment | → login | ✅ | — | ✅ redirects to login |
 | `/payment/success` | payment_success | → login | ✅ (after submit) | — | ✅ direct visit → courses |
-| `/programs` | programes | → login | ✅ | ✅ | ✅ redirects to login |
+| `/programs`, `/programs/:slug` | programes | ✅ | ✅ | ✅ | login only on live; public since D-35 |
 | `/health` | health | ✅ | ✅ | ✅ | ✅ public |
+| `/darshan`, `/darshan/:topic`, `/darshan/:topic/:article`, `/health/:topic`, `/health/:topic/:article` | (new) | ✅ | ✅ | ✅ | |
 | `/health/doctors/:slug` | doctor_detail | → login | ✅ | ✅ | ✅ redirects to login |
 | `/my-books`, `/my-books/:slug/read` | my_books, read_pdf, view_pdf, view_book | → login | ✅ (reading: Entitled) | — | ✅ redirects to login |
 | `/my-courses` | my_courses | → login | ✅ | — | ✅ live is broken (warning); should redirect |
@@ -61,15 +62,17 @@ There is **no doctor, author or instructor role**. Doctors are content records; 
 | --- | --- | --- | --- | --- |
 | Browse public pages, catalogues, doctor list | ✅ | ✅ | ✅ | |
 | Take the Personality Test | ✅ | ✅ | ✅ | Client-side only |
-| View course playlist list | Prompt "Login Required" | ✅ | ✅ | ✅ SweetAlert on live |
-| Play a **free** course video | ❌ (login prompt) | ✅ | ✅ | `isFree` |
-| Play a **paid** course video | ❌ | Entitled only | ✅ (preview) | API sends `youtubeId` only if allowed |
+| View the lessons of a course in the player | Prompt "Login Required" | ✅ | ✅ | ✅ SweetAlert on live |
+| Open a **free** lesson (video, text or PDF) | ❌ (login prompt) | ✅ | ✅ | `isFree` |
+| Open a **paid** lesson | ❌ | Entitled only | ✅ (in the admin panel) | API sends the `youtubeId`, the text or the PDF only if allowed ([D-37](14-open-questions-and-decisions.md#3-decisions-log)) |
 | View book details / purchase options | ❌ | ✅ | ✅ | |
+| Book a programme; see its joining link | ❌ | ✅ (link: confirmed booking) | ✅ | Free programmes are confirmed at once ([D-35](14-open-questions-and-decisions.md#3-decisions-log)) |
 | Submit a book / course / event payment | ❌ | ✅ | ❌ | Amount from the server; one pending payment per item |
 | Read / download a purchased PDF | ❌ | Entitled | ✅ | Streamed through the API |
 | View own payments, orders, bookings, consultations | ❌ | Owner | ✅ | |
 | Request a consultation | ❌ | ✅ | — | User from the session |
 | Send contact message / guidance request / newsletter | ✅ | ✅ | — | Rate-limited |
+| See the visitor counter | ✅ | ✅ | ✅ (with a chart per day) | The starting figure is a site setting: super admin only ([D-38](14-open-questions-and-decisions.md#3-decisions-log)) |
 | Update own profile / password | — | ✅ (🔎 new; live has no profile page) | — | Optional |
 
 ### 3.2 Admin actions
@@ -80,7 +83,7 @@ There is **no doctor, author or instructor role**. Doctors are content records; 
 | Approve / reject payments (books, courses, events) | ✅ | ✅ |
 | Update order status / tracking | ✅ | ✅ |
 | CRUD books (incl. cover + PDF upload) | ✅ | ✅ |
-| CRUD courses and videos | ✅ | ✅ |
+| CRUD courses and lessons | ✅ | ✅ |
 | CRUD doctors (photo, CV) | ✅ | ✅ |
 | Manage consultations | ✅ | ✅ |
 | CRUD events, manage bookings | ✅ | ✅ |
@@ -88,6 +91,7 @@ There is **no doctor, author or instructor role**. Doctors are content records; 
 | Grant / revoke entitlements manually | ✅ | ✅ |
 | View contact messages, guidance requests, subscribers | ✅ | ✅ |
 | Edit site settings (contact info, UPI IDs, QR, hours, social links) | ❌ | ✅ |
+| Set the UPI ID or QR code of a course or programme | ❌ (sees the UPI ID) | ✅ |
 | Manage admin accounts | ❌ | ✅ |
 
 ❓ The live admin panel's real permissions are unknown (only its login page is visible). Confirm with the server source ([14](14-open-questions-and-decisions.md)).

@@ -1,0 +1,588 @@
+{
+  "crumb": "Spirituality",
+  "knowledge": {
+    "paths": {
+      "items": [
+        {
+          "title": "Jnana Yoga",
+          "text": "The path of knowledge and wisdom through self-inquiry"
+        },
+        {
+          "title": "Bhakti Yoga",
+          "text": "The path of devotion and loving surrender to the Divine"
+        },
+        {
+          "title": "Karma Yoga",
+          "text": "The path of selfless action without attachment to results"
+        },
+        {
+          "title": "Raja Yoga",
+          "text": "The royal path of meditation and mind control"
+        }
+      ],
+      "lead": "Discover the four traditional paths to spiritual enlightenment.",
+      "title": "Paths of spiritual wisdom"
+    },
+    "scriptures": {
+      "items": [
+        {
+          "tag": "Vedas",
+          "title": "The Four Vedas",
+          "text": "The oldest scriptures of Hinduism containing eternal spiritual knowledge",
+          "facts": "Rig · Yajur · Sama · Atharva"
+        },
+        {
+          "tag": "Upanishads",
+          "title": "Upanishads",
+          "text": "Philosophical texts discussing meditation, consciousness and ultimate reality",
+          "facts": "108 traditional texts"
+        },
+        {
+          "tag": "Gita",
+          "title": "Bhagavad Gita",
+          "text": "The divine dialogue between Krishna and Arjuna on duty and spirituality",
+          "facts": "18 chapters · 700 verses"
+        },
+        {
+          "tag": "Yoga Sutras",
+          "title": "Yoga Sutras",
+          "text": "Patanjali's guide to meditation and spiritual liberation",
+          "facts": "4 padas · 196 sutras"
+        }
+      ],
+      "lead": "Explore the eternal wisdom of India's spiritual literature.",
+      "title": "Sacred scriptures",
+      "button": "Sacred scriptures",
+      "study": "Study now"
+    },
+    "meditation": {
+      "items": [
+        {
+          "title": "Chakra Meditation",
+          "text": "Balance your energy centers through guided meditation",
+          "cta": "Begin meditation"
+        },
+        {
+          "title": "Mantra Meditation",
+          "text": "Experience the power of sacred sounds and vibrations",
+          "cta": "Begin meditation"
+        },
+        {
+          "title": "Pranayama",
+          "text": "Master the art of breath control for mental clarity",
+          "cta": "Begin practice"
+        }
+      ],
+      "lead": "Learn ancient meditation techniques for modern life.",
+      "title": "Meditation & inner peace"
+    },
+    "teachers": {
+      "items": [
+        {
+          "name": "Adi Shankaracharya",
+          "badge": "Advaita Vedanta",
+          "text": "8th century philosopher who consolidated Advaita Vedanta",
+          "tags": [
+            "Non-dualism",
+            "Self-Realization"
+          ]
+        },
+        {
+          "name": "Swami Vivekananda",
+          "badge": "Modern Yoga",
+          "text": "Introduced Yoga and Vedanta to the Western world",
+          "tags": [
+            "Raja Yoga",
+            "Practical Vedanta"
+          ]
+        }
+      ],
+      "lead": "Learn from the masters who preserved and propagated spiritual wisdom.",
+      "title": "Eminent spiritual teachers"
+    },
+    "quotes": {
+      "items": [
+        {
+          "q": "You are not the body, nor the mind, but the eternal consciousness.",
+          "c": "Ashtavakra Gita"
+        },
+        {
+          "q": "Yoga is the journey of the self, through the self, to the self.",
+          "c": "Bhagavad Gita"
+        },
+        {
+          "q": "The mind is everything. What you think, you become.",
+          "c": "Gautama Buddha"
+        },
+        {
+          "q": "See the Divine in every being, and serve the Divine in all.",
+          "c": "Sri Ramakrishna"
+        }
+      ],
+      "lead": "Timeless teachings from Indian spiritual masters.",
+      "title": "Eternal wisdom quotes",
+      "swipe": "Swipe for more"
+    },
+    "jump": [
+      {
+        "label": "Paths"
+      },
+      {
+        "label": "Scriptures"
+      },
+      {
+        "label": "Meditation"
+      },
+      {
+        "label": "Teachers"
+      },
+      {
+        "label": "Quotes"
+      }
+    ],
+    "lead": "Journey through the sacred teachings of Vedas, Upanishads, Bhagavad Gita, and Yoga Sutras. Discover the path to self-realization and eternal bliss.",
+    "cta": {
+      "lead": "Join the seekers who have transformed their lives through Indian spiritual wisdom.",
+      "title": "Begin your spiritual journey today",
+      "consult": "Free consultation",
+      "enroll": "Enroll now"
+    },
+    "verse": "Perform your duty established in Yoga · Bhagavad Gita 2.48",
+    "title": "Indian Spiritual Knowledge",
+    "onPage": "On this page",
+    "crumb": "Indian Knowledge",
+    "begin": "Begin your journey"
+  },
+  "library": {
+    "digital": {
+      "items": [
+        {
+          "title": "Read Online",
+          "text": "Browse books available for reading on the site.",
+          "cta": "Browse books"
+        },
+        {
+          "title": "Courses and Lessons",
+          "text": "Explore our courses and their lessons.",
+          "cta": "Browse courses"
+        },
+        {
+          "title": "Download Texts",
+          "text": "Find books available as digital editions.",
+          "cta": "Browse books"
+        }
+      ],
+      "lead": "Books and courses you can use online.",
+      "title": "Digital access"
+    },
+    "lead": "Explore spiritual books and learning resources from the SANYOD catalogue. Search by title, subject, or language.",
+    "search": {
+      "lead": "Search by title, author, description, category or language.",
+      "noneText": "Try another title or choose a different category or language.",
+      "label": "Search the library",
+      "title": "Search our library",
+      "noneTitle": "No matching books",
+      "allCategories": "All categories",
+      "featured": "Featured books",
+      "allLanguages": "All languages",
+      "random": "Random book",
+      "category": "Category",
+      "language": "Language",
+      "button": "Search"
+    },
+    "all": {
+      "lead": "All our books with their categories and languages.",
+      "emptyText": "New books will appear here soon.",
+      "title": "Books in the collection",
+      "emptyTitle": "No books yet"
+    },
+    "courses": {
+      "lead": "Learn with these courses alongside the books.",
+      "emptyText": "New courses will appear here soon.",
+      "emptyTitle": "No courses yet",
+      "title": "Study courses",
+      "view": "View course"
+    },
+    "featured": {
+      "emptyText": "Please see all our books below.",
+      "lead": "Books we specially recommend.",
+      "emptyTitle": "No featured books yet",
+      "title": "Featured books"
+    },
+    "byCategory": {
+      "emptyText": "Categories will appear here when books are added.",
+      "lead": "Choose a subject that interests you.",
+      "title": "Browse by category",
+      "emptyTitle": "No categories yet",
+      "open": "Explore",
+      "count_one": "{{count}} book in this category",
+      "count_other": "{{count}} books in this category"
+    },
+    "cta": {
+      "lead": "Browse our books and courses.",
+      "title": "Start your spiritual reading journey",
+      "account": "Create free account",
+      "books": "Browse books"
+    },
+    "noBooks": "There are no books yet.",
+    "title": "Spiritual Library",
+    "explore": "Explore library",
+    "searchBooks": "Search books",
+    "categories": "Categories",
+    "languages": "Languages",
+    "books": "Books"
+  },
+  "community": {
+    "why": {
+      "items": [
+        {
+          "title": "Collective Energy",
+          "text": "Experience amplified spiritual energy through group meditation and prayer"
+        },
+        {
+          "title": "Wisdom Sharing",
+          "text": "Learn from experienced practitioners and share your spiritual insights"
+        },
+        {
+          "title": "Emotional Support",
+          "text": "Find compassion and understanding in a supportive spiritual family"
+        },
+        {
+          "title": "Global Network",
+          "text": "Connect with spiritual seekers from around the world"
+        }
+      ],
+      "lead": "Experience the collective energy of spiritual seekers on the same path.",
+      "title": "Why join our spiritual community?"
+    },
+    "schedule": {
+      "items": [
+        {
+          "time": "Today, 7:00 PM IST",
+          "badge": "Live",
+          "title": "Daily Evening Bhajan & Meditation",
+          "text": "Join our daily spiritual gathering for soulful bhajans followed by guided meditation and discourse on Bhagavad Gita.",
+          "host": "Hosted by: Swami Devanand",
+          "cta": "Join now"
+        },
+        {
+          "time": "Tomorrow, 6:00 AM IST",
+          "badge": "Morning",
+          "title": "Sunrise Meditation & Pranayama",
+          "text": "Start your day with collective sunrise meditation, pranayama, and chanting of Gayatri Mantra.",
+          "host": "Hosted by: Yoga Acharya Priya",
+          "cta": "Set reminder"
+        },
+        {
+          "time": "Sunday, 10:00 AM IST",
+          "badge": "Special",
+          "title": "Weekly Maha Satsang",
+          "text": "Special weekly gathering with extended kirtan, discourse by senior teachers, and community sharing.",
+          "host": "Multiple Spiritual Teachers",
+          "cta": "Register"
+        }
+      ],
+      "lead": "Join our live spiritual gatherings and experience divine communion.",
+      "title": "Upcoming satsang events",
+      "all": "View full calendar"
+    },
+    "members": {
+      "items": [
+        {
+          "name": "Rajesh Kumar",
+          "role": "Meditation Guide",
+          "text": "Practicing Vipassana for 15 years"
+        },
+        {
+          "name": "Priya Sharma",
+          "role": "Bhajan Singer",
+          "text": "Classical vocalist & spiritual singer"
+        },
+        {
+          "name": "Amit Patel",
+          "role": "Yoga Teacher",
+          "text": "Certified Hatha & Kundalini Yoga teacher"
+        }
+      ],
+      "lead": "Connect with spiritual seekers from diverse backgrounds and traditions.",
+      "title": "Meet our community members"
+    },
+    "music": {
+      "items": [
+        {
+          "title": "Live Bhajan Sessions",
+          "text": "Join daily live bhajan sessions with traditional Indian instruments",
+          "cta": "Join bhajan"
+        },
+        {
+          "title": "Mantra Chanting",
+          "text": "Collective chanting of powerful mantras for spiritual purification",
+          "cta": "Chant with us"
+        },
+        {
+          "title": "Kirtan Circles",
+          "text": "Participate in energetic kirtan circles with harmonium and tabla",
+          "cta": "Join kirtan"
+        }
+      ],
+      "lead": "Experience the ecstasy of devotional singing and sacred chanting.",
+      "title": "Divine music & chanting"
+    },
+    "forums": {
+      "items": [
+        {
+          "title": "Bhagavad Gita Study Group",
+          "text": "Weekly study and discussion of Bhagavad Gita verses with practical applications in modern life."
+        },
+        {
+          "title": "Meditation Experiences Sharing",
+          "text": "Share your meditation experiences and learn from others' spiritual journeys."
+        },
+        {
+          "title": "Q&A with Spiritual Teachers",
+          "text": "Get your spiritual questions answered by experienced teachers and practitioners."
+        }
+      ],
+      "lead": "Engage in meaningful spiritual discussions and Q&A sessions.",
+      "title": "Spiritual discussion forums"
+    },
+    "virtual": {
+      "items": [
+        {
+          "tag": "Live Streaming",
+          "title": "Global Live Satsang",
+          "text": "Join our live virtual satsang with participants from around the world.",
+          "cta": "Join live"
+        },
+        {
+          "tag": "Recorded",
+          "title": "Recorded Satsang Library",
+          "text": "Access our extensive library of recorded satsangs, discourses, and bhajans.",
+          "cta": "Browse library"
+        }
+      ],
+      "lead": "Participate in spiritual gatherings from anywhere in the world.",
+      "title": "Virtual satsang experience"
+    },
+    "testimonials": {
+      "items": [
+        {
+          "q": "This community transformed my spiritual practice. The collective energy during bhajans is divine!",
+          "c": "Meera Sharma, Mumbai"
+        },
+        {
+          "q": "The morning meditation sessions with the community have brought immense peace to my life.",
+          "c": "Rajat Verma, Delhi"
+        },
+        {
+          "q": "As someone living abroad, virtual satsang keeps me connected to my spiritual roots.",
+          "c": "Priya Patel, USA"
+        },
+        {
+          "q": "The discussion forums have answered so many of my spiritual questions. Grateful for this sangha.",
+          "c": "Amit Kumar, Bangalore"
+        }
+      ],
+      "lead": "Hear what our community members say about their satsang experience.",
+      "title": "Community testimonials",
+      "stars": "{{stars}} out of 5"
+    },
+    "lead": "Join our vibrant community of spiritual seekers. Experience the transformative power of collective meditation, bhajans, and divine discourse in the sacred company of truth-seekers.",
+    "cta": {
+      "lead": "Experience the joy of spiritual companionship. Grow together on the path of self-realization with like-minded seekers from around the world.",
+      "title": "Join our divine community today",
+      "register": "Free registration",
+      "talk": "Talk to us"
+    },
+    "title": "Community & Satsang",
+    "join": "Join community",
+    "viewSchedule": "View schedule"
+  },
+  "guidance": {
+    "path": {
+      "items": [
+        {
+          "title": "Self-Assessment",
+          "text": "Understand your current spiritual state and identify growth areas"
+        },
+        {
+          "title": "Mentor Matching",
+          "text": "Connect with the perfect mentor for your spiritual journey"
+        },
+        {
+          "title": "Personalized Plan",
+          "text": "Receive a customized spiritual practice plan"
+        },
+        {
+          "title": "Ongoing Support",
+          "text": "Regular check-ins and guidance adjustments"
+        }
+      ],
+      "lead": "Discover how personalized guidance can accelerate your spiritual growth.",
+      "title": "Your spiritual guidance path"
+    },
+    "mentors": {
+      "items": [
+        {
+          "name": "Swami Devanand",
+          "badge": "Vedanta & Meditation",
+          "tagline": "25+ years in spiritual guidance",
+          "text": "Specializes in Advaita Vedanta, meditation techniques, and spiritual counseling for modern life."
+        },
+        {
+          "name": "Dr. Priya Sharma",
+          "badge": "Yoga & Ayurveda",
+          "tagline": "PhD in Yoga Psychology",
+          "text": "Expert in therapeutic yoga, pranayama, and Ayurvedic lifestyle guidance."
+        },
+        {
+          "name": "Acharya Rajan",
+          "badge": "Scripture & Rituals",
+          "tagline": "Vedic Scholar & Ritual Expert",
+          "text": "Deep knowledge of scriptures, rituals, and practical spirituality for daily life."
+        }
+      ],
+      "lead": "Learn from experienced guides who have walked the path themselves.",
+      "title": "Meet our spiritual mentors",
+      "any": "Any available mentor",
+      "book": "Book session"
+    },
+    "process": {
+      "items": [
+        {
+          "title": "Initial Assessment Session",
+          "text": "A comprehensive 60-minute session where we understand your spiritual background, current practices, challenges, and aspirations. This helps us create a personalized spiritual profile."
+        },
+        {
+          "title": "Customized Practice Plan",
+          "text": "Based on your assessment, we create a personalized spiritual practice plan that includes meditation techniques, study materials, rituals, and lifestyle adjustments specifically tailored for you."
+        },
+        {
+          "title": "Regular Guidance Sessions",
+          "text": "Weekly or bi-weekly one-on-one sessions with your mentor to discuss progress, address challenges, deepen understanding, and adjust practices as needed."
+        },
+        {
+          "title": "Ongoing Support & Community",
+          "text": "Access to our spiritual community, regular check-ins, email support, and resources to ensure continuous growth and support throughout your journey."
+        }
+      ],
+      "lead": "A structured approach to your spiritual development.",
+      "title": "How personal guidance works"
+    },
+    "plans": {
+      "items": [
+        {
+          "badge": "Most Popular",
+          "title": "One-on-One Video Sessions",
+          "text": "Private video sessions with your chosen mentor for personalized guidance",
+          "per": "/session",
+          "cta": "Book now"
+        },
+        {
+          "badge": "Monthly Plan",
+          "title": "Monthly Mentorship",
+          "text": "4 sessions per month with ongoing support and practice plans",
+          "per": "/month",
+          "note": "Save ₹497",
+          "cta": "Subscribe"
+        },
+        {
+          "badge": "Group Session",
+          "title": "Group Guidance",
+          "text": "Small group sessions (max 5 people) for shared learning and support",
+          "per": "/session",
+          "cta": "Join group"
+        }
+      ],
+      "lead": "Choose the guidance format that works best for you.",
+      "title": "Personal guidance sessions"
+    },
+    "testimonials": {
+      "items": [
+        {
+          "q": "Swami Devanand's guidance transformed my meditation practice from struggle to joy. I've found peace I never knew was possible.",
+          "name": "Rahul Mehta",
+          "note": "6 months of mentorship"
+        },
+        {
+          "q": "The personalized yoga plan from Dr. Priya helped me overcome chronic back pain and find spiritual connection through movement.",
+          "name": "Anjali Singh",
+          "note": "4 months of guidance"
+        },
+        {
+          "q": "Acharya Rajan's explanations of rituals gave them deep meaning. My daily practice has become truly transformative.",
+          "name": "Vikram Joshi",
+          "note": "8 months of mentorship"
+        },
+        {
+          "q": "The monthly mentorship plan gave me consistency. My spiritual practice is now a non-negotiable part of my life.",
+          "name": "Priya Desai",
+          "note": "1 year of guidance"
+        }
+      ],
+      "lead": "Hear from those who have walked this path with guidance.",
+      "title": "Transformative experiences"
+    },
+    "faq": {
+      "items": [
+        {
+          "q": "How do I choose the right mentor for me?",
+          "a": "We provide detailed mentor profiles, introductory videos, and offer a complimentary 15-minute consultation call to help you find the perfect match for your spiritual journey."
+        },
+        {
+          "q": "What if I need to change mentors?",
+          "a": "We understand that spiritual needs evolve. You can request a mentor change at any time, and we'll help you transition smoothly to a better-matched guide."
+        },
+        {
+          "q": "How often should I have guidance sessions?",
+          "a": "Most students benefit from weekly or bi-weekly sessions initially, then transition to monthly check-ins as their practice becomes established. We'll recommend a frequency based on your assessment."
+        },
+        {
+          "q": "Is the guidance suitable for beginners?",
+          "a": "Absolutely! Our mentors are experienced in guiding complete beginners. We start exactly where you are and progress at your comfortable pace."
+        },
+        {
+          "q": "What happens between sessions?",
+          "a": "You'll receive personalized practices to work on, access to our resource library, and can email your mentor with questions that arise between sessions."
+        }
+      ],
+      "lead": "Get answers to common questions about personal spiritual guidance.",
+      "title": "Frequently asked questions",
+      "ask": "Ask your question"
+    },
+    "lead": "Receive personalized spiritual guidance from experienced mentors. Transform your spiritual journey with one-on-one mentorship tailored to your unique path and aspirations.",
+    "cta": {
+      "lead": "Take the first step towards transformative spiritual growth with personalized guidance from experienced mentors who understand your unique path.",
+      "title": "Begin your guided spiritual journey today",
+      "book": "Book free consultation"
+    },
+    "quote": "When the student is ready, the teacher appears",
+    "title": "Personal Guidance",
+    "book": "Book consultation",
+    "meet": "Meet our mentors"
+  },
+  "dialog": {
+    "goalsHint": "Briefly describe what you are looking for…",
+    "title": "Book your free consultation",
+    "goals": "Your spiritual goals",
+    "received": "Request received",
+    "mentor": "Preferred mentor",
+    "submit": "Submit request",
+    "selectMentor": "Select a mentor",
+    "email": "Email address",
+    "optional": "(optional)",
+    "name": "Your name",
+    "plan": "Plan:",
+    "plans": {
+      "one-on-one": "One-on-One Video Sessions",
+      "monthly": "Monthly Mentorship",
+      "group": "Group Guidance"
+    },
+    "mentors": {
+      "swami": "Swami Devanand (Vedanta & Meditation)",
+      "priya": "Dr. Priya Sharma (Yoga & Ayurveda)",
+      "rajan": "Acharya Rajan (Scripture & Rituals)",
+      "any": "Any available mentor"
+    }
+  }
+}

@@ -1,0 +1,140 @@
+{
+  "courses": {
+    "audio-book-dhairya": {
+      "en": {
+        "title": "Audio book \"Dhairya\" (Patience)",
+        "description": "Spiritual growth"
+      }
+    },
+    "emotional-command": {
+      "hi": {
+        "title": "भावनाओं पर अधिकार (Emotional Command)"
+      },
+      "en": {
+        "description": "Emotional Command is a practical course in awareness. It teaches you to become the master of your emotions instead of their servant.\n\nThe course deals with the disturbances of the inner instrument (Antahkaran): desire, anger, fear, attachment, ego, greed, jealousy and addiction. It does not ask you to suppress or give them up. It shows scientific and spiritual ways to understand and balance them.\n\nIn this course you will learn\n• where emotions come from and how they affect the mind\n• to stay balanced in the face of desire, anger and fear\n• to make clear decisions, free from attachment and greed\n• to widen the intellect by letting go of the ego\n• to leave jealousy and insecurity behind and find inner peace\n\nBody, mind and Prana together\nThe course is not only about the mind. It aims at all-round growth:\n✔ a healthy body\n✔ balanced Prana energy\n✔ a steady mind\n✔ freedom from ego\n✔ a wide intellect\n✔ a pure Chitta\n\nEpisode by episode, you grow stronger and steadier from within on each of these levels.\n\nWhat the course contains\n16 in-depth episodes\nAbout 3 hours of concentrated teaching\nPractical examples and guided self-reflection\nExercises you can use directly in family life\n\nEmotional Command is more than a course in controlling emotions. It is the art of knowing yourself, training yourself and living a balanced life."
+      }
+    },
+    "sampurna-swasthya-vigyan": {
+      "en": {
+        "title": "Sampurna Swasthya Vigyan (The Complete Science of Health)",
+        "description": "Introduction to the course\n\nThis course on the complete science of health is an attempt to understand human life as a whole.\n\nIt explains the basic principles of Ayurveda, homeopathy and allopathy, and how these systems of medicine work on the body, the mind and the emotions.\n\nIt discusses the causes, symptoms and possible solutions of some common and some complex diseases. Along with disorders of the body, it explains mental and emotional imbalance as a root cause of health problems.\n\nStudents and seekers learn about the treatment of diseases, and also receive guidance towards a healthy lifestyle, self-awareness and a balanced life."
+      }
+    },
+    "sankhyakarika": {
+      "en": {
+        "title": "Sankhyakarika",
+        "description": "Sankhya is one of the oldest and most scientific traditions of Indian philosophy.\nTaught by the sage Kapila, it reveals the subtle relationship between Purusha (consciousness) and Prakriti (energy).\n\nIn this course you will find\n\nthe 24 principles (Tattvas), how they arise one after another and how they are related\n\nthe effect of the three Gunas (Sattva, Rajas, Tamas) on life and mind\n\na deep understanding of the levels of intellect, ego and mind\n\nthe experience of the self (Purusha) as witnessing consciousness\n\nthe Sankhya definition of liberation: to separate from Prakriti and rest in one's own true nature\n\nThis series is for seekers, students and researchers who want to live philosophy and not only read it.\nEvery episode explains the text, relates it to modern life and adds a view from meditation."
+      }
+    }
+  },
+  "books": {
+    "patience-in-life": {
+      "hi": {
+        "title": "Patience in Life (जीवन में धैर्य)",
+        "description": "क्या काम, रिश्ते या सोशल मीडिया आपको इतना थका देते हैं कि मन की शांति खो जाती है? क्या भावनाएँ अक्सर हावी हो जाती हैं और आप ऐसे निर्णय ले लेते हैं जिन पर बाद में पछतावा होता है?\n\nPatience in Life केवल एक पुस्तक नहीं, एक आध्यात्मिक मार्गदर्शक है। यह कर्म, भक्ति और ज्ञान के संगम से भीतर की शक्ति बढ़ाने और जीवन की राह पर चलने में आपकी सहायता करती है। भगवद्गीता, योग दर्शन और उपनिषद् जैसे कालजयी भारतीय शास्त्रों से प्रेरित यह पुस्तक क्रोध, लोभ, मोह, भय, ईर्ष्या और अहंकार के भीतरी तूफ़ानों को शांत करने का मार्ग दिखाती है। यह आपको एक गहरी आंतरिक यात्रा पर ले जाती है, जहाँ धैर्य केवल एक गुण नहीं रहता, बल्कि योगमय जीवन का आधार बन जाता है।\n\nयह पुस्तक उन सबके लिए है जो:\n\n1. आत्म-विकास के मार्ग पर चल रहे हैं\n\n2. भीतर की बेचैनी से जूझ रहे हैं\n\n3. भारतीय योग, दर्शन और अध्यात्म को गहराई से समझना चाहते हैं।"
+      }
+    },
+    "dhairya": {
+      "en": {
+        "title": "Dhairya (Patience)"
+      }
+    },
+    "vigyan-tatha-adhyatma": {
+      "en": {
+        "title": "Vigyan Tatha Adhyatma (Science and Spirituality)"
+      }
+    },
+    "science-and-spiritual": {
+      "hi": {
+        "title": "Science & Spiritual (विज्ञान और अध्यात्म)"
+      }
+    }
+  },
+  "events": {
+    "3-day-meditation-retreat": {
+      "hi": {
+        "title": "3 दिवसीय ध्यान शिविर",
+        "badge": "विशेष",
+        "dateText": "15 अक्टूबर 2026",
+        "timeText": "सुबह 9:00 से शाम 5:00 बजे",
+        "durationText": "3 दिन",
+        "location": "Sanyod ध्यान केंद्र",
+        "description": "तीन दिन ध्यान, सजगता, विश्राम और आंतरिक शांति का अनुभव करें।"
+      }
+    },
+    "mindfulness-wellness-retreat": {
+      "hi": {
+        "title": "सजगता और स्वास्थ्य शिविर",
+        "badge": "लोकप्रिय",
+        "dateText": "10 नवंबर 2026",
+        "timeText": "सुबह 8:00 से शाम 6:00 बजे",
+        "durationText": "2 दिन",
+        "location": "लखनऊ ध्यान केंद्र",
+        "description": "तनाव कम करने के लिए सजगता की विधियाँ और व्यावहारिक उपाय सीखें।"
+      }
+    },
+    "stress-management-workshop": {
+      "hi": {
+        "title": "तनाव प्रबंधन कार्यशाला",
+        "badge": "कार्यशाला",
+        "dateText": "25 अक्टूबर 2026",
+        "timeText": "सुबह 10:00 से दोपहर 1:00 बजे",
+        "durationText": "3 घंटे",
+        "location": "Sanyod सभागार",
+        "description": "रोज़ के तनाव को सँभालने के लिए ध्यान और श्वास की व्यावहारिक विधियाँ सीखें।"
+      }
+    },
+    "yoga-meditation-workshop": {
+      "hi": {
+        "title": "योग और ध्यान कार्यशाला",
+        "badge": "नया",
+        "dateText": "5 नवंबर 2026",
+        "timeText": "सुबह 9:00 से दोपहर 12:00 बजे",
+        "durationText": "3 घंटे",
+        "location": "Sanyod स्वास्थ्य केंद्र",
+        "description": "योग, श्वास और ध्यान का संबंध जानें।"
+      }
+    },
+    "online-meditation-course": {
+      "hi": {
+        "title": "ऑनलाइन ध्यान कोर्स",
+        "badge": "ऑनलाइन",
+        "dateText": "ऑनलाइन - कभी भी",
+        "timeText": "अपनी सुविधा से",
+        "durationText": "30 दिन",
+        "location": "ऑनलाइन",
+        "description": "निर्देशित सत्रों के साथ पूरा ध्यान कोर्स, नए साधकों के लिए भी उपयुक्त।"
+      }
+    },
+    "mindfulness-masterclass": {
+      "hi": {
+        "title": "सजगता मास्टरक्लास",
+        "badge": "लोकप्रिय",
+        "dateText": "ऑनलाइन - कभी भी",
+        "timeText": "अपनी सुविधा से",
+        "durationText": "45 दिन",
+        "location": "ऑनलाइन",
+        "description": "सजगता की उन्नत विधियाँ सीखें और शांत दिनचर्या बनाएँ।"
+      }
+    }
+  },
+  "doctors": {
+    "manoranjan-shau": {
+      "hi": {
+        "availabilityText": "आज उपलब्ध"
+      }
+    },
+    "vaidya-sudarshan": {
+      "hi": {
+        "name": "वैद्य सुदर्शन",
+        "qualification": "पारंपरिक वैद्य",
+        "availabilityText": "आज उपलब्ध"
+      }
+    },
+    "suharidia-sharma": {
+      "hi": {
+        "availabilityText": "आज उपलब्ध"
+      }
+    }
+  }
+}
