@@ -11,6 +11,7 @@ import { Entitlement } from '../../models/Entitlement';
 import { Event } from '../../models/Event';
 import { EventBooking } from '../../models/EventBooking';
 import { ContactMessage, GuidanceRequest, NewsletterSubscriber } from '../../models/FormSubmissions';
+import { GalleryPhoto } from '../../models/GalleryPhoto';
 import { Order } from '../../models/Order';
 import { Payment } from '../../models/Payment';
 import { getSettingsCached } from '../../models/Settings';
@@ -113,13 +114,14 @@ async function sectionFigures(): Promise<SectionFigures> {
       User.countDocuments({ lastLoginAt: { $gte: since } }),
     ]);
   const soon = new Date(now.getTime() + ACCESS_ENDING_DAYS * DAY_MS);
-  const [open, ending, ended, newsletter, subscribers30, untaught, settings] = await Promise.all([
+  const [open, ending, ended, newsletter, subscribers30, untaught, gallery, settings] = await Promise.all([
     Entitlement.countDocuments({ $or: [{ expiresAt: null }, { expiresAt: { $gt: now } }] }),
     Entitlement.countDocuments({ expiresAt: { $gt: now, $lte: soon } }),
     Entitlement.countDocuments({ expiresAt: { $ne: null, $lte: now } }),
     counts(NewsletterSubscriber, 'isActive'),
     NewsletterSubscriber.countDocuments({ isActive: true, subscribedAt: { $gte: since } }),
     Course.countDocuments({ isPublished: true, _id: { $nin: taught } }),
+    counts(GalleryPhoto, 'isPublished'),
     getSettingsCached(),
   ]);
   const event = Object.fromEntries(events.map((e) => [e._id, e.n]));
@@ -140,6 +142,7 @@ async function sectionFigures(): Promise<SectionFigures> {
     articles: { published: articles.true ?? 0, hidden: articles.false ?? 0 },
     doctors: { published: doctors.true ?? 0, hidden: doctors.false ?? 0 },
     events: { upcoming: event.upcoming ?? 0, anytime: event.anytime ?? 0, past: event.past ?? 0, hidden: event.hidden ?? 0 },
+    gallery: { published: gallery.true ?? 0, hidden: gallery.false ?? 0 },
     users: {
       total: Object.values(users).reduce((a, b) => a + b, 0),
       new30: newUsers,

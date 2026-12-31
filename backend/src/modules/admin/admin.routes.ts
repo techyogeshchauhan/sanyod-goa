@@ -7,6 +7,7 @@ import { adminAuthRouter } from './auth/adminAuth.routes';
 import { catalogRouter } from './catalog.routes';
 import { contentRouter } from './content.routes';
 import { exportRouter } from './export.routes';
+import { adminGalleryRouter } from './gallery.routes';
 import { insightsRouter } from './insights.routes';
 import { peopleRouter } from './people.routes';
 import { salesRouter } from './sales.routes';
@@ -27,5 +28,6 @@ adminRouter.use(accessRouter); //   who can open which course or book PDF
 adminRouter.use(salesRouter); //    dashboard, payments, orders
 adminRouter.use(catalogRouter); //  books, courses, videos
 adminRouter.use(contentRouter); //  Darshan and Health topics, articles
+adminRouter.use('/gallery', adminGalleryRouter); // photos on the home page
 adminRouter.use(servicesRouter); // doctors, consultations, events, bookings
 adminRouter.use(peopleRouter); //   users, access, messages, newsletter, settings, admins, audit log

@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { Seo } from '@/components/common/Seo';
+import { TempleDawn } from '@/components/ui/TempleDawn';
 
 export default function NotFoundPage() {
   const { t } = useTranslation();
@@ -11,7 +12,8 @@ export default function NotFoundPage() {
     { to: '/contact', icon: 'fas fa-envelope', label: t('notFound.contact') },
   ];
   return (
-    <section className="page-hero center">
+    <section className="page-hero scenic-hero center">
+      <TempleDawn />
       <Seo title={t('notFound.title')} />
       <div className="container position-relative" style={{ zIndex: 1 }}>
         <div className="eyebrow-deva">मार्ग नहीं मिला</div>

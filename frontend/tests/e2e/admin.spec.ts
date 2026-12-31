@@ -53,6 +53,7 @@ const ROUTES: [string, RegExp][] = [
   ['/admin/consultations', /Consultation Requests/],
   ['/admin/bookings', /Event Bookings/],
   ['/admin/announcement', /Announcement/],
+  ['/admin/gallery', /Home page gallery/],
   ['/admin/users', /Users/],
   ['/admin/access', /Access to courses and books/],
   ['/admin/messages', /Messages/],

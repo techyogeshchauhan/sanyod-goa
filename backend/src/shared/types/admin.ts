@@ -98,6 +98,7 @@ export interface SectionFigures {
   articles: { published: number; hidden: number };
   doctors: { published: number; hidden: number };
   events: { upcoming: number; anytime: number; past: number; hidden: number };
+  gallery: { published: number; hidden: number };
   users: { total: number; new30: number; active30: number; inactive: number };
   access: { active: number; endingSoon: number; ended: number };
   newsletter: { active: number; new30: number; unsubscribed: number };

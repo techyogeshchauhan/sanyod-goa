@@ -8,6 +8,7 @@ import BooksPage from './pages/BooksPage';
 import CoursesPage, { CourseVideosPage } from './pages/CoursesPage';
 import DashboardPage from './pages/DashboardPage';
 import { BookingsPage, EventsPage } from './pages/EventsPages';
+import GalleryPage from './pages/GalleryPage';
 import { ConsultationsPage, DoctorsPage } from './pages/HealthPages';
 import OrdersPage from './pages/OrdersPage';
 import PaymentsPage from './pages/PaymentsPage';
@@ -52,6 +53,7 @@ export default function AdminApp() {
           <Route path="users/:id" element={<UserDetailPage />} />
           <Route path="access" element={<AccessPage />} />
           <Route path="announcement" element={<AnnouncementPage />} />
+          <Route path="gallery" element={<GalleryPage />} />
           <Route path="messages" element={<MessagesPage />} />
           <Route path="newsletter" element={<NewsletterPage />} />
           <Route path="settings" element={<SettingsPage />} />

@@ -113,6 +113,14 @@ export const NAV: { section: string; items: NavItem[] }[] = [
         words: 'event camp retreat workshop online joining link',
       },
       {
+        to: '/admin/gallery',
+        icon: 'fas fa-images',
+        label: 'Home page gallery',
+        about: ({ gallery: g }) => list(n(g.published, 'photo on the site', 'photos on the site'), rest(g.hidden, 'hidden')),
+        add: 'Add photo',
+        words: 'image picture slideshow slider homepage',
+      },
+      {
         to: '/admin/announcement',
         icon: 'fas fa-bullhorn',
         label: 'Announcement',

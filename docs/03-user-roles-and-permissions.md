@@ -90,6 +90,7 @@ There is **no doctor, author or instructor role**. Doctors are content records; 
 | View users, activate/deactivate | ✅ | ✅ |
 | Grant / revoke entitlements manually, change the last day | ✅ | ✅ |
 | Write the announcement on top of the site | ✅ | ✅ |
+| Manage the photos of the home page gallery | ✅ | ✅ |
 | Download lists for Excel (written to the activity log) | ✅ | ✅ |
 | View contact messages, guidance requests, subscribers | ✅ | ✅ |
 | Edit site settings (contact info, UPI IDs, QR, hours, social links) | ❌ | ✅ |

@@ -34,6 +34,7 @@ The complete specification for rebuilding **sanyod.in** (PHP + MySQL) as a **MER
 | 13 | [Verification report](13-verification-report.md) | How each fact was checked, results, corrections, coverage gaps |
 | 14 | [Open questions and decisions](14-open-questions-and-decisions.md) | Blockers, owner decisions, decisions log |
 | 15 | [Launch checklist](15-launch-checklist.md) | What the owner must supply and approve; staging, go-live and going back, step by step |
+| 16 | [Home page redesign](16-homepage-redesign.md) | How the home page is built and why; how to manage its photo gallery |
 
 Supporting material: [`../reference/`](../reference/README.md) (captured live HTML), [`../frontend/README.md`](../frontend/README.md), [`../backend/README.md`](../backend/README.md).
 

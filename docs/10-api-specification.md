@@ -132,6 +132,7 @@ All three: rate-limited, spam check (honeypot field / Turnstile), admin email no
 | Method | Path | Auth | Response |
 | --- | --- | --- | --- |
 | GET | `/settings/public` | Public | `{ phone, email, address, workingHours, socialLinks, announcement }`. `announcement` is the message shown on top of every page, `{ id, text, linkText, linkUrl }` in the language of the request, or null when none is shown today; `id` changes with every saved change, so a closed message comes back. No UPI IDs: each book, course and programme returns its own `payTo: { upiId, qrImage }` (books: `payTo.pdf` and `payTo.hardcopy`) |
+| GET | `/gallery` | Public | `[{ id, image, captionHi, captionEn }]`: the published photos of the home page, in order. The page falls back to the other language when a caption is empty |
 | GET | `/visits` | Public | `{ total, since }`: visitors so far; `since` is the first day counted, or null if a starting figure is set ([D-38](14-open-questions-and-decisions.md#3-decisions-log)) |
 | POST | `/visits` | Public | Same answer. Counts this browser if its cookie `sanyod.visit` has no date or an earlier day's. Bots get the number without being counted. Limit: 100 new visits per hour and IP address |
 
@@ -161,6 +162,7 @@ All three: rate-limited, spam check (honeypot field / Turnstile), admin email no
 | Entitlements | `GET /admin/entitlements?status=active\|ending\|ended&itemType=&q=` · `PATCH /admin/entitlements/:id { lastDay }` (a day in India, or null for no end date) · `POST /admin/entitlements { userId, itemType, itemId }` (manual grant) · `DELETE /admin/entitlements/:id` |
 | Messages | `GET /admin/contact-messages` · `GET /admin/guidance-requests` · `GET /admin/newsletter-subscribers` (CSV export) · `PATCH …/:id { status }` |
 | Announcement | `GET/PUT /admin/announcement { enabled, text, linkText, linkUrl, i18n, startDay, endDay }` (every admin) |
+| Home page gallery | `GET/POST /admin/gallery` · `PUT/DELETE /admin/gallery/:id` (multipart `image`; `captionHi`, `captionEn`, at least one; `sortOrder`, lowest first; `isPublished`). A replaced or deleted photo is also removed from the storage |
 | Settings | `GET/PUT /admin/settings` (contact info, `upiIdBooks`, `upiIdDefault`, optional QR images, working hours, social links, `visitorsBefore`). `PUT` is super admin only. The course and programme forms accept `upiId`, `qrImage` and `removeQrImage`; a change by an ordinary admin gets 403 |
 | Admins | `GET/POST /admin/admins` · `PATCH /admin/admins/:id` (superadmin only) |
 

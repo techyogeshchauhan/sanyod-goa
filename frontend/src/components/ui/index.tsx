@@ -3,6 +3,7 @@ import { useEffect, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { optimizedSrc, thumbSrc } from '@/utils/images';
+import { TempleDawn } from './TempleDawn';
 
 /**
  * Gently fades `.reveal` elements in as they scroll into view. Mounted once in the layout; a
@@ -75,7 +76,8 @@ export function PageHero({
 }) {
   const { t } = useTranslation();
   return (
-    <section className={`page-hero${center ? ' center' : ''}${compact ? ' compact' : ''}`}>
+    <section className={`page-hero scenic-hero${center ? ' center' : ''}${compact ? ' compact' : ''}`}>
+      <TempleDawn />
       <div className="container position-relative" style={{ zIndex: 1 }}>
         {crumbs && (
           <nav className="crumbs" aria-label={t('breadcrumb')}>
