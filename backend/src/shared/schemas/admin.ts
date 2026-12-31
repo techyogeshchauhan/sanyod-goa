@@ -101,7 +101,7 @@ const rupees = z
     return Math.round(n * 100);
   });
 const requiredRupees = rupees.refine((v) => v !== null, 'Price is required');
-const optionalInt = (min: number, max: number) =>
+export const optionalInt = (min: number, max: number) =>
   z
     .union([z.number(), z.string()])
     .optional()
@@ -299,7 +299,7 @@ export const videoFormSchema = z.object({
   body: z.string().max(60000).optional().default(''),
   isFree: bool.transform((v) => v ?? false),
   /** Empty or null clears the duration. */
-  durationMinutes: z.preprocess((v) => (v === '' || v === null ? undefined : v), z.coerce.number().min(0).max(1000).optional()),
+  durationMinutes: z.preprocess((v) => v ?? undefined, optionalNumber(0, 1000)),
   isPublished: bool.transform((v) => v ?? true),
   sortOrder: z.coerce.number().int().min(0).max(100000).optional(),
 }).superRefine((v, ctx) => {

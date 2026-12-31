@@ -57,7 +57,9 @@ describe('home page gallery', () => {
     expect(await fields(send('post', {}, '', null))).toHaveProperty('image');
     expect(await fields(send('post', {}, '', Buffer.from('<svg onload="alert(1)"/>')))).toHaveProperty('image');
     expect(await fields(send('post', { captionHi: ' ', captionEn: '' }))).toEqual({ captionHi: 'Add a caption in Hindi or English.' });
-    expect(await fields(send('post', { sortOrder: -1 }))).toHaveProperty('sortOrder');
+    for (const sortOrder of [-1, 1.5, 10_000, 'first']) {
+      expect(await fields(send('post', { sortOrder: sortOrder as number })), String(sortOrder)).toEqual({ sortOrder: 'Enter a whole number between 0 and 9999' });
+    }
     expect(await GalleryPhoto.countDocuments()).toBe(0);
     await send('post', { captionEn: '' }).expect(201);
   });

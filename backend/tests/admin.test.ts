@@ -173,6 +173,8 @@ describe('A5 courses and videos', () => {
     expect(edited.body.data).toMatchObject({ level: '', discountPercent: 0, popularRank: null });
 
     const v1 = await c.post(`/api/admin/courses/${id}/videos`, { title: 'One', youtube: 'https://youtu.be/Aye-26h2v4s', durationMinutes: 5 }).expect(201);
+    const wrong = await c.post(`/api/admin/courses/${id}/videos`, { title: 'Two', youtube: 'https://youtu.be/Aye-26h2v4s', durationMinutes: '5 min' }).expect(400);
+    expect(wrong.body.error.fields).toEqual({ durationMinutes: 'Enter a number between 0 and 1000' });
     const v2 = await c.post(`/api/admin/courses/${id}/videos`, { title: 'Two', youtube: 'Aye-26h2v4x', isFree: true }).expect(201);
     expect(v1.body.data).toMatchObject({ youtubeId: 'Aye-26h2v4s', durationSec: 300, sortOrder: 1 });
     expect((await c.agent.get(`/api/admin/courses/${id}`).expect(200)).body.data.videoCount).toBe(2);

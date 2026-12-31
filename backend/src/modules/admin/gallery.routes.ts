@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { z } from '../../shared/schemas/zod';
-import { idParamSchema } from '../../shared/schemas/admin';
+import { idParamSchema, optionalInt } from '../../shared/schemas/admin';
 import type { AdminGalleryPhoto } from '../../shared/types/gallery';
 import { imageField, uploadedFile, uploadFields } from '../../middleware/upload';
 import { validate } from '../../middleware/validate';
@@ -29,7 +29,7 @@ const upload = uploadFields([imageField('image')]);
 const body = z.object({
   captionHi: z.string().trim().max(200),
   captionEn: z.string().trim().max(200),
-  sortOrder: z.coerce.number().int().min(0).max(9999),
+  sortOrder: optionalInt(0, 9999).transform((v) => v ?? 0),
   isPublished: z.enum(['true', 'false']).transform((v) => v === 'true'),
 }).refine((v) => v.captionHi || v.captionEn, { message: 'Add a caption in Hindi or English.', path: ['captionHi'] });
 
