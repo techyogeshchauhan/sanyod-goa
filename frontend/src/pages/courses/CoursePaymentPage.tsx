@@ -2,9 +2,11 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState, type FormEvent } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { formatRupees } from '@shared/utils/text';
-import { courseDetailApi, paymentsApi, settingsApi } from '@/api/catalog';
+import { canPay } from '@shared/utils/upi';
+import { courseDetailApi, paymentsApi } from '@/api/catalog';
 import { ApiError } from '@/api/client';
 import { PageError } from '@/components/common/PageState';
+import { UpiPayBox } from '@/components/payments/UpiPayBox';
 import { EmptyState, FitImage, Spinner } from '@/components/ui';
 import { useAuth } from '@/providers/AuthProvider';
 import NotFoundPage from '@/pages/NotFoundPage';
@@ -20,7 +22,6 @@ export default function CoursePaymentPage() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const { data, isLoading, error } = useQuery({ queryKey: ['course', slug, true], queryFn: () => courseDetailApi.get(slug) });
-  const { data: settings } = useQuery({ queryKey: ['settings'], queryFn: settingsApi.public, staleTime: 10 * 60 * 1000 });
   const [method, setMethod] = useState<'upi' | null>(null);
   const [transactionId, setTransactionId] = useState('');
   const [file, setFile] = useState<File | null>(null);
@@ -31,7 +32,7 @@ export default function CoursePaymentPage() {
   if (isLoading) return <Spinner />;
   if (error instanceof ApiError && error.status === 404) return <NotFoundPage />;
   if (error || !data) return <PageError error={error} />;
-  const { course, purchase } = data;
+  const { course, payTo, purchase } = data;
   if (course.videoCount === 0 && !purchase?.canWatch && purchase?.status !== 'pending') {
     return (
       <section className="section">
@@ -49,9 +50,7 @@ export default function CoursePaymentPage() {
     );
   }
   const amount = formatRupees(course.price, false);
-  const upi = settings?.upiIdDefault ?? '';
-  const qr = settings?.qrImageCourses ?? '';
-  const paymentConfigured = Boolean(upi || qr);
+  const paymentConfigured = canPay(payTo);
 
   function onFile(e: React.ChangeEvent<HTMLInputElement>) {
     const f = e.target.files?.[0];
@@ -186,15 +185,8 @@ export default function CoursePaymentPage() {
                   <>
                     <h2 className="h5 mb-3">2. Pay {amount}</h2>
                     <div id="paymentInstructions" className="mb-4">
-                      <div className="d-flex gap-3 flex-wrap align-items-center">
-                        {qr && <div className="qr-box"><img src={qr} alt="UPI QR code" /></div>}
-                        <ol className="small text-muted mb-0 ps-3">
-                          <li>Open a UPI payment app.</li>
-                          {upi && <li>Send payment to: <strong className="text-ink">{upi}</strong></li>}
-                          <li>Enter amount: <strong className="text-ink">{amount}</strong></li>
-                          <li>Complete the payment and take a screenshot.</li>
-                        </ol>
-                      </div>
+                      <UpiPayBox payTo={payTo} amount={course.price} note={course.slug} />
+                      <p className="small text-muted mb-0">Complete the payment, then take a screenshot that shows the transaction ID.</p>
                     </div>
 
                     <h2 className="h5 mb-3">3. Confirm your payment</h2>

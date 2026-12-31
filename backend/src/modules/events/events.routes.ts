@@ -9,10 +9,12 @@ import { eventBookingSchema, type EventBookingInput } from '../../shared/schemas
 import type { EventBookingSummary } from '../../shared/types/catalog';
 import { hasPassed, startOfTodayInIndia } from '../../shared/utils/dates';
 import { formatRupees } from '../../shared/utils/text';
+import { canPay } from '../../shared/utils/upi';
 import { sendMailInBackground } from '../../services/email/mailer';
 import { adminNotificationEmail } from '../../services/email/templates/adminNotification';
 import { eventBookingEmail } from '../../services/email/templates/orders';
 import { cached } from '../../services/cache';
+import { payToForEvent } from '../../services/payTo';
 import { adminNotifyAddress } from '../../services/purchases';
 import { assertTransactionUnused, duplicateTransaction } from '../../services/transactionIds';
 import { asyncHandler } from '../../utils/asyncHandler';
@@ -27,15 +29,16 @@ eventsRouter.get(
   '/',
   requireUser,
   asyncHandler(async (_req, res) => {
-    const data = await cached('events:list', async () =>
-      (
+    const data = await cached('events:list', async () => {
+      const settings = await getSettingsCached();
+      return (
         await Event.find({ isPublished: true, $or: [{ startDate: null }, { startDate: { $gte: startOfTodayInIndia() } }] }).sort({
           category: 1,
           sortOrder: 1,
           createdAt: 1,
         })
-      ).map(toEventSummary),
-    );
+      ).map((e) => toEventSummary(e, settings));
+    });
     res.json({ data });
   }),
 );
@@ -53,8 +56,8 @@ eventBookingsRouter.post(
     if (hasPassed(event.startDate)) {
       throw conflict('EVENT_PASSED', 'This programme has already taken place, so it can no longer be booked. If you have already paid, please contact us.');
     }
-    const settings = await getSettingsCached();
-    if (!settings.upiIdDefault?.trim() && !settings.qrImageBooks?.trim()) {
+    const payTo = payToForEvent(event, await getSettingsCached());
+    if (!canPay(payTo)) {
       throw badRequest('Event payment details are not configured yet. Please contact the site administrator.');
     }
     let booking: EventBookingDoc | null = null;
@@ -67,6 +70,7 @@ eventBookingsRouter.post(
         phone: input.phone,
         amount: event.price,
         upiTransactionId: input.upiTransactionId,
+        paidToUpiId: payTo.upiId,
       });
       await assertTransactionUnused(input.upiTransactionId, booking._id);
     } catch (err) {
@@ -93,6 +97,7 @@ eventBookingsRouter.post(
         Phone: input.phone,
         Amount: formatRupees(event.price),
         'Transaction ID': input.upiTransactionId,
+        'Paid to': payTo.upiId || 'QR code',
       }),
     );
     res.status(201).json({ data: { id: String(booking._id), message: 'Booking details submitted successfully!' } });

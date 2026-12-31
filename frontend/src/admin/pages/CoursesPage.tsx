@@ -4,6 +4,7 @@ import { Link, useParams } from 'react-router-dom';
 import type { AdminCourse, AdminVideo } from '@shared/types/admin';
 import { duration, rupees } from '@/utils/format';
 import { adminApi, toFormData } from '../api';
+import { UpiFields, useUpiFields } from '../UpiFields';
 import {
   AdminModal,
   confirmAction,
@@ -77,6 +78,7 @@ export default function CoursesPage() {
                     <td>
                       <strong>{c.title}</strong>
                       <div className="small text-muted">/courses/{c.slug}{c.legacyId ? ` · old id ${c.legacyId}` : ''}</div>
+                      {c.upiId && <div className="small text-muted">Pays to {c.upiId}</div>}
                     </td>
                     <td>
                       {rupees(c.price)}
@@ -124,6 +126,7 @@ function CourseForm({ course, onClose }: { course: AdminCourse | null; onClose: 
     sortOrder: String(course?.sortOrder ?? 0),
   });
   const [image, setImage] = useState<File | null>(null);
+  const upi = useUpiFields(course);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
   const set = (k: keyof typeof v) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
@@ -131,10 +134,11 @@ function CourseForm({ course, onClose }: { course: AdminCourse | null; onClose: 
   const err = (k: string) => errors[k] && <div className="invalid-feedback d-block">{errors[k]}</div>;
 
   async function save() {
+    if (!(await upi.confirm(v.title))) return;
     setBusy(true);
     setErrors({});
     try {
-      const data = toFormData(v, { image });
+      const data = toFormData({ ...v, ...upi.values }, { image, ...upi.files });
       if (course) await adminApi.form('patch', `/courses/${course.id}`, data);
       else await adminApi.form('post', '/courses', data);
       toast(course ? 'Course saved' : 'Course added');
@@ -160,7 +164,7 @@ function CourseForm({ course, onClose }: { course: AdminCourse | null; onClose: 
         </>
       }
     >
-      <FormErrors errors={errors} shown={['title', 'slug', 'price', 'discountPercent', 'level', 'popularRank', 'image', 'sortOrder']} labels={{ description: 'Description' }} />
+      <FormErrors errors={errors} shown={['title', 'slug', 'price', 'discountPercent', 'level', 'popularRank', 'image', 'sortOrder', 'upiId', 'qrImage']} labels={{ description: 'Description' }} />
       <div className="row g-3">
         <div className="col-md-8">
           <label className="form-label fw-semibold">Title *</label>
@@ -216,6 +220,7 @@ function CourseForm({ course, onClose }: { course: AdminCourse | null; onClose: 
             <label className="form-check-label" htmlFor="cert">Shows "Certificate"</label>
           </div>
         </div>
+        <UpiFields upi={upi} error={err} />
       </div>
     </AdminModal>
   );

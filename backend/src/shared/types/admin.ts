@@ -42,6 +42,8 @@ export interface AdminPayment {
   amount: number;
   paymentMethod: PaymentMethod;
   upiTransactionId: string;
+  /** UPI ID the customer was asked to pay; empty for older records. */
+  paidToUpiId: string;
   status: PaymentStatus;
   rejectionReason: string | null;
   reviewedBy: string | null;
@@ -104,6 +106,8 @@ export interface AdminCourse {
   level: string;
   hasCertificate: boolean;
   popularRank: number | null;
+  upiId: string;
+  qrImage: string | null;
   videoCount: number;
   isPublished: boolean;
   sortOrder: number;
@@ -178,6 +182,8 @@ export interface AdminEvent {
   enrolledCount: number;
   rating: number | null;
   ctaLabel: 'Book Now' | 'Enroll Now';
+  upiId: string;
+  qrImage: string | null;
   isPublished: boolean;
   sortOrder: number;
   bookings: number;
@@ -193,6 +199,8 @@ export interface AdminBooking {
   phone: string;
   amount: number;
   upiTransactionId: string;
+  /** UPI ID the customer was asked to pay; empty for older records. */
+  paidToUpiId: string;
   status: BookingStatus;
   createdAt: string;
 }
@@ -236,8 +244,9 @@ export interface AdminSubscriber {
 
 export interface AdminSettings {
   upiIdDefault: string;
-  upiIdPdf: string;
-  upiIdHardcopy: string;
+  upiIdBooks: string;
+  /** The separate IDs still in use because no shared books ID has been saved yet; null once it has. */
+  oldBookUpiIds: { pdf: string; hardcopy: string } | null;
   qrImageBooks: string;
   qrImageCourses: string;
   contactEmail: string;

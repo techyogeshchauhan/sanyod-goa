@@ -7,6 +7,7 @@ import type { BookingStatus } from '@shared/types/catalog';
 import { hasPassed } from '@shared/utils/dates';
 import { dateTime, rupees } from '@/utils/format';
 import { adminApi, toFormData } from '../api';
+import { UpiFields, useUpiFields } from '../UpiFields';
 import {
   AdminModal,
   confirmAction,
@@ -89,6 +90,7 @@ export function EventsPage() {
                     <td>
                       <strong>{e.title}</strong>
                       <div className="small text-muted">{e.location}</div>
+                      {e.upiId && <div className="small text-muted">Pays to {e.upiId}</div>}
                     </td>
                     <td>{CATEGORY[e.category]}</td>
                     <td className="small">
@@ -122,7 +124,7 @@ export function EventsPage() {
 }
 
 /** Fields that show their error next to the input; any other error is listed above the form. */
-const EVENT_INLINE = ['title', 'badge', 'startDate', 'dateText', 'timeText', 'durationText', 'location', 'price', 'capacity', 'image', 'enrolledCount', 'rating', 'sortOrder'];
+const EVENT_INLINE = ['title', 'badge', 'startDate', 'dateText', 'timeText', 'durationText', 'location', 'price', 'capacity', 'image', 'enrolledCount', 'rating', 'sortOrder', 'upiId', 'qrImage'];
 
 function EventForm({ event, onClose }: { event: AdminEvent | null; onClose: () => void }) {
   const qc = useQueryClient();
@@ -146,6 +148,7 @@ function EventForm({ event, onClose }: { event: AdminEvent | null; onClose: () =
     sortOrder: String(event?.sortOrder ?? 0),
   });
   const [image, setImage] = useState<File | null>(null);
+  const upi = useUpiFields(event);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
   const set = (k: keyof typeof v) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) =>
@@ -153,10 +156,11 @@ function EventForm({ event, onClose }: { event: AdminEvent | null; onClose: () =
   const err = (k: string) => errors[k] && <div className="invalid-feedback d-block">{errors[k]}</div>;
 
   async function save() {
+    if (!(await upi.confirm(v.title))) return;
     setBusy(true);
     setErrors({});
     try {
-      const data = toFormData(v, { image });
+      const data = toFormData({ ...v, ...upi.values }, { image, ...upi.files });
       if (event) await adminApi.form('patch', `/events/${event.id}`, data);
       else await adminApi.form('post', '/events', data);
       toast('Programme saved');
@@ -268,6 +272,7 @@ function EventForm({ event, onClose }: { event: AdminEvent | null; onClose: () =
           <input className="form-control" inputMode="numeric" value={v.sortOrder} onChange={set('sortOrder')} />
           {err('sortOrder')}
         </div>
+        <UpiFields upi={upi} error={err} />
         <div className="col-12">
           <div className="form-check">
             <input className="form-check-input" type="checkbox" id="epub" checked={v.isPublished} onChange={set('isPublished')} />
@@ -346,7 +351,10 @@ export function BookingsPage() {
                     </td>
                     <td>{b.eventTitle}</td>
                     <td>{rupees(b.amount, false)}</td>
-                    <td><code>{b.upiTransactionId}</code></td>
+                    <td>
+                      <code>{b.upiTransactionId}</code>
+                      {b.paidToUpiId && <div className="small text-muted">to {b.paidToUpiId}</div>}
+                    </td>
                     <td><StatusBadge status={b.status} /></td>
                     <td className="text-end text-nowrap">
                       {b.status !== 'confirmed' && (

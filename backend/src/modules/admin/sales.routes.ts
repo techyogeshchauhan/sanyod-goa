@@ -55,6 +55,7 @@ export function toAdminPayment(p: PaymentDoc): AdminPayment {
     amount: p.amount,
     paymentMethod: p.paymentMethod ?? 'upi',
     upiTransactionId: p.upiTransactionId,
+    paidToUpiId: p.paidToUpiId ?? '',
     status: p.status ?? 'pending',
     rejectionReason: p.rejectionReason ?? null,
     reviewedBy: reviewer && typeof reviewer === 'object' && 'username' in reviewer ? (reviewer.username ?? null) : null,

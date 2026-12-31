@@ -6,9 +6,11 @@ import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { eventBookingSchema } from '@shared/schemas/purchases';
 import type { EventCategory, EventSummary } from '@shared/types/catalog';
-import { eventsApi, settingsApi } from '@/api/catalog';
+import { canPay } from '@shared/utils/upi';
+import { eventsApi } from '@/api/catalog';
 import { FieldError } from '@/components/common/FieldError';
 import { PageError } from '@/components/common/PageState';
+import { UpiPayBox } from '@/components/payments/UpiPayBox';
 import { EmptyState, FitImage, PageHero, Spinner } from '@/components/ui';
 import { useAuth } from '@/providers/AuthProvider';
 import { applyApiError } from '@/utils/forms';
@@ -174,7 +176,6 @@ function BookingModal({ event, onClosed }: { event: EventSummary | null; onClose
   const { user } = useAuth();
   const queryClient = useQueryClient();
   const [status, setStatus] = useState<{ type: 'success' | 'danger'; text: string } | null>(null);
-  const { data: settings } = useQuery({ queryKey: ['settings'], queryFn: settingsApi.public, staleTime: 10 * 60 * 1000 });
   const {
     register,
     handleSubmit,
@@ -214,9 +215,7 @@ function BookingModal({ event, onClosed }: { event: EventSummary | null; onClose
     }
   });
 
-  const upiId = settings?.upiIdDefault ?? '';
-  const qr = settings?.qrImageBooks ?? '';
-  const paymentConfigured = Boolean(upiId || qr);
+  const paymentConfigured = canPay(event?.payTo);
 
   return (
     <div className="modal fade" id="bookingModal" tabIndex={-1} aria-hidden="true" aria-labelledby="bookingModalTitle" ref={ref}>
@@ -231,7 +230,6 @@ function BookingModal({ event, onClosed }: { event: EventSummary | null; onClose
           <div className="modal-body">
             <form id="bookingForm" onSubmit={onSubmit} noValidate>
               {status && <div className={`alert alert-${status.type}`}>{status.text}</div>}
-              {!paymentConfigured && <div className="alert alert-warning">Event payment details are not configured. Please contact the site administrator.</div>}
               <div className="row g-4">
                 <div className="col-md-6">
                   <div className="card-flat h-100" style={{ background: 'var(--surface-2)' }}>
@@ -250,17 +248,11 @@ function BookingModal({ event, onClosed }: { event: EventSummary | null; onClose
                       <span className="text-muted">Location</span>
                       <span id="event_location" className="text-end">{event?.location || '—'}</span>
                     </div>
-                    <div className="summary-line total">
+                    <div className="summary-line total mb-3">
                       <span>Price</span>
                       <span id="event_price">{event ? `₹${(event.price / 100).toFixed(2)}` : ''}</span>
                     </div>
-                    <div className="text-center mt-3">
-                      {qr && <div className="qr-box"><img src={qr} alt="UPI QR code" /></div>}
-                      {upiId && <div className="upi-row mt-3">
-                        <span className="small text-muted">UPI ID</span>
-                        <code>{upiId}</code>
-                      </div>}
-                    </div>
+                    {event && <UpiPayBox payTo={event.payTo} amount={event.price} note={event.slug} />}
                   </div>
                 </div>
                 <div className="col-md-6 d-grid gap-3 align-content-start">

@@ -1,10 +1,12 @@
 import { Router } from 'express';
 import { z } from 'zod';
 import { Book } from '../../models/Book';
+import { getSettingsCached } from '../../models/Settings';
 import { activeUser } from '../../middleware/auth';
 import { validate } from '../../middleware/validate';
 import type { BookDetailResponse } from '../../shared/types/catalog';
 import { browserCache, cached } from '../../services/cache';
+import { payToForBook } from '../../services/payTo';
 import { bookPurchaseStatus } from '../../services/purchases';
 import { asyncHandler } from '../../utils/asyncHandler';
 import { notFound } from '../../utils/errors';
@@ -76,9 +78,10 @@ booksRouter.get(
       return doc ? { id: String(doc._id), detail: toBookDetail(doc) } : null;
     });
     if (!book) throw notFound('Book not found!');
-    const user = await activeUser(req);
+    const [user, settings] = await Promise.all([activeUser(req), getSettingsCached()]);
     const data: BookDetailResponse = {
       book: book.detail,
+      payTo: { pdf: payToForBook('pdf', settings), hardcopy: payToForBook('hardcopy', settings) },
       purchase: user ? await bookPurchaseStatus(user.id, book.id) : null,
     };
     res.json({ data });

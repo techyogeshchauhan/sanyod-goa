@@ -77,22 +77,33 @@ test('every admin page loads without errors', async ({ page }) => {
 test('settings: a super admin saves payment details', async ({ page }) => {
   await login(page, ADMIN_USER as string, ADMIN_PASSWORD as string);
   await page.goto('/admin/settings');
-  const upi = page.locator('label:has-text("UPI ID for courses and events") + input');
+  const upi = page.getByLabel('UPI ID for courses and programmes');
+  const books = page.getByLabel('UPI ID for books (PDF and hard copy)');
+  const save = async () => {
+    await page.click('button:has-text("Save settings")');
+    // Every changed UPI ID has to be confirmed; on a repeat run nothing changes.
+    const confirm = page.locator('.swal2-confirm:has-text("Yes, change it")');
+    await expect(confirm.or(page.locator('.swal2-toast, .alert-danger li').first())).toBeVisible();
+    while (await confirm.isVisible()) {
+      await confirm.click();
+      await page.waitForTimeout(400);
+    }
+  };
   await upi.fill('e2e-audit@upi');
-  await page.locator('label:has-text("UPI ID shown for book PDFs") + input').fill('e2e-audit@upi');
-  await page.locator('label:has-text("UPI ID shown for hard copies") + input').fill('e2e-audit@upi');
+  await books.fill('e2e-audit@upi');
   await expect(page.locator('label:has-text("Send new-order alerts to") + input')).toHaveAttribute('placeholder', 'empty = no email alerts');
 
   // A bad opening-hours row is reported (it has no inline slot).
   await page.click('button:has-text("Add row")');
-  await page.click('button:has-text("Save settings")');
+  await save();
   await expect(page.locator('.alert-danger li').first()).toContainText('Opening hours, row');
   await page.locator('button:has-text("Remove")').last().click();
 
-  await page.click('button:has-text("Save settings")');
+  await save();
   await expect(page.locator('.swal2-toast')).toContainText('Settings saved');
   await page.reload();
   await expect(upi).toHaveValue('e2e-audit@upi');
+  await expect(books).toHaveValue('e2e-audit@upi');
 });
 
 test('books: create, clear an optional field, delete', async ({ page }) => {

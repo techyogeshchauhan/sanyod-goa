@@ -5,8 +5,10 @@ import { SHIPPING_STATES } from '@shared/constants';
 import { addressSchema } from '@shared/schemas/purchases';
 import type { Address, BookDetail, BookPurchaseStatus, PaymentSummary } from '@shared/types/catalog';
 import { ApiError } from '@/api/client';
+import { canPay } from '@shared/utils/upi';
 import { booksApi, paymentsApi, settingsApi } from '@/api/catalog';
 import { PageError } from '@/components/common/PageState';
+import { UpiPayBox } from '@/components/payments/UpiPayBox';
 import { FitImage, Spinner, StatusChip } from '@/components/ui';
 import { useAuth } from '@/providers/AuthProvider';
 import NotFoundPage from '@/pages/NotFoundPage';
@@ -22,8 +24,8 @@ export default function BookDetailPage() {
   const { user } = useAuth();
   const queryClient = useQueryClient();
   const { data, isLoading, error } = useQuery({ queryKey: ['book', slug], queryFn: () => booksApi.get(slug) });
-  const { data: settings } = useQuery({ queryKey: ['settings'], queryFn: settingsApi.public, staleTime: 10 * 60 * 1000 });
 
+  const { data: settings } = useQuery({ queryKey: ['settings'], queryFn: settingsApi.public, staleTime: 10 * 60 * 1000 });
   const [option, setOption] = useState<Option>('pdf');
   const [showPayment, setShowPayment] = useState(false);
   const [address, setAddress] = useState<Address>({ ...EMPTY_ADDRESS, fullName: user?.name ?? '' });
@@ -33,7 +35,6 @@ export default function BookDetailPage() {
   const [submitting, setSubmitting] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
   const [success, setSuccess] = useState<{ payment: PaymentSummary; emailSent: boolean } | null>(null);
-  const [copied, setCopied] = useState(false);
   const checkoutRef = useRef<HTMLDivElement>(null);
   const successRef = useRef<HTMLDivElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
@@ -50,9 +51,8 @@ export default function BookDetailPage() {
   const pdfPrice = book.pricePdf;
   const hardPrice = book.priceHardcopy;
   const price = option === 'pdf' ? pdfPrice : hardPrice;
-  const upiId = option === 'pdf' ? settings?.upiIdPdf ?? '' : settings?.upiIdHardcopy ?? '';
-  const qr = settings?.qrImageBooks ?? '';
-  const paymentConfigured = Boolean(upiId || qr);
+  const payTo = option === 'pdf' ? data.payTo.pdf : data.payTo.hardcopy;
+  const paymentConfigured = canPay(payTo);
 
   const pdfBlocked = Boolean(purchase?.canRead || purchase?.pdf === 'pending' || purchase?.pdf === 'approved');
   const hardBlocked = purchase?.hardcopy === 'pending' || purchase?.hardcopy === 'approved';
@@ -81,16 +81,6 @@ export default function BookDetailPage() {
       n.delete(name);
       return n;
     });
-  }
-
-  async function copyUpiId() {
-    try {
-      await navigator.clipboard.writeText(upiId);
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 2000);
-    } catch {
-      window.alert(`Failed to copy UPI ID. Please copy manually: ${upiId}`);
-    }
   }
 
   async function onSubmit(e: FormEvent) {
@@ -378,33 +368,10 @@ export default function BookDetailPage() {
                     </div>
                     <div className="col-md-7">
                       <h3 className="h4">Pay via UPI</h3>
-                      {!paymentConfigured && <div className="alert alert-warning">Payment details are not configured yet. Please contact the site administrator.</div>}
                       <p className="text-muted small mb-3">
                         {option === 'pdf' ? 'Paying for PDF Version - Instant Digital Delivery' : 'Paying for Hard Book - Physical Delivery with Shipping'}
                       </p>
-                      <div className="d-flex gap-3 flex-wrap align-items-center mb-3">
-                        {qr && <div className="qr-box"><img src={qr} alt={option === 'pdf' ? 'PDF payment QR code' : 'Hard book payment QR code'} /></div>}
-                        <div className="flex-grow-1" style={{ minWidth: 200 }}>
-                          <p className="small text-muted mb-2">{upiId ? (qr ? 'Scan with any UPI app, or pay to:' : 'Pay to:') : 'Scan with a UPI app:'}</p>
-                          {upiId && <div className="upi-row">
-                            <code id="upi-id">{upiId}</code>
-                            <button type="button" className={`btn btn-sm ${copied ? 'btn-success' : 'btn-light'}`} onClick={copyUpiId}>
-                              {copied ? (
-                                <>
-                                  <i className="fas fa-check"></i> Copied!
-                                </>
-                              ) : (
-                                <>
-                                  <i className="fas fa-copy"></i> Copy
-                                </>
-                              )}
-                            </button>
-                          </div>}
-                          <p className="mt-3 mb-0">
-                            Amount: <strong className="price" style={{ fontSize: '1.3rem' }} id="payment-amount">{rupees(price, false)}</strong>
-                          </p>
-                        </div>
-                      </div>
+                      <UpiPayBox payTo={payTo} amount={price} note={book.slug} />
 
                       <form onSubmit={onSubmit} id="payment-form" noValidate>
                         {formError && (

@@ -23,6 +23,7 @@ import { deleteStored, publicUrl, saveUpload } from '../../services/storage';
 import { asyncHandler } from '../../utils/asyncHandler';
 import { badRequest, conflict, notFound } from '../../utils/errors';
 import { audit, createdAt, defined, paged, searchFilter, skip, slugify, uniqueSlug } from './helpers';
+import { applyItemPayment, type ItemPayment } from './itemPayment';
 import { z } from 'zod';
 
 export const catalogRouter = Router();
@@ -198,6 +199,8 @@ function toAdminCourse(c: CourseDoc, students: number): AdminCourse {
     level: c.level ?? '',
     hasCertificate: c.hasCertificate ?? false,
     popularRank: c.popularRank ?? null,
+    upiId: c.upiId ?? '',
+    qrImage: publicUrl(c.qrImage),
     videoCount: c.videoCount ?? 0,
     isPublished: c.isPublished ?? true,
     sortOrder: c.sortOrder ?? 0,
@@ -246,7 +249,7 @@ catalogRouter.get(
   }),
 );
 
-const courseUpload = uploadFields([imageField('image')]);
+const courseUpload = uploadFields([imageField('image'), imageField('qrImage')]);
 
 function courseFields(input: CourseFormInput) {
   return defined({
@@ -273,13 +276,17 @@ catalogRouter.post(
     const image = uploadedFile(req, 'image');
     if (!image) throw badRequest('Please upload a course image', { image: 'Please upload a course image' });
     const slug = await uniqueSlug(Course, input.slug ?? slugify(input.title, 'course'));
+    const payment: ItemPayment = { upiId: '', qrImage: '' };
+    const paymentChange = await applyItemPayment(req, input, payment);
     const key = await saveUpload('public', 'courses', image, 'course');
     try {
-      const course = await Course.create({ ...courseFields(input), slug, image: key });
+      const course = await Course.create({ ...courseFields(input), ...payment, slug, image: key });
       await audit(req, 'course.create', 'Course', course._id, { title: course.title });
+      await paymentChange?.done('Course', course._id, course.title);
       res.status(201).json({ data: toAdminCourse(course, 0) });
     } catch (err) {
       await deleteStored('public', key);
+      await paymentChange?.undo();
       throw err;
     }
   }),
@@ -293,12 +300,19 @@ catalogRouter.patch(
     const input = req.body as CourseFormInput;
     const course = await Course.findById(req.params.id);
     if (!course) throw notFound('Course not found');
+    const paymentChange = await applyItemPayment(req, input, course);
     Object.assign(course, courseFields(input));
     if (input.slug && input.slug !== course.slug) course.slug = await uniqueSlug(Course, input.slug, course._id);
     const image = uploadedFile(req, 'image');
     const oldImage = course.image;
     if (image) course.image = await saveUpload('public', 'courses', image, 'course');
-    await course.save();
+    try {
+      await course.save();
+    } catch (err) {
+      await paymentChange?.undo();
+      throw err;
+    }
+    await paymentChange?.done('Course', course._id, course.title);
     if (image && !isLegacyPath(oldImage)) await deleteStored('public', oldImage);
     await audit(req, 'course.update', 'Course', course._id, { title: course.title });
     const students = await studentsByCourse([course._id]);
@@ -318,6 +332,7 @@ catalogRouter.delete(
     await CourseVideo.deleteMany({ course: course._id });
     await course.deleteOne();
     if (!isLegacyPath(course.image)) await deleteStored('public', course.image);
+    await deleteStored('public', course.qrImage);
     await audit(req, 'course.delete', 'Course', course._id, { title: course.title });
     res.status(204).end();
   }),

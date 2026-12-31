@@ -16,6 +16,7 @@ import type {
 } from '@shared/types/admin';
 import { dateTime, rupees, shortDate } from '@/utils/format';
 import { adminApi, toFormData } from '../api';
+import { confirmUpiChange } from '../UpiFields';
 import { useAdminAuth } from '../AdminAuth';
 import {
   AdminModal,
@@ -484,16 +485,19 @@ export function SettingsPage() {
   if (!isSuper) return <div className="alert alert-warning">Only a super admin can change the site settings.</div>;
   if (error && !v) return <QueryError error={error} onRetry={() => void refetch()} />;
   if (!v) return <Loading />;
-  const set = (k: 'upiIdDefault' | 'upiIdPdf' | 'upiIdHardcopy' | 'contactEmail' | 'contactPhone' | 'location' | 'adminNotifyEmail') =>
+  const set = (k: 'upiIdDefault' | 'upiIdBooks' | 'contactEmail' | 'contactPhone' | 'location' | 'adminNotifyEmail') =>
     (e: React.ChangeEvent<HTMLInputElement>) => setV((s) => (s ? { ...s, [k]: e.target.value } : s));
   const err = (k: string) => errors[k] && <div className="invalid-feedback d-block">{errors[k]}</div>;
 
   async function save() {
-    if (!v) return;
+    if (!v || !data) return;
+    if (v.upiIdDefault.trim() !== data.upiIdDefault && !(await confirmUpiChange('courses and programmes without their own UPI ID', data.upiIdDefault, v.upiIdDefault.trim()))) return;
+    const oldBooks = data.upiIdBooks || (data.oldBookUpiIds ? `${data.oldBookUpiIds.pdf || 'none'} (PDF) and ${data.oldBookUpiIds.hardcopy || 'none'} (hard copy)` : '');
+    if (v.upiIdBooks.trim() !== data.upiIdBooks && !(await confirmUpiChange('all books, PDF and hard copy', oldBooks, v.upiIdBooks.trim()))) return;
     setBusy(true);
     setErrors({});
     try {
-      const { qrImageBooks: _b, qrImageCourses: _c, socialLinks, workingHours, ...fields } = v;
+      const { qrImageBooks: _b, qrImageCourses: _c, oldBookUpiIds: _o, socialLinks, workingHours, ...fields } = v;
       await adminApi.form(
         'put',
         '/settings',
@@ -528,25 +532,26 @@ export function SettingsPage() {
       <FormErrors errors={errors} shown={SETTINGS_INLINE} labels={settingsErrorLabels(v.workingHours.length)} />
       <div className="admin-panel">
         <h5>Payments (UPI)</h5>
-        <p className="small text-muted">Only UPI payments with a transaction ID and proof are currently supported. Leave an ID or QR image empty to disable that payment route.</p>
+        <p className="small text-muted">Customers pay by UPI and send a transaction ID and proof. The QR code is drawn from the UPI ID and price. Upload a picture only if your bank gave you a special one; it is removed when you change its UPI ID.</p>
+        {v.oldBookUpiIds && (
+          <div className="alert alert-warning small">
+            <strong>Books still use two separate UPI IDs:</strong> {v.oldBookUpiIds.pdf || 'none'} for PDFs and {v.oldBookUpiIds.hardcopy || 'none'} for hard copies. Enter one UPI ID for books below to replace both.
+          </div>
+        )}
         <div className="row g-3">
-          <div className="col-md-4">
-            <label className="form-label fw-semibold">UPI ID for courses and events</label>
-            <input className="form-control" value={v.upiIdDefault} onChange={set('upiIdDefault')} />
-            {err('upiIdDefault')}
-          </div>
-          <div className="col-md-4">
-            <label className="form-label fw-semibold">UPI ID shown for book PDFs</label>
-            <input className="form-control" value={v.upiIdPdf} onChange={set('upiIdPdf')} />
-            {err('upiIdPdf')}
-          </div>
-          <div className="col-md-4">
-            <label className="form-label fw-semibold">UPI ID shown for hard copies</label>
-            <input className="form-control" value={v.upiIdHardcopy} onChange={set('upiIdHardcopy')} />
-            {err('upiIdHardcopy')}
+          <div className="col-md-6">
+            <label className="form-label fw-semibold" htmlFor="upi-books">UPI ID for books (PDF and hard copy)</label>
+            <input id="upi-books" className="form-control" value={v.upiIdBooks} onChange={set('upiIdBooks')} placeholder="name@bank" autoComplete="off" />
+            {err('upiIdBooks')}
           </div>
           <div className="col-md-6">
-            <ImageInput label="QR code: books and events" current={removeQr.books ? null : v.qrImageBooks} file={qrBooks} onFile={setQrBooks} />
+            <label className="form-label fw-semibold" htmlFor="upi-default">UPI ID for courses and programmes</label>
+            <input id="upi-default" className="form-control" value={v.upiIdDefault} onChange={set('upiIdDefault')} placeholder="name@bank" autoComplete="off" />
+            <div className="form-text">Used by every course and programme that has no UPI ID of its own.</div>
+            {err('upiIdDefault')}
+          </div>
+          <div className="col-md-6">
+            <ImageInput label="Own QR picture: books (optional)" current={removeQr.books ? null : v.qrImageBooks} file={qrBooks} onFile={setQrBooks} />
             {v.qrImageBooks && !qrBooks && (
               <div className="form-check mb-2" style={{ marginTop: "-0.5rem" }}>
                 <input className="form-check-input" type="checkbox" id="rmqrb" checked={removeQr.books} onChange={(e) => setRemoveQr({ ...removeQr, books: e.target.checked })} />
@@ -556,7 +561,7 @@ export function SettingsPage() {
             {err('qrImageBooks')}
           </div>
           <div className="col-md-6">
-            <ImageInput label="QR code: course payments" current={removeQr.courses ? null : v.qrImageCourses} file={qrCourses} onFile={setQrCourses} />
+            <ImageInput label="Own QR picture: courses and programmes (optional)" current={removeQr.courses ? null : v.qrImageCourses} file={qrCourses} onFile={setQrCourses} />
             {v.qrImageCourses && !qrCourses && (
               <div className="form-check mb-2" style={{ marginTop: "-0.5rem" }}>
                 <input className="form-check-input" type="checkbox" id="rmqrc" checked={removeQr.courses} onChange={(e) => setRemoveQr({ ...removeQr, courses: e.target.checked })} />
@@ -632,7 +637,7 @@ export function SettingsPage() {
 
 /** Settings fields with an inline error; the rest (opening hours rows) are listed at the top. */
 const SETTINGS_INLINE = [
-  'upiIdDefault', 'upiIdPdf', 'upiIdHardcopy', 'qrImageBooks', 'qrImageCourses', 'contactEmail', 'contactPhone', 'location',
+  'upiIdDefault', 'upiIdBooks', 'qrImageBooks', 'qrImageCourses', 'contactEmail', 'contactPhone', 'location',
   'facebookUrl', 'twitterUrl', 'instagramUrl', 'linkedinUrl', 'adminNotifyEmail',
 ];
 function settingsErrorLabels(rows: number): Record<string, string> {

@@ -36,8 +36,9 @@ import type {
   AdminUserDetail,
   AuditEntry,
 } from '../../shared/types/admin';
+import { qrUrl } from '../../services/payTo';
 import { grantAccess, hasEnded, withOrderNumber } from '../../services/purchases';
-import { deleteStored, publicUrl, saveUpload } from '../../services/storage';
+import { deleteStored, saveUpload } from '../../services/storage';
 import { asyncHandler } from '../../utils/asyncHandler';
 import { AppError, badRequest, conflict, notFound } from '../../utils/errors';
 import { hashPassword, verifyBcrypt } from '../../utils/passwords';
@@ -306,10 +307,10 @@ async function adminSettings(): Promise<AdminSettings> {
   const s = await getSettings();
   return {
     upiIdDefault: s.upiIdDefault ?? '',
-    upiIdPdf: s.upiIdPdf ?? '',
-    upiIdHardcopy: s.upiIdHardcopy ?? '',
-    qrImageBooks: publicUrl(s.qrImageBooks) ?? '',
-    qrImageCourses: publicUrl(s.qrImageCourses) ?? '',
+    upiIdBooks: s.upiIdBooks ?? '',
+    oldBookUpiIds: !s.upiIdBooks && (s.upiIdPdf || s.upiIdHardcopy) ? { pdf: s.upiIdPdf ?? '', hardcopy: s.upiIdHardcopy ?? '' } : null,
+    qrImageBooks: qrUrl(s.qrImageBooks) ?? '',
+    qrImageCourses: qrUrl(s.qrImageCourses) ?? '',
     contactEmail: s.contactEmail ?? '',
     contactPhone: s.contactPhone ?? '',
     location: s.location ?? '',
@@ -340,11 +341,15 @@ peopleRouter.put(
   asyncHandler(async (req, res) => {
     const input = req.body as SettingsFormInput;
     const s = await getSettings();
-    const { facebookUrl, twitterUrl, instagramUrl, linkedinUrl, removeQrImageBooks, removeQrImageCourses, ...fields } = input;
-    Object.assign(s, fields, {
-      upiIdDefault: input.upiIdDefault ?? '',
-      upiIdPdf: input.upiIdPdf ?? '',
-      upiIdHardcopy: input.upiIdHardcopy ?? '',
+    const { facebookUrl, twitterUrl, instagramUrl, linkedinUrl, removeQrImageBooks, removeQrImageCourses, upiIdDefault, upiIdBooks, ...fields } = input;
+    const before = { upiIdDefault: s.upiIdDefault ?? '', upiIdBooks: s.upiIdBooks ?? '' };
+    const after = { upiIdDefault: upiIdDefault ?? before.upiIdDefault, upiIdBooks: upiIdBooks ?? before.upiIdBooks };
+    const changed = { default: after.upiIdDefault !== before.upiIdDefault, books: after.upiIdBooks !== before.upiIdBooks };
+    // The older per-format IDs follow the shared one, so the previous version of the site also uses it.
+    if (changed.books) Object.assign(s, { upiIdPdf: after.upiIdBooks, upiIdHardcopy: after.upiIdBooks });
+    // From the first change on, programmes use the "courses and programmes" picture too (services/payTo.ts).
+    if (changed.default || removeQrImageCourses || uploadedFile(req, 'qrImageCourses')) s.defaultUpiSaved = true;
+    Object.assign(s, fields, after, {
       contactEmail: input.contactEmail ?? '',
       contactPhone: input.contactPhone ?? '',
       location: input.location ?? '',
@@ -357,19 +362,23 @@ peopleRouter.put(
       },
     });
     s.adminNotifyEmail = input.adminNotifyEmail;
-    const remove = { qrImageBooks: removeQrImageBooks, qrImageCourses: removeQrImageCourses };
+    // A QR picture belongs to one UPI ID: changing the ID drops it unless a new one is uploaded too.
+    const remove = { qrImageBooks: removeQrImageBooks || changed.books, qrImageCourses: removeQrImageCourses || changed.default };
     const replaced: string[] = [];
     for (const field of ['qrImageBooks', 'qrImageCourses'] as const) {
       const file = uploadedFile(req, field);
       if (!file && !remove[field]) continue;
       const old = s[field];
-      // A new upload replaces the QR; "remove" clears it (that payment route then needs a UPI ID).
+      // A new upload replaces the picture; without one the page draws the QR code from the UPI ID.
       s[field] = file ? await saveUpload('public', 'settings', file, 'qr') : '';
       if (old && !old.startsWith('/')) replaced.push(old);
     }
     await s.save();
     for (const old of replaced) await deleteStored('public', old);
-    await audit(req, 'settings.update', 'Settings', s._id);
+    await audit(req, 'settings.update', 'Settings', s._id, {
+      ...(changed.default ? { upiIdDefault: { from: before.upiIdDefault, to: after.upiIdDefault } } : {}),
+      ...(changed.books ? { upiIdBooks: { from: before.upiIdBooks, to: after.upiIdBooks } } : {}),
+    });
     res.json({ data: await adminSettings() });
   }),
 );

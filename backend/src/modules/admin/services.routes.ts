@@ -26,6 +26,7 @@ import { assertTransactionNotAccepted } from '../../services/transactionIds';
 import { asyncHandler } from '../../utils/asyncHandler';
 import { conflict, notFound } from '../../utils/errors';
 import { audit, createdAt, defined, iso, paged, searchFilter, skip, slugify, uniqueSlug } from './helpers';
+import { applyItemPayment, type ItemPayment } from './itemPayment';
 
 export const servicesRouter = Router();
 
@@ -262,6 +263,8 @@ function toAdminEvent(e: EventDoc, bookings: number): AdminEvent {
     enrolledCount: e.enrolledCount ?? 0,
     rating: e.rating ?? null,
     ctaLabel: e.ctaLabel ?? 'Book Now',
+    upiId: e.upiId ?? '',
+    qrImage: publicUrl(e.qrImage),
     isPublished: e.isPublished ?? true,
     sortOrder: e.sortOrder ?? 0,
     bookings,
@@ -291,7 +294,7 @@ servicesRouter.get(
   }),
 );
 
-const eventUpload = uploadFields([imageField('image')]);
+const eventUpload = uploadFields([imageField('image'), imageField('qrImage')]);
 
 function eventFields(input: EventFormInput) {
   return defined({
@@ -322,14 +325,20 @@ servicesRouter.post(
   asyncHandler(async (req, res) => {
     const input = req.body as EventFormInput;
     const slug = await uniqueSlug(Event, input.slug ?? slugify(input.title, 'event'));
+    const payment: ItemPayment = { upiId: '', qrImage: '' };
+    const paymentChange = await applyItemPayment(req, input, payment);
     const image = uploadedFile(req, 'image');
-    const event = await Event.create({
-      ...eventFields(input),
-      slug,
-      image: image ? await saveUpload('public', 'events', image, 'event') : undefined,
-    });
-    await audit(req, 'event.create', 'Event', event._id, { title: event.title });
-    res.status(201).json({ data: toAdminEvent(event, 0) });
+    const imageKey = image ? await saveUpload('public', 'events', image, 'event') : undefined;
+    try {
+      const event = await Event.create({ ...eventFields(input), ...payment, slug, image: imageKey });
+      await audit(req, 'event.create', 'Event', event._id, { title: event.title });
+      await paymentChange?.done('Event', event._id, event.title);
+      res.status(201).json({ data: toAdminEvent(event, 0) });
+    } catch (err) {
+      await deleteStored('public', imageKey);
+      await paymentChange?.undo();
+      throw err;
+    }
   }),
 );
 
@@ -341,12 +350,19 @@ servicesRouter.patch(
     const input = req.body as EventFormInput;
     const event = await Event.findById(req.params.id);
     if (!event) throw notFound('Event not found');
+    const paymentChange = await applyItemPayment(req, input, event);
     Object.assign(event, eventFields(input));
     if (input.slug && input.slug !== event.slug) event.slug = await uniqueSlug(Event, input.slug, event._id);
     const image = uploadedFile(req, 'image');
     const old = event.image;
     if (image) event.image = await saveUpload('public', 'events', image, 'event');
-    await event.save();
+    try {
+      await event.save();
+    } catch (err) {
+      await paymentChange?.undo();
+      throw err;
+    }
+    await paymentChange?.done('Event', event._id, event.title);
     if (image && !isLegacyPath(old)) await deleteStored('public', old);
     await audit(req, 'event.update', 'Event', event._id, { title: event.title });
     const counts = await bookingsByEvent([event._id]);
@@ -365,6 +381,7 @@ servicesRouter.delete(
     }
     await event.deleteOne();
     if (!isLegacyPath(event.image)) await deleteStored('public', event.image);
+    await deleteStored('public', event.qrImage);
     await audit(req, 'event.delete', 'Event', event._id, { title: event.title });
     res.status(204).end();
   }),
@@ -384,6 +401,7 @@ function toAdminBooking(b: EventBookingDoc): AdminBooking {
     phone: b.phone,
     amount: b.amount,
     upiTransactionId: b.upiTransactionId,
+    paidToUpiId: b.paidToUpiId ?? '',
     status: b.status ?? 'pending',
     createdAt: createdAt(b),
   };

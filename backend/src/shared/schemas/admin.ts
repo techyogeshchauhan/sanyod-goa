@@ -12,6 +12,7 @@ import {
   PASSWORD_MIN_LENGTH,
   PAYMENT_STATUSES,
 } from '../constants';
+import { UPI_ID_PATTERN } from '../utils/upi';
 
 // Admin forms. Book/course/doctor/event forms are multipart (files), so every value
 // arrives as a string: numbers and booleans are coerced here.
@@ -31,6 +32,13 @@ const optionalWebUrl = z
   .optional()
   .transform((v) => v || undefined)
   .refine((v) => v === undefined || /^https?:\/\//i.test(v), 'Enter a valid http or https URL');
+/** Empty clears it; undefined means "not in this form". */
+const upiId = z
+  .string()
+  .trim()
+  .max(320)
+  .optional()
+  .refine((v) => !v || UPI_ID_PATTERN.test(v), 'Enter a valid UPI ID, e.g. name@bank');
 const slug = z
   .string()
   .trim()
@@ -142,6 +150,8 @@ export const courseFormSchema = z.object({
   level: optionalText(60),
   hasCertificate: bool,
   popularRank: optionalInt(1, 100),
+  upiId,
+  removeQrImage: bool,
   isPublished: bool,
   sortOrder: optionalInt(-10000, 10000),
   legacyId: optionalInt(1, 10000000),
@@ -227,6 +237,8 @@ export const eventFormSchema = z.object({
   enrolledCount: optionalInt(0, 1000000),
   rating: optionalNumber(0, 5),
   ctaLabel: z.enum(['Book Now', 'Enroll Now']).optional(),
+  upiId,
+  removeQrImage: bool,
   isPublished: bool,
   sortOrder: optionalInt(-10000, 10000),
 });
@@ -244,9 +256,8 @@ export const grantEntitlementSchema = z.object({
 export const messageStatusSchema = z.object({ status: z.enum(MESSAGE_STATUSES) });
 
 export const settingsFormSchema = z.object({
-  upiIdDefault: optionalText(100),
-  upiIdPdf: optionalText(100),
-  upiIdHardcopy: optionalText(100),
+  upiIdDefault: upiId,
+  upiIdBooks: upiId,
   contactEmail: z.string().trim().email().or(z.literal('')).optional().transform((v) => v || undefined),
   contactPhone: optionalText(30),
   location: optionalText(200),

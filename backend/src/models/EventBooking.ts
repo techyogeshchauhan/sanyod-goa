@@ -12,6 +12,8 @@ const eventBookingSchema = new Schema(
     phone: { type: String, required: true, match: /^[0-9]{10}$/ },
     amount: { type: Number, required: true, min: 0 }, // paise, copied from the event
     upiTransactionId: { type: String, required: true, trim: true },
+    /** UPI ID the customer was asked to pay (empty when only a QR picture was configured). */
+    paidToUpiId: { type: String, trim: true, default: '' },
     status: { type: String, enum: BOOKING_STATUSES, default: 'pending' },
     reviewedBy: { type: Schema.Types.ObjectId, ref: 'Admin' },
     reviewedAt: { type: Date },

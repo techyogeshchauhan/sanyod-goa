@@ -13,15 +13,19 @@ const workingHourSchema = new Schema(
 const settingsSchema = new Schema(
   {
     key: { type: String, required: true, unique: true, default: 'site' },
-    /** Shown first on books_details.php and on payment.php / programes.php. */
+    /** Courses and programmes that have no UPI ID of their own. */
     upiIdDefault: { type: String, trim: true, default: '' },
-    /** books_details.php after choosing the PDF option. */
+    /** True once upiIdDefault was changed in the admin: programmes then stop using the old books picture. */
+    defaultUpiSaved: { type: Boolean, default: false },
+    /** Books, PDF and hard copy alike. Empty = not saved yet: the two older IDs below still apply. */
+    upiIdBooks: { type: String, trim: true, default: '' },
+    /** Before upiIdBooks: PDF purchases. Kept equal to upiIdBooks once that is saved. */
     upiIdPdf: { type: String, trim: true, default: '' },
-    /** books_details.php after choosing the hard book option. */
+    /** Before upiIdBooks: hard copies. Kept equal to upiIdBooks once that is saved. */
     upiIdHardcopy: { type: String, trim: true, default: '' },
-    /** QR code on book purchase and event booking (Books/QR.jpg). Public path or /media key. */
+    /** QR picture for the books UPI ID. Public path or /media key. See services/payTo. */
     qrImageBooks: { type: String, default: '' },
-    /** QR code in the course payment instructions (images/Qr.png). */
+    /** QR picture for upiIdDefault. */
     qrImageCourses: { type: String, default: '' },
     contactEmail: { type: String, trim: true, default: '' },
     contactPhone: { type: String, trim: true, default: '' },

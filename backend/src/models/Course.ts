@@ -13,6 +13,10 @@ const courseSchema = new Schema(
     image: { type: String, required: true },
     price: { type: Number, required: true, min: 0 }, // paise
     discountPercent: { type: Number, default: 0, min: 0, max: 99 },
+    /** Own UPI ID (super admin only); empty = the site default. See services/payTo. */
+    upiId: { type: String, trim: true, default: '' },
+    /** QR picture uploaded for exactly this UPI ID; empty = the page draws one. */
+    qrImage: { type: String, default: '' },
     level: { type: String, default: '' },
     hasCertificate: { type: Boolean, default: false },
     /** Denormalised count of published videos. */

@@ -19,6 +19,10 @@ const eventSchema = new Schema(
     durationText: { type: String, trim: true }, // "3 Days", "3 Hours"
     location: { type: String, trim: true },
     price: { type: Number, required: true, min: 0 }, // paise
+    /** Own UPI ID (super admin only); empty = the site default. See services/payTo. */
+    upiId: { type: String, trim: true, default: '' },
+    /** QR picture uploaded for exactly this UPI ID; empty = the page draws one. */
+    qrImage: { type: String, default: '' },
     /** Public path, e.g. /Books/retreat.jpg */
     image: { type: String },
     capacity: { type: Number, min: 0 },

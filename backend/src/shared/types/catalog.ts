@@ -10,6 +10,7 @@ import type {
   PAYMENT_STATUSES,
   PREFERRED_TIMES,
 } from '../constants';
+import type { PayTo } from '../utils/upi';
 import type { CourseSummary } from './course';
 
 export type PaymentStatus = (typeof PAYMENT_STATUSES)[number];
@@ -33,11 +34,6 @@ export interface Address {
 }
 
 export interface PublicSettings {
-  upiIdDefault: string;
-  upiIdPdf: string;
-  upiIdHardcopy: string;
-  qrImageBooks: string;
-  qrImageCourses: string;
   contactEmail: string;
   contactPhone: string;
   location: string;
@@ -83,6 +79,7 @@ export interface BookPurchaseStatus {
 
 export interface BookDetailResponse {
   book: BookDetail;
+  payTo: { pdf: PayTo; hardcopy: PayTo };
   purchase: BookPurchaseStatus | null;
 }
 
@@ -149,6 +146,7 @@ export interface CoursePurchaseStatus {
 
 export interface CourseDetailResponse {
   course: CourseDetail;
+  payTo: PayTo;
   purchase: CoursePurchaseStatus | null;
 }
 
@@ -214,6 +212,7 @@ export interface EventSummary {
   enrolledCount: number;
   rating: number | null;
   ctaLabel: string;
+  payTo: PayTo;
 }
 
 export interface EventBookingSummary {

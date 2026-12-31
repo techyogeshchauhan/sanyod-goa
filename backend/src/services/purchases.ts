@@ -14,6 +14,7 @@ import type { SessionAdmin, SessionUser } from '../shared/types/auth';
 import type { BookPurchaseStatus, CoursePurchaseStatus, ItemType, OrderStatus, PaymentStatus } from '../shared/types/catalog';
 import { courseAccessEnd } from '../shared/utils/dates';
 import { formatRupees } from '../shared/utils/text';
+import { canPay } from '../shared/utils/upi';
 import { AppError, badRequest, conflict, notFound } from '../utils/errors';
 import { sendMailBriefly, sendMailInBackground } from './email/mailer';
 import { adminNotificationEmail } from './email/templates/adminNotification';
@@ -23,6 +24,7 @@ import {
   paymentRejectedEmail,
   purchaseConfirmationEmail,
 } from './email/templates/orders';
+import { payToForBook, payToForCourse } from './payTo';
 import { deleteStored, saveUpload } from './storage';
 import { assertTransactionNotAccepted, assertTransactionUnused, duplicateTransaction } from './transactionIds';
 
@@ -52,22 +54,23 @@ export async function withOrderNumber<T>(create: (orderNumber: string) => Promis
   }
 }
 
-/** Price of an item in paise, decided by the server (never by the form). */
+/** Price of an item in paise and where it is paid, decided by the server (never by the form). */
 async function priceItem(itemType: ItemType, slug: string) {
+  const settings = await getSettingsCached();
   if (itemType === 'course') {
     const course = await Course.findOne({ slug, isPublished: true });
     if (!course) throw notFound('Course not found');
     if (!(await CourseVideo.exists({ course: course._id, isPublished: true }))) {
       throw badRequest('This course has no videos yet, so it is not available for purchase.');
     }
-    return { item: course._id, title: course.title, amount: course.price };
+    return { item: course._id, title: course.title, amount: course.price, payTo: payToForCourse(course, settings) };
   }
   const book = await Book.findOne({ slug, isPublished: true });
   if (!book) throw notFound('Book not found');
   const amount = itemType === 'book_pdf' ? book.pricePdf : book.priceHardcopy;
   if (amount == null) throw badRequest('This book is not available for purchase yet.');
   if (itemType === 'book_hardcopy' && book.hardcopyAvailable === false) throw badRequest('The hard book is currently not available.');
-  return { item: book._id, title: book.title, amount };
+  return { item: book._id, title: book.title, amount, payTo: payToForBook(itemType === 'book_pdf' ? 'pdf' : 'hardcopy', settings) };
 }
 
 export async function createPayment(
@@ -76,7 +79,7 @@ export async function createPayment(
   screenshot: Express.Multer.File | undefined,
 ): Promise<{ payment: PaymentDoc; emailSent: boolean }> {
   if (!screenshot) throw badRequest('Please upload your payment screenshot', { screenshot: 'Please upload your payment screenshot' });
-  const { item, title, amount } = await priceItem(input.itemType, input.itemSlug);
+  const { item, title, amount, payTo } = await priceItem(input.itemType, input.itemSlug);
 
   // Block a second purchase while one is pending or after it was approved (PHP disabled the buttons).
   // Course access ends after a year, so for courses the access decides (below), not an old approved payment.
@@ -99,14 +102,7 @@ export async function createPayment(
     await Payment.updateMany({ user: user.id, itemType: 'course', item, status: 'approved' }, { $unset: { activePurchaseKey: '' } });
   }
 
-  const settings = await getSettingsCached();
-  const configuredUpi = input.itemType === 'course'
-    ? settings.upiIdDefault
-    : input.itemType === 'book_pdf'
-      ? settings.upiIdPdf
-      : settings.upiIdHardcopy;
-  const configuredQr = input.itemType === 'course' ? settings.qrImageCourses : settings.qrImageBooks;
-  if (!configuredUpi?.trim() && !configuredQr?.trim()) {
+  if (!canPay(payTo)) {
     throw badRequest('Payment details are not configured yet. Please contact the site administrator.');
   }
 
@@ -124,6 +120,7 @@ export async function createPayment(
           amount,
           paymentMethod: input.itemType === 'course' ? input.paymentMethod : 'upi',
           upiTransactionId: input.upiTransactionId,
+          paidToUpiId: payTo.upiId,
           screenshot: screenshotKey,
           activePurchaseKey,
           orderNumber: generateOrderNumber(),
@@ -181,6 +178,7 @@ export async function createPayment(
       Type: input.itemType,
       Amount: formatRupees(amount),
       'Transaction ID': input.upiTransactionId,
+      'Paid to': payTo.upiId || 'QR code',
     }),
   );
   return { payment, emailSent };

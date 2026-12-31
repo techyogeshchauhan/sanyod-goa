@@ -2,11 +2,13 @@ import { Router } from 'express';
 import { z } from 'zod';
 import { Course, toCourseSummary } from '../../models/Course';
 import { CourseVideo } from '../../models/CourseVideo';
+import { getSettingsCached } from '../../models/Settings';
 import { activeUser } from '../../middleware/auth';
 import { validate } from '../../middleware/validate';
 import type { CourseDetailResponse, CourseVideo as CourseVideoDto } from '../../shared/types/catalog';
 import type { HomeCourses } from '../../shared/types/course';
 import { browserCache, cached } from '../../services/cache';
+import { payToForCourse } from '../../services/payTo';
 import { coursePurchaseStatus, hasEntitlement } from '../../services/purchases';
 import { asyncHandler } from '../../utils/asyncHandler';
 import { notFound } from '../../utils/errors';
@@ -21,7 +23,7 @@ const listQuery = z.object({ home: z.enum(['1', 'true']).optional() });
 function publishedCourse(slug = '') {
   return cached(`course:${slug}`, async () => {
     const course = await Course.findOne({ slug, isPublished: true });
-    return course ? { id: String(course._id), summary: toCourseSummary(course) } : null;
+    return course ? { id: String(course._id), summary: toCourseSummary(course), upiId: course.upiId, qrImage: course.qrImage } : null;
   });
 }
 
@@ -72,9 +74,10 @@ coursesRouter.get(
   asyncHandler(async (req, res) => {
     const course = await publishedCourse(req.params.slug);
     if (!course) throw notFound('Course not found');
-    const user = await activeUser(req);
+    const [user, settings] = await Promise.all([activeUser(req), getSettingsCached()]);
     const data: CourseDetailResponse = {
       course: course.summary,
+      payTo: payToForCourse(course, settings),
       purchase: user ? await coursePurchaseStatus(user.id, course.id) : null,
     };
     res.json({ data });
