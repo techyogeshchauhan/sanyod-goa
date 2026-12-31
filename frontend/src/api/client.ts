@@ -3,6 +3,7 @@ import { CSRF_COOKIE_NAME, CSRF_HEADER_NAME } from '@shared/constants';
 import type { ApiErrorBody } from '@shared/types/api';
 import { localize } from '@shared/utils/i18n';
 import { LANG } from '@/i18n/lang';
+import { say } from '@/i18n/messages';
 
 const SAFE_METHODS = new Set(['get', 'head', 'options']);
 
@@ -17,6 +18,8 @@ export class ApiError extends Error {
     this.name = 'ApiError';
   }
 }
+
+const translated = (fields: Record<string, string>) => Object.fromEntries(Object.entries(fields).map(([k, v]) => [k, say(v)]));
 
 function readCookie(name: string): string | undefined {
   const match = document.cookie.split('; ').find((c) => c.startsWith(`${name}=`));
@@ -60,10 +63,10 @@ api.interceptors.response.use(
   (err: AxiosError<ApiErrorBody>) => {
     const body = err.response?.data?.error;
     if (err.response && body) {
-      return Promise.reject(new ApiError(err.response.status, body.code, body.message, body.fields));
+      return Promise.reject(new ApiError(err.response.status, body.code, say(body.message), body.fields && translated(body.fields)));
     }
     return Promise.reject(
-      new ApiError(err.response?.status ?? 0, 'NETWORK_ERROR', 'Unable to reach the server. Please check your connection and try again.'),
+      new ApiError(err.response?.status ?? 0, 'NETWORK_ERROR', say('Unable to reach the server. Please check your connection and try again.')),
     );
   },
 );

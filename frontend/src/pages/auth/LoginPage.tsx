@@ -1,10 +1,12 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
+import { useTranslation } from 'react-i18next';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { loginSchema, type LoginInput } from '@shared/schemas/auth';
 import { AuthShell } from '@/components/auth/AuthShell';
 import { FieldError } from '@/components/common/FieldError';
+import { Seo } from '@/components/common/Seo';
 import { useAuth } from '@/providers/AuthProvider';
 import { redirectTarget } from '@/routes/guards';
 import { applyApiError } from '@/utils/forms';
@@ -12,6 +14,7 @@ import { PasswordInput } from '@/components/common/PasswordInput';
 
 /** User login (login.php). Returns to the page that asked for a login. */
 export default function LoginPage() {
+  const { t } = useTranslation('auth');
   const { login } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
@@ -37,46 +40,47 @@ export default function LoginPage() {
     <AuthShell
       cardClass="login-card"
       icon="fas fa-sign-in-alt"
-      title="Welcome back"
-      subtitle="Log in to continue your courses, read your books and track your orders."
+      title={t('login.title')}
+      subtitle={t('login.subtitle')}
       footer={
         <>
-          New to SANYOD?{' '}
+          {t('login.new')}{' '}
           <Link to="/register" state={location.state} className="fw-600">
-            Create a free account
+            {t('login.create')}
           </Link>
           <div className="small mt-2">
-            Site administrator?{' '}
+            {t('login.admin')}{' '}
             <Link to="/admin/login" className="fw-600">
-              <i className="fas fa-user-shield" aria-hidden="true"></i> Admin login
+              <i className="fas fa-user-shield" aria-hidden="true"></i> {t('login.adminLink')}
             </Link>
           </div>
         </>
       }
     >
+      <Seo title={t('login.docTitle')} />
       {error && <div className="alert alert-danger">{error}</div>}
       <form autoComplete="on" onSubmit={onSubmit} noValidate>
         <div className="mb-3">
           <label htmlFor="email" className="form-label">
-            Email address
+            {t('email')}
           </label>
-          <input type="email" id="email" className="form-control" placeholder="you@example.com" autoComplete="email" {...register('email')} />
+          <input type="email" id="email" className="form-control" placeholder={t('emailHint')} autoComplete="email" {...register('email')} />
           <FieldError message={errors.email?.message} />
         </div>
         <div className="mb-2">
           <div className="d-flex justify-content-between align-items-baseline">
             <label htmlFor="password" className="form-label">
-              Password
+              {t('password')}
             </label>
             <Link to="/forgot-password" className="small fw-600">
-              Forgot password?
+              {t('login.forgot')}
             </Link>
           </div>
-          <PasswordInput id="password" placeholder="Your password" autoComplete="current-password" {...register('password')} />
+          <PasswordInput id="password" placeholder={t('login.passwordHint')} autoComplete="current-password" {...register('password')} />
           <FieldError message={errors.password?.message} />
         </div>
         <button type="submit" className="btn btn-primary btn-lg w-100 mt-3" disabled={isSubmitting}>
-          {isSubmitting ? <i className="fas fa-spinner fa-spin"></i> : 'Login'}
+          {isSubmitting ? <i className="fas fa-spinner fa-spin"></i> : t('login.submit')}
         </button>
       </form>
     </AuthShell>

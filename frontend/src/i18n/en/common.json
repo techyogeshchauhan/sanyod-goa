@@ -4,5 +4,27 @@
   "home": "Home",
   "loading": "Loading...",
   "close": "Close",
-  "breadcrumb": "Breadcrumb"
+  "breadcrumb": "Breadcrumb",
+  "loadError": "Unable to load this page. Please refresh and try again.",
+  "hidePassword": "Hide password",
+  "showPassword": "Show password",
+  "notFound": {
+    "text": "The page you are looking for does not exist or has been moved.",
+    "title": "Page not found",
+    "courses": "Courses",
+    "contact": "Contact",
+    "eyebrow": "Error 404",
+    "health": "Health",
+    "books": "Books"
+  },
+  "goHome": "Go to Home",
+  "error": {
+    "text": "An unexpected error occurred. Reloading usually fixes it; if not, please try again later.",
+    "newText": "A newer version of the site is available, or the connection dropped while loading.",
+    "title": "This page could not be shown",
+    "newTitle": "Please reload the page",
+    "eyebrow": "Something went wrong",
+    "newEyebrow": "Update available"
+  },
+  "reload": "Reload"
 }

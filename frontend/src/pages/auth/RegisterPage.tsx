@@ -1,17 +1,20 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
+import { useTranslation } from 'react-i18next';
 import { Link, useLocation } from 'react-router-dom';
 import { PASSWORD_MIN_LENGTH } from '@shared/constants';
 import { registerSchema, type RegisterInput } from '@shared/schemas/auth';
 import { AuthShell } from '@/components/auth/AuthShell';
 import { FieldError } from '@/components/common/FieldError';
+import { Seo } from '@/components/common/Seo';
 import { useAuth } from '@/providers/AuthProvider';
 import { applyApiError } from '@/utils/forms';
 import { PasswordInput } from '@/components/common/PasswordInput';
 
 /** User registration (register.php). Returns the same next step for existing and new email addresses. */
 export default function RegisterPage() {
+  const { t } = useTranslation('auth');
   const { register: registerUser } = useAuth();
   const location = useLocation();
   const [error, setError] = useState<string | null>(null);
@@ -37,56 +40,57 @@ export default function RegisterPage() {
     <AuthShell
       cardClass="register-card"
       icon="fas fa-user-plus"
-      title="Create your account"
-      subtitle="Free to join. Buy books and courses, book programmes and consultations."
+      title={t('register.title')}
+      subtitle={t('register.subtitle')}
       footer={
         <>
-          Already have an account?{' '}
+          {t('register.have')}{' '}
           <Link to="/login" state={location.state} className="fw-600">
-            Log in
+            {t('register.login')}
           </Link>
         </>
       }
     >
+      <Seo title={t('register.docTitle')} />
       {error && <div className="alert alert-danger">{error}</div>}
       {submitted ? (
         <div className="alert alert-success" role="status">
-          <p className="mb-3">If this address was available, your account is ready. If you already have an account, sign in or reset your password.</p>
+          <p className="mb-3">{t('register.done')}</p>
           <div className="d-flex gap-2 flex-wrap">
-            <Link to="/login" state={location.state} className="btn btn-primary">Sign in</Link>
-            <Link to="/forgot-password" className="btn btn-light">Reset password</Link>
+            <Link to="/login" state={location.state} className="btn btn-primary">{t('register.signIn')}</Link>
+            <Link to="/forgot-password" className="btn btn-light">{t('register.reset')}</Link>
           </div>
         </div>
       ) : (
         <form onSubmit={onSubmit} noValidate>
         <div className="mb-3">
           <label htmlFor="name" className="form-label">
-            Full name
+            {t('register.name')}
           </label>
-          <input type="text" id="name" className="form-control" placeholder="Your full name" autoComplete="name" {...register('name')} />
+          <input type="text" id="name" className="form-control" placeholder={t('register.nameHint')} autoComplete="name" {...register('name')} />
           <FieldError message={errors.name?.message} />
         </div>
         <div className="mb-3">
           <label htmlFor="email" className="form-label">
-            Email address
+            {t('email')}
           </label>
-          <input type="email" id="email" className="form-control" placeholder="you@example.com" autoComplete="email" {...register('email')} />
+          <input type="email" id="email" className="form-control" placeholder={t('emailHint')} autoComplete="email" {...register('email')} />
           <FieldError message={errors.email?.message} />
         </div>
         <div className="mb-2">
           <label htmlFor="password" className="form-label">
-            Password
+            {t('password')}
           </label>
           <PasswordInput
             id="password"
-            placeholder={`At least ${PASSWORD_MIN_LENGTH} characters`}
+            placeholder={t('register.passwordHint', { count: PASSWORD_MIN_LENGTH })}
             autoComplete="new-password"
             {...register('password')}
           />
           <FieldError message={errors.password?.message} />
         </div>
         <button type="submit" className="btn btn-primary btn-lg w-100 mt-3" disabled={isSubmitting}>
-          {isSubmitting ? <i className="fas fa-spinner fa-spin"></i> : 'Register'}
+          {isSubmitting ? <i className="fas fa-spinner fa-spin"></i> : t('register.submit')}
         </button>
         </form>
       )}

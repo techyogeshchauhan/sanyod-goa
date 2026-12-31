@@ -30,7 +30,7 @@ export function shortDate(iso: string | null | undefined): string {
 
 export function dateTime(iso: string | null | undefined): string {
   if (!iso) return '';
-  return new Date(iso).toLocaleString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+  return new Date(iso).toLocaleString(LANG === 'hi' ? 'hi-IN' : 'en-IN', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
 }
 
 /** "10:00" from seconds; nothing when the length is not known. */
@@ -55,12 +55,3 @@ export function mobileDigits(text: string): string {
 export function nl2lines(text: string): string[] {
   return text.replace(/\r\n/g, '\n').split('\n');
 }
-
-export const PAYMENT_STATUS_LABEL = { pending: 'Pending Approval', approved: 'Approved', rejected: 'Rejected' } as const;
-export const ORDER_STATUS_LABEL = {
-  pending: 'Order Placed',
-  processing: 'Processing',
-  shipped: 'Shipped',
-  delivered: 'Delivered',
-  cancelled: 'Cancelled',
-} as const;

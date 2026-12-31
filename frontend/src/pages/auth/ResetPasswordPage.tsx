@@ -1,12 +1,15 @@
 import { useQuery } from '@tanstack/react-query';
 import { useEffect, useState, type FormEvent } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { PASSWORD_MIN_LENGTH } from '@shared/constants';
 import { authApi } from '@/api/auth';
 import { ApiError } from '@/api/client';
 import { AuthShell } from '@/components/auth/AuthShell';
+import { Seo } from '@/components/common/Seo';
 import { PasswordStrengthMeter } from '@/components/auth/PasswordStrengthMeter';
 import { Spinner } from '@/components/ui';
+import { say } from '@/i18n/messages';
 import { useAuth } from '@/providers/AuthProvider';
 import { PasswordInput } from '@/components/common/PasswordInput';
 
@@ -53,6 +56,7 @@ function PasswordField({
 
 /** Set a new password (reset_password.php). */
 export default function ResetPasswordPage() {
+  const { t } = useTranslation('auth');
   const location = useLocation();
   const [token] = useState(() => {
     return new URLSearchParams(location.hash.replace(/^#/, '')).get('token') ?? '';
@@ -90,7 +94,7 @@ export default function ResetPasswordPage() {
       setUser(user);
       navigate('/', { replace: true });
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'Something went wrong. Please try again.');
+      setError(err instanceof ApiError ? err.message : say('Something went wrong. Please try again.'));
       setSubmitting(false);
     }
   }
@@ -99,50 +103,51 @@ export default function ResetPasswordPage() {
   const invalid = missingParams || (validation.isSuccess && !validation.data.valid) || validation.isError;
 
   return (
-    <AuthShell cardClass="reset-card" icon="fas fa-user-shield" title="Set a new password">
+    <AuthShell cardClass="reset-card" icon="fas fa-user-shield" title={t('reset.title')}>
+      <Seo title={t('reset.docTitle')} />
       {validation.isLoading && !missingParams ? (
         <Spinner />
       ) : invalid ? (
         <div>
-          <div className="alert alert-danger">{missingParams ? 'Invalid reset link parameters.' : 'This reset link is invalid or has expired.'}</div>
-          <h3 className="h4">Invalid Reset Link</h3>
-          <p className="text-muted">This reset link is invalid or has expired. Request a new one; it is valid for 1 hour.</p>
+          <div className="alert alert-danger">{missingParams ? t('reset.badLink') : t('reset.invalid')}</div>
+          <h3 className="h4">{t('reset.invalidTitle')}</h3>
+          <p className="text-muted">{t('reset.invalidText')}</p>
           <div className="d-grid gap-2">
             <Link to="/forgot-password" className="btn btn-primary">
-              <i className="fas fa-redo"></i> Request a new reset link
+              <i className="fas fa-redo"></i> {t('reset.request')}
             </Link>
             <Link to="/login" className="btn btn-light">
-              Back to login
+              {t('backToLogin')}
             </Link>
           </div>
         </div>
       ) : (
         <>
           <p className="text-muted mb-4">
-            For <strong className="text-ink">{validation.data?.email}</strong>
+            {t('reset.for')} <strong className="text-ink">{validation.data?.email}</strong>
           </p>
           {error && (
             <div className="alert alert-danger">
               {error}{' '}
               <Link to="/forgot-password" className="fw-600">
-                Get a new link
+                {t('reset.newLink')}
               </Link>
             </div>
           )}
           <form autoComplete="off" id="resetForm" onSubmit={onSubmit} noValidate>
             <div className="mb-3">
-              <PasswordField id="password" label="New password" value={password} onChange={setPassword} autoFocus />
+              <PasswordField id="password" label={t('reset.new')} value={password} onChange={setPassword} autoFocus />
               <PasswordStrengthMeter password={password} />
             </div>
             <div className="mb-3">
-              <PasswordField id="confirm_password" label="Confirm new password" value={confirm} onChange={setConfirm} />
+              <PasswordField id="confirm_password" label={t('reset.confirm')} value={confirm} onChange={setConfirm} />
             </div>
             <ul className="requirement-list mb-4">
-              <Requirement met={lengthOk} label={`Minimum ${PASSWORD_MIN_LENGTH} characters`} />
-              <Requirement met={matches} label="Passwords must match" metLabel="Passwords match" />
+              <Requirement met={lengthOk} label={t('register.passwordHint', { count: PASSWORD_MIN_LENGTH })} />
+              <Requirement met={matches} label={t('reset.mustMatch')} metLabel={t('reset.match')} />
             </ul>
             <button type="submit" className="btn btn-primary btn-lg w-100" id="resetBtn" disabled={!canSubmit}>
-              <i className="fas fa-key"></i> Set new password &amp; log in
+              <i className="fas fa-key"></i> {t('reset.submit')}
             </button>
           </form>
         </>

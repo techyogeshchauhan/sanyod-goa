@@ -1,5 +1,6 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent, type Ref } from 'react';
+import { Trans, useTranslation } from 'react-i18next';
 import { Link, useParams } from 'react-router-dom';
 import { SHIPPING_STATES } from '@shared/constants';
 import { addressSchema } from '@shared/schemas/purchases';
@@ -8,12 +9,14 @@ import { ApiError } from '@/api/client';
 import { canPay } from '@shared/utils/upi';
 import { booksApi, paymentsApi, settingsApi } from '@/api/catalog';
 import { AwardChips } from '@/components/books/AwardChips';
+import { Seo } from '@/components/common/Seo';
 import { PageError } from '@/components/common/PageState';
 import { UpiPayBox } from '@/components/payments/UpiPayBox';
 import { FitImage, Spinner, StatusChip } from '@/components/ui';
+import { say } from '@/i18n/messages';
 import { useAuth } from '@/providers/AuthProvider';
 import NotFoundPage from '@/pages/NotFoundPage';
-import { ORDER_STATUS_LABEL, nl2lines, rupees } from '@/utils/format';
+import { grouped, nl2lines, rupees } from '@/utils/format';
 
 type Option = 'pdf' | 'hardbook';
 
@@ -21,6 +24,8 @@ const EMPTY_ADDRESS: Address = { fullName: '', phone: '', address: '', city: '',
 
 /** Book details + purchase (books_details.php). Login required, as on live. */
 export default function BookDetailPage() {
+  const { t } = useTranslation('shop');
+  const { t: tc } = useTranslation();
   const { slug = '' } = useParams();
   const { user } = useAuth();
   const queryClient = useQueryClient();
@@ -46,7 +51,7 @@ export default function BookDetailPage() {
 
   if (isLoading) return <Spinner />;
   if (error instanceof ApiError && error.status === 404) return <NotFoundPage />;
-  if (!data) return <PageError error={error} fallback="Unable to load this book. Please refresh the page." />;
+  if (!data) return <PageError error={error} />;
 
   const { book, purchase } = data;
   const pdfPrice = book.pricePdf;
@@ -92,14 +97,17 @@ export default function BookDetailPage() {
       const parsed = addressSchema.safeParse(address);
       if (!parsed.success) {
         setInvalid(new Set(parsed.error.issues.map((i) => String(i.path[0]))));
-        setFormError(parsed.error.issues[0]?.message ?? 'Please fill all required fields');
+        {
+          const problem = parsed.error.issues[0]?.message;
+          setFormError(problem ? say(problem) : t('pay.errorFields'));
+        }
         document.getElementById('hardbook-address')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
         return;
       }
       shippingAddress = parsed.data;
     }
-    if (transactionId.trim().length < 6) return setFormError('Please enter your UPI Transaction ID.');
-    if (!screenshot) return setFormError('Please upload a screenshot of your payment.');
+    if (transactionId.trim().length < 6) return setFormError(t('pay.errorTransaction'));
+    if (!screenshot) return setFormError(t('pay.errorScreenshot'));
     setSubmitting(true);
     try {
       const result = await paymentsApi.create({
@@ -117,7 +125,7 @@ export default function BookDetailPage() {
       await queryClient.invalidateQueries({ queryKey: ['book', slug] });
       void queryClient.invalidateQueries({ queryKey: ['orders'] });
     } catch (err) {
-      setFormError(err instanceof ApiError ? (err.fields ? (Object.values(err.fields)[0] ?? err.message) : err.message) : 'Something went wrong. Please try again.');
+      setFormError(err instanceof ApiError ? (err.fields ? (Object.values(err.fields)[0] ?? err.message) : err.message) : say('Something went wrong. Please try again.'));
     } finally {
       setSubmitting(false);
     }
@@ -127,11 +135,12 @@ export default function BookDetailPage() {
 
   return (
     <section className="section">
+      <Seo title={book.title} description={book.description.replace(/\s+/g, ' ').trim().slice(0, 160)} />
       <div className="container">
-        <nav className="crumbs" aria-label="Breadcrumb">
-          <Link to="/">Home</Link>
+        <nav className="crumbs" aria-label={tc('breadcrumb')}>
+          <Link to="/">{tc('home')}</Link>
           <span>
-            <Link to="/books">Books</Link>
+            <Link to="/books">{t('books')}</Link>
           </span>
           <span>{book.title}</span>
         </nav>
@@ -152,12 +161,16 @@ export default function BookDetailPage() {
 
             {/* Purchase options */}
             <h2 className="h3 mt-4 mb-3" id="formats">
-              Choose your format
+              {t('detail.choose')}
             </h2>
             {!book.purchasable && (
               <div className="alert alert-warning">
-                <i className="fas fa-info-circle me-2"></i>This book will be available for purchase soon. Please contact us at{' '}
-                {settings?.contactEmail ? <a href={`mailto:${settings.contactEmail}`}>{settings.contactEmail}</a> : 'the site administrator'}.
+                <i className="fas fa-info-circle me-2"></i>
+                {settings?.contactEmail ? (
+                  <Trans t={t} i18nKey="detail.soon" components={{ mail: <a href={`mailto:${settings.contactEmail}`}>{settings.contactEmail}</a> }} />
+                ) : (
+                  t('detail.soonNoMail')
+                )}
               </div>
             )}
             <div className="row g-3">
@@ -173,17 +186,17 @@ export default function BookDetailPage() {
                     </span>
                     <StatusBadge kind="pdf" purchase={purchase} />
                   </div>
-                  <h3 className="h4 mb-1">PDF Version</h3>
-                  <div className="price my-2">{pdfPrice != null ? rupees(pdfPrice) : <span className="small text-muted">Unavailable</span>}</div>
+                  <h3 className="h4 mb-1">{t('format.pdf')}</h3>
+                  <div className="price my-2">{pdfPrice != null ? rupees(pdfPrice) : <span className="small text-muted">{t('detail.unavailable')}</span>}</div>
                   <ul className="check-list small mb-3">
-                    <li>Instant download after approval</li>
-                    <li>Read on any device</li>
-                    <li>Lifetime access</li>
-                    <li>Searchable text</li>
+                    <li>{t('detail.pdf1')}</li>
+                    <li>{t('detail.pdf2')}</li>
+                    <li>{t('detail.pdf3')}</li>
+                    <li>{t('detail.pdf4')}</li>
                   </ul>
                   {purchase?.canRead ? (
                     <Link to={`/my-books/${book.slug}/read`} className="btn btn-success w-100" onClick={(e) => e.stopPropagation()}>
-                      <i className="fas fa-book-open"></i> Read now
+                      <i className="fas fa-book-open"></i> {t('detail.readNow')}
                     </Link>
                   ) : (
                     <button
@@ -197,15 +210,15 @@ export default function BookDetailPage() {
                     >
                       {purchase?.pdf === 'pending' ? (
                         <>
-                          <i className="fas fa-clock"></i> Payment Pending Approval
+                          <i className="fas fa-clock"></i> {t('detail.pendingPdf')}
                         </>
                       ) : pdfPrice == null ? (
                         <>
-                          <i className="fas fa-ban"></i> Currently unavailable
+                          <i className="fas fa-ban"></i> {t('detail.notNow')}
                         </>
                       ) : (
                         <>
-                          <i className="fas fa-shopping-cart"></i> Select PDF Version
+                          <i className="fas fa-shopping-cart"></i> {t('detail.selectPdf')}
                         </>
                       )}
                     </button>
@@ -224,13 +237,13 @@ export default function BookDetailPage() {
                     </span>
                     <StatusBadge kind="hardbook" purchase={purchase} />
                   </div>
-                  <h3 className="h4 mb-1">Hard Book (Physical Copy)</h3>
-                  <div className="price my-2">{hardPrice != null ? rupees(hardPrice, false) : <span className="small text-muted">Unavailable</span>}</div>
+                  <h3 className="h4 mb-1">{t('detail.hardbookTitle')}</h3>
+                  <div className="price my-2">{hardPrice != null ? rupees(hardPrice, false) : <span className="small text-muted">{t('detail.unavailable')}</span>}</div>
                   <ul className="check-list small mb-3">
-                    <li>Printed paperback or hardcover</li>
-                    <li>Free shipping across India</li>
-                    <li>3-5 business days delivery</li>
-                    <li>7-day return policy</li>
+                    <li>{t('detail.hard1')}</li>
+                    <li>{t('detail.hard2')}</li>
+                    <li>{t('detail.hard3')}</li>
+                    <li>{t('detail.hard4')}</li>
                   </ul>
                   <button
                     type="button"
@@ -243,19 +256,19 @@ export default function BookDetailPage() {
                   >
                     {!book.hardcopyAvailable || hardPrice == null ? (
                       <>
-                        <i className="fas fa-ban"></i> Currently unavailable
+                        <i className="fas fa-ban"></i> {t('detail.notNow')}
                       </>
                     ) : purchase?.hardcopy === 'pending' ? (
                       <>
-                        <i className="fas fa-clock"></i> Order Pending Approval
+                        <i className="fas fa-clock"></i> {t('detail.pendingHard')}
                       </>
                     ) : hardBlocked ? (
                       <>
-                        <i className="fas fa-truck"></i> {ORDER_STATUS_LABEL[purchase?.hardcopyOrderStatus ?? 'processing']}
+                        <i className="fas fa-truck"></i> {t(`order.${purchase?.hardcopyOrderStatus ?? 'processing'}`)}
                       </>
                     ) : (
                       <>
-                        <i className="fas fa-shopping-cart"></i> Select Hard Book
+                        <i className="fas fa-shopping-cart"></i> {t('detail.selectHard')}
                       </>
                     )}
                   </button>
@@ -270,40 +283,40 @@ export default function BookDetailPage() {
                 {option === 'hardbook' && (
                   <div className="card-flat mb-4" id="hardbook-address">
                     <h3 className="h4 mb-1">
-                      <i className="fas fa-shipping-fast text-saffron me-2"></i>Shipping address
+                      <i className="fas fa-shipping-fast text-saffron me-2"></i>{t('address.title')}
                     </h3>
-                    <p className="text-muted small">Where should we deliver your book?</p>
+                    <p className="text-muted small">{t('address.text')}</p>
                     <div className="row g-3">
                       <div className="col-md-6">
                         <label className="form-label" htmlFor="fullName">
-                          Full name *
+                          {t('address.name')}
                         </label>
                         <input type="text" className={field('fullName')} id="fullName" name="fullName" autoComplete="name" value={address.fullName} onChange={onAddress} />
                       </div>
                       <div className="col-md-6">
                         <label className="form-label" htmlFor="phone">
-                          Phone number *
+                          {t('address.phone')}
                         </label>
-                        <input type="tel" inputMode="numeric" className={field('phone')} id="phone" name="phone" autoComplete="tel" placeholder="10 digits" value={address.phone} onChange={onAddress} />
+                        <input type="tel" inputMode="numeric" className={field('phone')} id="phone" name="phone" autoComplete="tel" placeholder={t('address.phoneHint')} value={address.phone} onChange={onAddress} />
                       </div>
                       <div className="col-12">
                         <label className="form-label" htmlFor="address">
-                          Full address *
+                          {t('address.address')}
                         </label>
-                        <textarea className={field('address')} id="address" name="address" rows={2} autoComplete="street-address" placeholder="House no, street, area" value={address.address} onChange={onAddress} />
+                        <textarea className={field('address')} id="address" name="address" rows={2} autoComplete="street-address" placeholder={t('address.addressHint')} value={address.address} onChange={onAddress} />
                       </div>
                       <div className="col-md-5">
                         <label className="form-label" htmlFor="city">
-                          City *
+                          {t('address.city')}
                         </label>
                         <input type="text" className={field('city')} id="city" name="city" autoComplete="address-level2" value={address.city} onChange={onAddress} />
                       </div>
                       <div className="col-md-4">
                         <label className="form-label" htmlFor="state">
-                          State *
+                          {t('address.state')}
                         </label>
                         <select className={`form-select${invalid.has('state') ? ' is-invalid' : ''}`} id="state" name="state" value={address.state} onChange={onAddress}>
-                          <option value="">Select state</option>
+                          <option value="">{t('address.selectState')}</option>
                           {SHIPPING_STATES.map((s) => (
                             <option key={s} value={s}>
                               {s}
@@ -313,15 +326,15 @@ export default function BookDetailPage() {
                       </div>
                       <div className="col-md-3">
                         <label className="form-label" htmlFor="pincode">
-                          Pincode *
+                          {t('address.pincode')}
                         </label>
                         <input type="text" inputMode="numeric" className={field('pincode')} id="pincode" name="pincode" autoComplete="postal-code" value={address.pincode} onChange={onAddress} />
                       </div>
                       <div className="col-12">
                         <label className="form-label" htmlFor="landmark">
-                          Landmark <span className="text-muted fw-normal">(optional)</span>
+                          {t('address.landmark')} <span className="text-muted fw-normal">{t('address.optional')}</span>
                         </label>
-                        <input type="text" className="form-control" id="landmark" name="landmark" placeholder="Nearby landmark for easy delivery" value={address.landmark ?? ''} onChange={onAddress} />
+                        <input type="text" className="form-control" id="landmark" name="landmark" placeholder={t('address.landmarkHint')} value={address.landmark ?? ''} onChange={onAddress} />
                       </div>
                     </div>
                   </div>
@@ -330,47 +343,47 @@ export default function BookDetailPage() {
                 <div className="card-flat">
                   <div className="row g-4">
                     <div className="col-md-5">
-                      <h3 className="h4">Order summary</h3>
+                      <h3 className="h4">{t('pay.summary')}</h3>
                       {option === 'pdf' ? (
                         <>
                           <div className="summary-line">
-                            <span>PDF Version</span>
+                            <span>{t('format.pdf')}</span>
                             <span>{rupees(pdfPrice ?? price, false)}</span>
                           </div>
                           <div className="summary-line">
-                            <span>Digital delivery</span>
-                            <span>FREE</span>
+                            <span>{t('pay.digital')}</span>
+                            <span>{t('pay.free')}</span>
                           </div>
                         </>
                       ) : (
                         <>
                           <div className="summary-line">
-                            <span>Hard Book</span>
+                            <span>{t('format.hardbook')}</span>
                             <span>{rupees(price, false)}</span>
                           </div>
                           <div className="summary-line">
-                            <span>Shipping (across India)</span>
-                            <span>FREE</span>
+                            <span>{t('pay.shipping')}</span>
+                            <span>{t('pay.free')}</span>
                           </div>
                         </>
                       )}
                       <div className="summary-line">
-                        <span>Platform fee</span>
+                        <span>{t('pay.fee')}</span>
                         <span>₹0</span>
                       </div>
                       <div className="summary-line total">
-                        <span>Total</span>
+                        <span>{t('pay.total')}</span>
                         <span>{rupees(price, false)}</span>
                       </div>
                       <div className="alert alert-warning small mt-3 mb-0">
-                        <i className="fas fa-clock me-1"></i> Your order is reviewed within <strong>24 hours</strong> after payment. Confirmation goes to{' '}
-                        <strong>{user?.email}</strong>.
+                        <i className="fas fa-clock me-1"></i>{' '}
+                        <Trans t={t} i18nKey="pay.review" values={{ email: user?.email }} components={{ b: <strong /> }} />
                       </div>
                     </div>
                     <div className="col-md-7">
-                      <h3 className="h4">Pay via UPI</h3>
+                      <h3 className="h4">{t('pay.title')}</h3>
                       <p className="text-muted small mb-3">
-                        {option === 'pdf' ? 'Paying for PDF Version - Instant Digital Delivery' : 'Paying for Hard Book - Physical Delivery with Shipping'}
+                        {option === 'pdf' ? t('pay.forPdf') : t('pay.forHard')}
                       </p>
                       <UpiPayBox payTo={payTo} amount={price} note={book.slug} />
 
@@ -383,22 +396,22 @@ export default function BookDetailPage() {
                         )}
                         <div className="mb-3">
                           <label htmlFor="transaction_id" className="form-label">
-                            UPI transaction ID *
+                            {t('pay.transaction')}
                           </label>
                           <input
                             type="text"
                             className="form-control"
                             id="transaction_id"
                             name="transaction_id"
-                            placeholder="e.g. TXN123456789"
+                            placeholder={t('pay.transactionHint')}
                             value={transactionId}
                             onChange={(e) => setTransactionId(e.target.value)}
                           />
-                          <div className="form-text">You'll find it in your UPI app after paying.</div>
+                          <div className="form-text">{t('pay.transactionHelp')}</div>
                         </div>
                         <div className="mb-3">
                           <label htmlFor="screenshot" className="form-label">
-                            Payment screenshot *
+                            {t('pay.screenshot')}
                           </label>
                           <input
                             ref={fileRef}
@@ -410,7 +423,7 @@ export default function BookDetailPage() {
                             onChange={(e) => {
                               const file = e.target.files?.[0] ?? null;
                               if (file && file.size > 5 * 1024 * 1024) {
-                                window.alert('File size must be less than 5MB.');
+                                window.alert(t('pay.errorSize'));
                                 e.target.value = '';
                                 setScreenshot(null);
                                 return;
@@ -418,20 +431,20 @@ export default function BookDetailPage() {
                               setScreenshot(file);
                             }}
                           />
-                          <div className="form-text">A clear screenshot of the payment confirmation (max 5 MB).</div>
+                          <div className="form-text">{t('pay.screenshotHelp')}</div>
                         </div>
                         <button type="submit" className="btn btn-primary btn-lg w-100" disabled={submitting || !paymentConfigured}>
                           {submitting ? (
                             <>
-                              <span className="spinner-border spinner-border-sm text-white" role="status"></span> Submitting…
+                              <span className="spinner-border spinner-border-sm text-white" role="status"></span> {t('pay.submitting')}
                             </>
                           ) : (
                             <>
-                              <i className="fas fa-paper-plane"></i> Submit Payment &amp; Place Order
+                              <i className="fas fa-paper-plane"></i> {t('pay.submit')}
                             </>
                           )}
                         </button>
-                        <p className="text-center text-muted small mt-2 mb-0">By placing the order you agree to our terms &amp; conditions.</p>
+                        <p className="text-center text-muted small mt-2 mb-0">{t('pay.terms')}</p>
                       </form>
                     </div>
                   </div>
@@ -443,13 +456,13 @@ export default function BookDetailPage() {
       </div>
       {/* Phones and tablets: the formats sit below the long description; keep a way to them in reach. */}
       {book.purchasable && fromPrice != null && !showPayment && !success && (
-        <div className="mobile-cta-bar" role="region" aria-label="Purchase">
+        <div className="mobile-cta-bar" role="region" aria-label={t('pay.region')}>
           <div className="min-w-0">
-            <span className="cta-label">{offers.length > 1 ? 'Formats from' : 'Price'}</span>
+            <span className="cta-label">{offers.length > 1 ? t('detail.from') : t('detail.price')}</span>
             <span className="price">{rupees(fromPrice, false)}</span>
           </div>
           <a href="#formats" className="btn btn-primary">
-            <i className="fas fa-shopping-cart"></i> Choose format
+            <i className="fas fa-shopping-cart"></i> {t('detail.chooseShort')}
           </a>
         </div>
       )}
@@ -458,29 +471,30 @@ export default function BookDetailPage() {
 }
 
 function BookInfo({ book }: { book: BookDetail }) {
+  const { t } = useTranslation('shop');
   const full = Math.floor(book.rating ?? 0);
   const half = (book.rating ?? 0) - full >= 0.5;
   return (
     <div>
-      <div className="eyebrow">Book</div>
+      <div className="eyebrow">{t('book')}</div>
       <h1 className="book-title deva mb-2">{book.title}</h1>
-      {book.author && <p className="lead mb-3">by {book.author}</p>}
+      {book.author && <p className="lead mb-3">{t('by', { name: book.author })}</p>}
       <AwardChips awards={book.awards} className="mb-3" />
       <ul className="meta-list mb-3">
         {book.pages && (
           <li>
             <i className="fas fa-book-open"></i>
-            {book.pages} pages
+            {t('detail.pages', { count: book.pages })}
           </li>
         )}
         {book.publishedYear && (
           <li>
             <i className="fas fa-calendar-alt"></i>
-            Published {book.publishedYear}
+            {t('detail.published', { year: book.publishedYear })}
           </li>
         )}
-        {book.pricePdf != null && <li><i className="fas fa-file-pdf"></i>PDF edition</li>}
-        {book.hardcopyAvailable && book.priceHardcopy != null && <li><i className="fas fa-book"></i>Printed edition</li>}
+        {book.pricePdf != null && <li><i className="fas fa-file-pdf"></i>{t('detail.pdfEdition')}</li>}
+        {book.hardcopyAvailable && book.priceHardcopy != null && <li><i className="fas fa-book"></i>{t('detail.printedEdition')}</li>}
         {book.rating != null && (
           <li>
             <span className="text-warning">
@@ -489,12 +503,12 @@ function BookInfo({ book }: { book: BookDetail }) {
               ))}
             </span>
             {book.rating}
-            {book.reviewCount ? ` (${book.reviewCount.toLocaleString('en-US')} reviews)` : ''}
+            {book.reviewCount ? ` ${t('detail.reviews', { number: grouped(book.reviewCount) })}` : ''}
           </li>
         )}
       </ul>
       <div className="card-flat prose">
-        <h2 className="h5 mb-3">About this book</h2>
+        <h2 className="h5 mb-3">{t('about')}</h2>
         {nl2lines(book.description).map((line, i) => (
           <span key={i}>
             {i > 0 && <br />}
@@ -507,32 +521,34 @@ function BookInfo({ book }: { book: BookDetail }) {
 }
 
 function StatusBadge({ kind, purchase }: { kind: Option; purchase: BookPurchaseStatus | null }) {
+  const { t } = useTranslation('shop');
   if (!purchase) return null;
   if (kind === 'pdf') {
-    if (purchase.canRead) return <StatusChip status="approved" label="Purchased" />;
-    if (purchase.pdf === 'pending') return <StatusChip status="pending" />;
-    if (purchase.pdf === 'rejected') return <StatusChip status="rejected" label="Payment rejected" />;
+    if (purchase.canRead) return <StatusChip status="approved" label={t('detail.purchased')} />;
+    if (purchase.pdf === 'pending') return <StatusChip status="pending" label={t('payment.pending')} />;
+    if (purchase.pdf === 'rejected') return <StatusChip status="rejected" label={t('detail.rejected')} />;
     return null;
   }
-  if (purchase.hardcopy === 'pending') return <StatusChip status="pending" />;
-  if (purchase.hardcopy === 'approved') return <StatusChip status={purchase.hardcopyOrderStatus ?? 'processing'} label={ORDER_STATUS_LABEL[purchase.hardcopyOrderStatus ?? 'processing']} />;
-  if (purchase.hardcopy === 'rejected') return <StatusChip status="rejected" label="Payment rejected" />;
+  if (purchase.hardcopy === 'pending') return <StatusChip status="pending" label={t('payment.pending')} />;
+  if (purchase.hardcopy === 'approved') return <StatusChip status={purchase.hardcopyOrderStatus ?? 'processing'} label={t(`order.${purchase.hardcopyOrderStatus ?? 'processing'}`)} />;
+  if (purchase.hardcopy === 'rejected') return <StatusChip status="rejected" label={t('detail.rejected')} />;
   return null;
 }
 
 function PendingNotice({ purchase }: { purchase: BookPurchaseStatus | null }) {
-  const pending = [purchase?.pdf === 'pending' && 'PDF Version', purchase?.hardcopy === 'pending' && 'Hard Book'].filter(Boolean);
+  const { t } = useTranslation('shop');
+  const pending = [purchase?.pdf === 'pending' && t('format.pdf'), purchase?.hardcopy === 'pending' && t('format.hardbook')].filter(Boolean);
   if (!pending.length) return null;
   return (
     <div className="card-flat mt-4">
       <h3 className="h5 mb-3">
-        <i className="fas fa-hourglass-half text-saffron me-2"></i>Payment under review: {pending.join(' & ')}
+        <i className="fas fa-hourglass-half text-saffron me-2"></i>{t('detail.review', { items: pending.join(' + ') })}
       </h3>
       <div className="steps">
         {[
-          ['fas fa-check', 'Payment details submitted', 'sage'],
-          ['fas fa-search', 'Admin review, usually within 24 hours', 'gold'],
-          ['fas fa-envelope', 'You receive an email once it is approved', 'muted'],
+          ['fas fa-check', t('detail.step1'), 'sage'],
+          ['fas fa-search', t('detail.step2'), 'gold'],
+          ['fas fa-envelope', t('detail.step3'), 'muted'],
         ].map(([icon, text, tone]) => (
           <div className="step align-items-center" key={text}>
             <span className={`step-num`} style={tone === 'sage' ? { background: 'var(--sage-50)', color: 'var(--sage)', borderColor: '#cfe3d4' } : tone === 'muted' ? { background: 'var(--surface-2)', color: 'var(--faint)', borderColor: 'var(--line)' } : undefined}>
@@ -557,6 +573,8 @@ function SuccessAlert({
   email: string;
   onClose: () => void;
 }) {
+  const { t } = useTranslation('shop');
+  const { t: tc } = useTranslation();
   const { payment, emailSent } = result;
   const isPdf = payment.itemType === 'book_pdf';
   return (
@@ -566,36 +584,40 @@ function SuccessAlert({
           <i className="fas fa-check"></i>
         </span>
         <div className="flex-grow-1">
-          <h2 className="h4 mb-2">🎉 Order Successful!</h2>
+          <h2 className="h4 mb-2">{t('done.title')}</h2>
           <p className="mb-1">
-            Your order <strong>{payment.orderNumber}</strong> has been placed. Transaction ID: <strong>{payment.upiTransactionId}</strong> · Amount:{' '}
-            <strong>{rupees(payment.amount, false)}</strong>
+            <Trans
+              t={t}
+              i18nKey="done.text"
+              values={{ order: payment.orderNumber, transaction: payment.upiTransactionId, amount: rupees(payment.amount, false) }}
+              components={{ b: <strong /> }}
+            />
           </p>
           <p className="mb-3">
             {emailSent ? (
               <>
-                <i className="fas fa-envelope me-1"></i> Confirmation email sent to <strong>{email}</strong>.
+                <i className="fas fa-envelope me-1"></i> <Trans t={t} i18nKey="done.emailSent" values={{ email }} components={{ b: <strong /> }} />
               </>
             ) : (
               <>
-                <i className="fas fa-exclamation-triangle me-1"></i> Your order was saved, but the confirmation email has not gone out yet.
+                <i className="fas fa-exclamation-triangle me-1"></i> {t('done.emailLater')}
               </>
             )}{' '}
-            {isPdf ? 'Your PDF will be available within 24 hours after approval.' : 'Your book ships 3-5 business days after approval.'}
+            {isPdf ? t('done.pdf') : t('done.hard')}
           </p>
           <div className="d-flex gap-2 flex-wrap">
             <Link to="/my-orders" className="btn btn-success btn-sm">
-              <i className="fas fa-receipt"></i> View my orders
+              <i className="fas fa-receipt"></i> {t('done.orders')}
             </Link>
             {isPdf && (
               <Link to="/my-books" className="btn btn-light btn-sm">
-                <i className="fas fa-book"></i> My books
+                <i className="fas fa-book"></i> {t('myBooksShort')}
               </Link>
             )}
           </div>
         </div>
       </div>
-      <button type="button" className="btn-close" aria-label="Close" onClick={onClose}></button>
+      <button type="button" className="btn-close" aria-label={tc('close')} onClick={onClose}></button>
     </div>
   );
 }

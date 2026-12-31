@@ -1,25 +1,29 @@
 import { useQuery } from '@tanstack/react-query';
+import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { booksApi } from '@/api/catalog';
 import { AwardChips } from '@/components/books/AwardChips';
+import { Seo } from '@/components/common/Seo';
 import { EmptyState, FitImage, PageHero, Spinner } from '@/components/ui';
 
 /** Books (books.php). Opening a book needs a login, as on live. */
 export default function BooksPage() {
+  const { t } = useTranslation('shop');
   const { data: books, isLoading } = useQuery({ queryKey: ['books'], queryFn: () => booksApi.list() });
 
   return (
     <>
+      <Seo title={t('books')} description={t('list.lead')} />
       <PageHero
-        crumbs={[{ label: 'Books' }]}
-        eyebrow="Books"
-        title="Books"
-        lead="Read as a PDF on any device or order the printed book, delivered free across India."
+        crumbs={[{ label: t('books') }]}
+        eyebrow={t('books')}
+        title={t('books')}
+        lead={t('list.lead')}
       />
       <section className="section">
         <div className="container">
           {isLoading && <Spinner />}
-          {books && books.length === 0 && <EmptyState icon="fas fa-book" title="No books yet" text="New books will appear here soon." />}
+          {books && books.length === 0 && <EmptyState icon="fas fa-book" title={t('list.emptyTitle')} text={t('list.emptyText')} />}
           <div className="row g-4">
             {books?.map((book) => (
               <div className="col-6 col-md-4 col-lg-3" key={book.id}>
