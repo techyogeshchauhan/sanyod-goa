@@ -232,6 +232,7 @@ test('a free programme: booked in one step, and only the guest sees the joining 
 });
 
 test('a book-based course: award, text and PDF lessons, and who can open them', async ({ page, browser }) => {
+  test.slow(); // four forms, two visitors and a purchase
   const errors = watchErrors(page);
   await login(page, ADMIN_USER as string, ADMIN_PASSWORD as string);
   const stamp = Date.now();

@@ -17,7 +17,9 @@ export const eventPath = (slug: string) => `/programs/${slug}`;
 /** The programme's poster, shown whole. A missing file falls back to the placeholder. */
 export function EventImage({ event, lazy = true }: { event: EventSummary; lazy?: boolean }) {
   const [failed, setFailed] = useState(false);
-  return <FitImage src={failed || !event.image ? PLACEHOLDER : event.image} alt={event.title} loading={lazy ? 'lazy' : undefined} onError={() => setFailed(true)} />;
+  // The placeholder has no edges worth keeping, so it fills the frame.
+  if (failed || !event.image) return <img src={PLACEHOLDER} alt={event.title} style={{ objectFit: 'cover' }} />;
+  return <FitImage src={event.image} alt={event.title} loading={lazy ? 'lazy' : undefined} onError={() => setFailed(true)} />;
 }
 
 /** "₹2,999.00", or "Free". */
