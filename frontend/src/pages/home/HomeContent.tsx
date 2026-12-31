@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom';
 import type { HomeCourses } from '@shared/types/course';
 import { YouTubeFacade } from '@/components/common/YouTubeFacade';
 import { CourseCard } from '@/components/courses/CourseCard';
-import { FeatureCard, Section, StatRow, type Tone } from '@/components/ui';
+import { FeatureCard, Section, type Tone } from '@/components/ui';
 import { optimizedSrc } from '@/utils/images';
 
 const WHY: { icon: string; title: string; text: string; tone: Tone }[] = [
@@ -16,13 +16,6 @@ const WHY: { icon: string; title: string; text: string; tone: Tone }[] = [
   { icon: 'fas fa-file-alt', title: 'Notes & Quizzes', text: 'Comprehensive study materials', tone: 'indigo' },
   { icon: 'fas fa-certificate', title: 'Certification', text: 'Get certified upon completion', tone: 'saffron' },
   { icon: 'fas fa-comments', title: 'Live Q&A', text: 'Interactive sessions with experts', tone: 'sage' },
-];
-
-const STATS = [
-  { value: '829K+', label: 'Enrolled students' },
-  { value: '56K+', label: 'App downloads' },
-  { value: '40+ hrs', label: 'Content uploaded' },
-  { value: '4.9/5', label: 'Average rating' },
 ];
 
 const QUICK: { to: string; icon: string; title: string; text: string; cta: string; tone: Tone }[] = [
@@ -78,7 +71,7 @@ export default function HomeContent({ courses, loggedIn }: { courses?: HomeCours
                 Learn Sanskrit &amp; Indian Wisdom <span className="accent">online, in Hindi</span>
               </h1>
               <p className="lead mt-3">
-                Master ancient knowledge through expert-led video classes. Join 1 Lakh+ satisfied learners on their spiritual journey.
+                Master ancient knowledge through expert-led video classes.
               </p>
               <div className="hero-actions">
                 <Link to="/courses" className="btn btn-primary btn-lg">
@@ -90,31 +83,15 @@ export default function HomeContent({ courses, loggedIn }: { courses?: HomeCours
               </div>
               <p className="text-muted small mt-4 mb-0">
                 <i className="fas fa-users me-2 text-saffron"></i>
-                Thousands of <RotatingWord words={SEEKERS} /> have chosen wisdom.
+                Courses for <RotatingWord words={SEEKERS} />
               </p>
             </div>
             <div className="col-md-5">
               <div className="hero-visual">
                 <img src={optimizedSrc('/images/SanYod.jpg')} alt="Sadhaka Jamwant, founder of SANYOD" width={853} height={1280} fetchPriority="high" />
-                <div className="hero-float card-soft">
-                  <span className="icon-badge sage mb-0">
-                    <i className="fas fa-star"></i>
-                  </span>
-                  <div>
-                    <div className="fw-600 text-ink">4.9 / 5 rating</div>
-                    <div className="small text-muted">from our learners</div>
-                  </div>
-                </div>
               </div>
             </div>
           </div>
-        </div>
-      </section>
-
-      {/* Stats */}
-      <section className="section-sm section-white border-bottom" style={{ borderColor: 'var(--line)' }}>
-        <div className="container">
-          <StatRow items={STATS} />
         </div>
       </section>
 

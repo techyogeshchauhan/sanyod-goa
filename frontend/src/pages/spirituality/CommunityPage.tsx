@@ -53,13 +53,13 @@ const MUSIC: { icon: string; title: string; text: string; cta: string; tone: Ton
 ];
 
 const FORUMS = [
-  { title: 'Bhagavad Gita Study Group', text: 'Weekly study and discussion of Bhagavad Gita verses with practical applications in modern life.', stats: ['245 Discussions', '1.2K Members', 'Active Now'] },
-  { title: 'Meditation Experiences Sharing', text: "Share your meditation experiences and learn from others' spiritual journeys.", stats: ['189 Discussions', '890 Members', 'Very Active'] },
-  { title: 'Q&A with Spiritual Teachers', text: 'Get your spiritual questions answered by experienced teachers and practitioners.', stats: ['567 Questions', '2.5K Members', 'Active Now'] },
+  { title: 'Bhagavad Gita Study Group', text: 'Weekly study and discussion of Bhagavad Gita verses with practical applications in modern life.' },
+  { title: 'Meditation Experiences Sharing', text: "Share your meditation experiences and learn from others' spiritual journeys." },
+  { title: 'Q&A with Spiritual Teachers', text: 'Get your spiritual questions answered by experienced teachers and practitioners.' },
 ];
 
 const VIRTUAL = [
-  { tag: 'Live Streaming', title: 'Global Live Satsang', text: 'Join our live virtual satsang with participants from 50+ countries simultaneously.', cta: 'Join live' },
+  { tag: 'Live Streaming', title: 'Global Live Satsang', text: 'Join our live virtual satsang with participants from around the world.', cta: 'Join live' },
   { tag: 'Recorded', title: 'Recorded Satsang Library', text: 'Access our extensive library of recorded satsangs, discourses, and bhajans.', cta: 'Browse library' },
 ];
 
@@ -100,20 +100,7 @@ export default function CommunityPage() {
             </a>
           </>
         }
-      >
-        <div className="stat-row mt-4 mx-auto" style={{ maxWidth: 560 }}>
-          {[
-            ['5,000+', 'Community members'],
-            ['100+', 'Weekly satsangs'],
-            ['50+', 'Countries'],
-          ].map(([v, l]) => (
-            <div className="stat py-0" key={l}>
-              <div className="value">{v}</div>
-              <div className="label">{l}</div>
-            </div>
-          ))}
-        </div>
-      </PageHero>
+      />
 
       <Section deva="सामुदायिक लाभ" title="Why join our spiritual community?" lead="Experience the collective energy of spiritual seekers on the same path.">
         <div className="row g-3 g-md-4 grid-compact">
@@ -191,21 +178,7 @@ export default function CommunityPage() {
           {FORUMS.map((f) => (
             <div className="card-soft reveal" key={f.title}>
               <h3 className="h4">{f.title}</h3>
-              <p className="text-muted">{f.text}</p>
-              <ul className="meta-list">
-                <li>
-                  <i className="fas fa-comments"></i>
-                  {f.stats[0]}
-                </li>
-                <li>
-                  <i className="fas fa-users"></i>
-                  {f.stats[1]}
-                </li>
-                <li>
-                  <i className="fas fa-fire"></i>
-                  {f.stats[2]}
-                </li>
-              </ul>
+              <p className="text-muted mb-0">{f.text}</p>
             </div>
           ))}
         </div>
@@ -263,22 +236,7 @@ export default function CommunityPage() {
                 </Link>
               </>
             }
-          >
-            <div className="stat-row mt-4 mx-auto" style={{ maxWidth: 560 }}>
-              {[
-                ['24/7', 'Community support'],
-                ['100%', 'Free access'],
-                ['50+', 'Languages supported'],
-              ].map(([v, l]) => (
-                <div className="stat py-0" key={l}>
-                  <div className="value text-white">{v}</div>
-                  <div className="label" style={{ color: '#b9b2c6' }}>
-                    {l}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </CtaBand>
+          />
         </div>
       </section>
     </>

@@ -9,14 +9,13 @@ const PATH: { icon: string; title: string; text: string; tone: Tone }[] = [
   { icon: 'fas fa-chart-line', title: 'Ongoing Support', text: 'Regular check-ins and guidance adjustments', tone: 'gold' },
 ];
 
-const MENTORS: { key: NonNullable<BookingRequest['mentor']>; name: string; badge: string; tagline: string; text: string; rating: string }[] = [
+const MENTORS: { key: NonNullable<BookingRequest['mentor']>; name: string; badge: string; tagline: string; text: string }[] = [
   {
     key: 'swami',
     name: 'Swami Devanand',
     badge: 'Vedanta & Meditation',
     tagline: '25+ years in spiritual guidance',
     text: 'Specializes in Advaita Vedanta, meditation techniques, and spiritual counseling for modern life.',
-    rating: '4.9 (124 reviews)',
   },
   {
     key: 'priya',
@@ -24,7 +23,6 @@ const MENTORS: { key: NonNullable<BookingRequest['mentor']>; name: string; badge
     badge: 'Yoga & Ayurveda',
     tagline: 'PhD in Yoga Psychology',
     text: 'Expert in therapeutic yoga, pranayama, and Ayurvedic lifestyle guidance.',
-    rating: '4.8 (98 reviews)',
   },
   {
     key: 'rajan',
@@ -32,7 +30,6 @@ const MENTORS: { key: NonNullable<BookingRequest['mentor']>; name: string; badge
     badge: 'Scripture & Rituals',
     tagline: 'Vedic Scholar & Ritual Expert',
     text: 'Deep knowledge of scriptures, rituals, and practical spirituality for daily life.',
-    rating: '4.9 (156 reviews)',
   },
 ];
 
@@ -175,15 +172,9 @@ export default function PersonalGuidancePage() {
                 </div>
                 <span className="chip indigo align-self-start mb-3">{m.badge}</span>
                 <p className="text-muted">{m.text}</p>
-                <div className="d-flex justify-content-between align-items-center mt-auto">
-                  <span className="small text-muted">
-                    <i className="fas fa-star text-warning me-1"></i>
-                    {m.rating}
-                  </span>
-                  <button type="button" className="btn btn-primary btn-sm" onClick={book({ mentor: m.key })}>
-                    Book session
-                  </button>
-                </div>
+                <button type="button" className="btn btn-primary btn-sm align-self-start mt-auto" onClick={book({ mentor: m.key })}>
+                  Book session
+                </button>
               </div>
             </div>
           ))}
@@ -281,22 +272,7 @@ export default function PersonalGuidancePage() {
                 <i className="fas fa-calendar-plus"></i> Book free consultation
               </button>
             }
-          >
-            <div className="stat-row mt-4 mx-auto" style={{ maxWidth: 560 }}>
-              {[
-                ['500+', 'Students guided'],
-                ['4.8/5', 'Average rating'],
-                ['96%', 'Satisfaction rate'],
-              ].map(([v, l]) => (
-                <div className="stat py-0" key={l}>
-                  <div className="value text-white">{v}</div>
-                  <div className="label" style={{ color: '#b9b2c6' }}>
-                    {l}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </CtaBand>
+          />
         </div>
       </section>
 

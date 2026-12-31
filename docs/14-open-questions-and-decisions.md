@@ -39,7 +39,7 @@ Phases 1–2 (foundation, layout, public pages) are **not blocked**.
 | Q13 | Where are doctor CVs stored, and should they be public? | Storage/access | Logged-in users only | Open |
 | Q14 | Certificates: automatic or manual? Which courses? | Feature scope | Out of release 1 | Open |
 | Q15 | Are doctor rating (4.7), "Verified", "Available Today", book pages/rating ("4.5 (1,234 reviews)") real data or decoration? | Data model | Admin-editable fields | Open |
-| Q16 | Home stats (829K+ students, 56K+ app downloads, 4.9/5): keep the fixed numbers, or make them editable? | Content | Keep as static text | Open |
+| Q16 | Home stats (829K+ students, 56K+ app downloads, 4.9/5): keep the fixed numbers, or make them editable? | Content | Keep as static text | Decided 2026-12-31 (owner): numbers that can't be backed up are removed, here and on the guidance, community and peace pages. Add figures back only with a source |
 | Q17 | Real social media links (all `#` today)? | Content | Hide links until provided | Open |
 | Q18 | Should event listings stay login-only (live behaviour) or become public? | Access | Keep login-only | Open |
 | Q19 | Merge duplicate doctor records (9/10, 12/13) into one profile with two categories? | Data | Merge | Proposed |

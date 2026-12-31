@@ -258,7 +258,7 @@ function DoctorForm({ doctor, onClose }: { doctor: AdminDoctor | null; onClose: 
         </div>
         <div className="col-md-2">
           <label className="form-label fw-semibold">Rating</label>
-          <input className="form-control" inputMode="decimal" value={v.rating} onChange={set('rating')} placeholder="4.7" />
+          <input className="form-control" inputMode="decimal" value={v.rating} onChange={set('rating')} placeholder="hidden if empty" />
           {err('rating')}
         </div>
         <div className="col-md-4">

@@ -245,7 +245,7 @@ export default function IndianKnowledgePage() {
           <CtaBand
             deva="सर्वं ज्ञानं मयि विद्यते"
             title="Begin your spiritual journey today"
-            lead="Join thousands of seekers who have transformed their lives through Indian spiritual wisdom."
+            lead="Join the seekers who have transformed their lives through Indian spiritual wisdom."
             actions={
               <>
                 <Link to="/courses" className="btn btn-primary btn-lg">

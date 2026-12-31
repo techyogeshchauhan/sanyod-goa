@@ -32,10 +32,10 @@ export function videoCountText(count: number): string {
   return count > 0 ? `${count} ${count === 1 ? 'video' : 'videos'}` : 'Videos coming soon';
 }
 
-/** "10:00" from seconds. */
+/** "10:00" from seconds; nothing when the length is not known. */
 export function duration(sec: number | null | undefined): string {
-  const s = sec ?? 600;
-  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+  if (!sec) return '';
+  return `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`;
 }
 
 export function fileSize(bytes: number | null | undefined): string {

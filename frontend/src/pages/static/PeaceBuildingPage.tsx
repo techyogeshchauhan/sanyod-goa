@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { CtaBand, FeatureCard, PageHero, Section, StatRow, type Tone } from '@/components/ui';
+import { CtaBand, FeatureCard, PageHero, Section, type Tone } from '@/components/ui';
 
 const PILLARS: { icon: string; title: string; text: string; tone: Tone }[] = [
   {
@@ -43,13 +43,6 @@ const INITIATIVES: { icon: string; title: string; text: string; tone: Tone }[] =
   },
 ];
 
-const STATS = [
-  { value: '150+', label: 'Countries engaged' },
-  { value: '5,000+', label: 'Trained peacebuilders' },
-  { value: '240', label: 'Active projects' },
-  { value: '85%', label: 'Conflict resolution success' },
-];
-
 const PARTNERS = ['fas fa-university', 'fas fa-hands-helping', 'fas fa-globe', 'fas fa-shield-alt', 'fas fa-hand-holding-heart', 'fas fa-peace'];
 
 /** Peace Building and Global Collaboration (Peace_Building.php). */
@@ -85,9 +78,6 @@ export default function PeaceBuildingPage() {
             </div>
           ))}
         </div>
-      </Section>
-      <Section id="network" tone="ink" eyebrow="Network" title="Our global network" lead="Building connections across borders to create a worldwide community dedicated to peace and collaboration.">
-        <StatRow items={STATS} />
       </Section>
       <Section id="partners" eyebrow="Partners" title="Our partners" lead="Collaborating with organizations worldwide to amplify our impact and create sustainable peace.">
         <div className="row g-3 justify-content-center">

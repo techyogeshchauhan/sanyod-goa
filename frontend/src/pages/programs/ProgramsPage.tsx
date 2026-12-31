@@ -143,11 +143,15 @@ function EventCard({ ev, onBook }: { ev: EventSummary; onBook: (e: EventSummary)
           <div className="d-flex justify-content-between align-items-end gap-2 mb-3">
             <span className="price">{rupeesGrouped(ev.price)}</span>
             <span className="small text-muted">
-              <i className="fas fa-users me-1"></i>
-              {ev.enrolledCount} enrolled
+              {ev.enrolledCount > 0 && (
+                <>
+                  <i className="fas fa-users me-1"></i>
+                  {ev.enrolledCount} enrolled
+                </>
+              )}
               {ev.rating != null && (
                 <>
-                  {' · '}
+                  {ev.enrolledCount > 0 && ' · '}
                   {ev.rating} <i className="fas fa-star text-saffron"></i>
                 </>
               )}
