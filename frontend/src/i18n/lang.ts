@@ -1,18 +1,17 @@
 import { LANGS, type Lang } from '@shared/utils/i18n';
 
 /**
- * Language of the plain addresses (/courses). The other language has its code in front (/hi/courses).
- * Set VITE_DEFAULT_LANG=hi when every page is translated: Hindi then moves to the plain addresses and
- * English to /en (docs/14 D-30). Links with either code work before and after the change.
+ * Language of the plain addresses (/courses): Hindi. English has its code in front (/en/courses).
+ * VITE_DEFAULT_LANG=en swaps the two (docs/14 D-39). Links with either code work both ways.
  */
-export const DEFAULT_LANG: Lang = import.meta.env.VITE_DEFAULT_LANG === 'hi' ? 'hi' : 'en';
+export const DEFAULT_LANG: Lang = import.meta.env.VITE_DEFAULT_LANG === 'en' ? 'en' : 'hi';
 
 const STORE_KEY = 'sanyod.lang';
 const isLang = (v: unknown): v is Lang => LANGS.includes(v as Lang);
 
 export interface Address {
   lang: Lang;
-  /** Prefix for the router: "/" or "/hi". */
+  /** Prefix for the router: "/" or "/en". */
   basename: string;
   /** Path to put in the address bar, prefix included. */
   path: string;

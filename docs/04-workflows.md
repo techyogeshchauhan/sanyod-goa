@@ -332,5 +332,5 @@ The rebuilt panel's audit, fixes and test coverage: [backend/ADMIN_PANEL_AUDIT.m
 | Validation | HTML5 `required`/`pattern` + small JS checks | The same browser checks **plus** server-side validation (zod) |
 | File uploads | Saved to public folders with `time()_<original name>` | Random names, type/size checks, private storage for proofs and PDFs |
 | Errors | PHP warnings shown to users | Never show stack traces; use a generic error page |
-| Language | Mostly Hindi content with English UI labels; quiz has its own switch | Keep the texts exactly; UTF-8 everywhere |
+| Language | Mostly Hindi content with English UI labels; quiz has its own switch | Every page in Hindi and English with one switch in the menu ([D-39](14-open-questions-and-decisions.md#3-decisions-log)); UTF-8 everywhere |
 | SEO | Same `<title>` on almost every page | Keep it, or improve with per-page titles (decision) |

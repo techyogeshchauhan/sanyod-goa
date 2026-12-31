@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { login, logout, newCustomer, openAccountMenu, register, uniqueEmail } from './helpers';
+import { HOME, login, logout, newCustomer, openAccountMenu, register, uniqueEmail } from './helpers';
 
 test('register → sign in → navbar shows the user → logout → login again', async ({ page }) => {
   await page.goto('/register');
@@ -7,14 +7,14 @@ test('register → sign in → navbar shows the user → logout → login again'
   const email = await newCustomer(page, 'E2E Seeker');
   await openAccountMenu(page);
   await expect(page.locator('.user-menu-name')).toHaveText('E2E Seeker');
-  await expect(page.locator('.navbar a[href="/my-books"]')).toBeVisible();
+  await expect(page.locator('.navbar a[href$="/my-books"]')).toBeVisible();
 
   await page.reload();
   await logout(page);
   await login(page, email, 'wrong-pass');
   await expect(page.locator('.login-card .alert-danger')).toHaveText('Invalid email or password');
   await login(page, email);
-  await expect(page).toHaveURL(/\/$/);
+  await expect(page).toHaveURL(HOME);
 });
 
 test('protected page redirects to login and returns after login', async ({ page }) => {
@@ -32,7 +32,7 @@ test('registering twice gives the same answer and keeps the first password', asy
   await register(page, email, 'Second');
   await page.goto('/login');
   await login(page, email);
-  await expect(page).toHaveURL(/\/$/);
+  await expect(page).toHaveURL(HOME);
   await openAccountMenu(page);
   await expect(page.locator('.user-menu-name')).toHaveText('First');
 });

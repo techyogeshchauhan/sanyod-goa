@@ -129,15 +129,19 @@ const router = createBrowserRouter([
 
 ### 4.1 Languages
 
-Hindi and English, decided in [D-33](14-open-questions-and-decisions.md#3-decisions-log).
+Hindi (plain addresses) and English (`/en`), decided in [D-33 and D-39](14-open-questions-and-decisions.md#3-decisions-log).
 
 | Part | Where |
 | --- | --- |
 | Language of an address, router `basename`, remembered choice | `src/i18n/lang.ts` (`LANG` never changes while a page is open: switching loads the page again) |
 | Site texts | `src/i18n/{hi,en}/*.json`, one file per area, used with `useTranslation('<area>')`. A text missing in Hindi is a compile error |
+| Lists of cards and steps | icons, colours and links stay in the page; the texts are a list in the JSON files, joined by position with `i18n/withTexts.ts` |
+| Messages of the API and of form checks | `say(text)` in `src/i18n/messages.ts` with `i18n/hi/messages.json`, keyed by the English text (`#` for a number). `api/client.ts`, `FieldError` and `applyApiError` call it, so a page only does so for a success message |
 | Texts of courses, books, programmes, doctors | picked in `api/client.ts` (`localize`), so pages use `course.title` as usual |
 | Menu and footer links | `src/components/layout/menu.ts`; `useMenu.ts` adds the published Darshan topics |
 | Title and description of a page | `src/components/common/Seo.tsx` |
+| Addresses in both languages for search engines | `src/components/common/LanguageLinks.tsx` |
+| Language of customer emails | `api/client.ts` sends `Accept-Language` with every request |
 | Admin forms | `src/admin/LangTexts.tsx` (`useLangTexts`, `LangTabs`) |
 
 ## 5. Page composition pattern
@@ -250,7 +254,7 @@ VITE_API_URL=/api                       # same-origin behind Nginx; http://local
 VITE_SITE_URL=http://localhost:5173
 VITE_DEFAULT_TITLE=Sankhya Yog Darshan - Yoga, Spirituality & Personal Growth
 VITE_ENABLE_PRERENDER=false
-VITE_DEFAULT_LANG=en                    # language of the plain addresses; hi once every page is translated (4.1)
+VITE_DEFAULT_LANG=hi                    # language of the plain addresses; en swaps the two (4.1)
 ```
 
 Dev proxy (`vite.config.ts`): `/api` → `http://localhost:4000`. No secrets in frontend env vars.

@@ -1,10 +1,12 @@
 import { expect, type Page } from '@playwright/test';
 
 export const uniqueEmail = (name = 'user') => `e2e-${name}-${Date.now()}-${Math.floor(Math.random() * 1e6)}@example.com`;
+/** The home page in either language: "/" or "/en". */
+export const HOME = /\/(en)?$/;
 export const PASSWORD = 'secret123';
 
 export async function register(page: Page, email: string, name: string) {
-  await page.goto('/register');
+  await page.goto('/en/register');
   await page.fill('#name', name);
   await page.fill('#email', email);
   await page.fill('#password', PASSWORD);
@@ -20,7 +22,7 @@ export async function login(page: Page, email: string, password = PASSWORD) {
 }
 
 /** Registers a new customer and signs in; ends on the home page, or on `back` if a login was asked for there. */
-export async function newCustomer(page: Page, name = 'E2E Buyer', back = /\/$/) {
+export async function newCustomer(page: Page, name = 'E2E Buyer', back = HOME) {
   const email = uniqueEmail('buyer');
   await register(page, email, name);
   await page.click('.alert-success a:has-text("Sign in")');

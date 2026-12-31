@@ -34,6 +34,10 @@ npm run dev        # http://localhost:5173 (proxies /api and legacy *.php URLs t
 
 > In Git Bash, prefix commands that take `/paths` with `MSYS_NO_PATHCONV=1`.
 
+## Languages
+
+The site opens in Hindi; English is at `/en` ([D-39](../docs/14-open-questions-and-decisions.md#3-decisions-log)). Build with `VITE_DEFAULT_LANG=en` to swap the two. To add a text, put it into `src/i18n/en/<area>.json` and `src/i18n/hi/<area>.json` and use `t('…')`; `npm test` compares the two files. A new error or success message in the API needs its Hindi in `src/i18n/hi/messages.json`, and the same command tells you if it is missing. More in [docs/07 § 4.1](../docs/07-frontend-architecture.md#41-languages). The browser tests read English texts, so they run as a visitor who has chosen English; `language.spec.ts` covers Hindi.
+
 ## Design system
 
 The public site uses its own design ([D-27](../docs/14-open-questions-and-decisions.md#3-decisions-log)); it is no longer a pixel replica of the live site.

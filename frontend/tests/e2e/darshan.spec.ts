@@ -15,14 +15,14 @@ test('the Darshan page lists every topic, and each opens without errors', async 
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto('/hi/darshan');
-  for (const t of list) await expect(page.locator(`main a[href="/hi/darshan/${t.slug}"]`).first()).toBeAttached();
+  for (const t of list) await expect(page.locator(`main a[href$="/darshan/${t.slug}"]`).first()).toBeAttached();
 
   const parent = list.find((t) => list.some((c) => c.parentSlug === t.slug));
   test.skip(!parent, 'No topic with sub-topics');
   const child = list.find((c) => c.parentSlug === parent!.slug)!;
-  await page.locator(`main a[href="/hi/darshan/${child.slug}"]`).first().click();
+  await page.locator(`main a[href$="/darshan/${child.slug}"]`).first().click();
   await expect(page.locator('main h1')).toHaveText(child.i18n?.hi?.title ?? child.title);
-  await expect(page.locator(`.crumbs a[href="/hi/darshan/${parent!.slug}"]`)).toBeVisible();
+  await expect(page.locator(`.crumbs a[href$="/darshan/${parent!.slug}"]`)).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
   expect(errors).toEqual([]);
 });

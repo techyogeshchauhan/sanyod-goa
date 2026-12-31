@@ -25,7 +25,7 @@ test('every health topic opens in both languages with the medical note', async (
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto('/health');
-  for (const t of list.filter((x) => !x.parentSlug)) await expect(page.locator(`main a[href="/health/${t.slug}"]`).first()).toBeAttached();
+  for (const t of list.filter((x) => !x.parentSlug)) await expect(page.locator(`main a[href$="/health/${t.slug}"]`).first()).toBeAttached();
   for (const t of list.slice(0, 4)) {
     await page.goto(`/hi/health/${t.slug}`);
     await expect(page.locator('main h1')).toHaveText(t.i18n?.hi?.title ?? t.title);
@@ -40,8 +40,8 @@ test('a health topic leads to its programmes and doctors', async ({ page }) => {
   const found = details.find((d) => d.events.length && d.doctors.length);
   test.skip(!found, 'No health topic with a programme and a doctor');
   await page.goto(`/health/${found!.topic.slug}`);
-  await expect(page.locator(`a[href="/health/doctors/${found!.doctors[0]!.slug}"]`)).toBeAttached();
-  await page.locator(`.btn-booking[href="/programs/${found!.events[0]!.slug}"]`).click();
+  await expect(page.locator(`a[href$="/health/doctors/${found!.doctors[0]!.slug}"]`)).toBeAttached();
+  await page.locator(`.btn-booking[href$="/programs/${found!.events[0]!.slug}"]`).click();
   await expect(page.locator('main h1')).toHaveText(found!.events[0]!.title);
   await expect(page.locator('.medical-note')).toBeAttached();
 });

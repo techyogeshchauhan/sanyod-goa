@@ -27,5 +27,6 @@
     "newEyebrow": "Update available"
   },
   "reload": "Reload",
-  "backToTop": "Back to top"
+  "backToTop": "Back to top",
+  "playVideo": "Play video: {{title}}"
 }

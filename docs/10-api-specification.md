@@ -16,6 +16,7 @@ The API that replaces the PHP form handlers. Base path: `/api`. JSON in and out,
 - Success: `200 { data }` or `201 { data }`. Lists: `{ data: T[], page, pageSize, total }`.
 - Error: `{ error: { code: string, message: string, fields?: Record<string, string> } }` with 400 (validation), 401 (not logged in), 403 (forbidden / not entitled), 404, 409 (conflict, e.g. email exists / duplicate UPI ID), 413 (file too large), 429 (rate limit), 500.
 - Books, courses, videos, programmes and doctors carry an optional `i18n` with both languages next to their plain fields; the client shows the current one. Admin forms send `i18n` as a JSON string; a form without it removes the translations.
+- `Accept-Language: hi` or `en` (sent by the website) sets the language of the emails to the customer. Messages in answers are always in English; the website translates them ([07 § 4.1](07-frontend-architecture.md#41-languages)).
 - Money is in **paise** (integer); the client formats it as `₹1,234.00`.
 - IDs are Mongo ObjectIds; `legacyId` is included where useful for redirects.
 

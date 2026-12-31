@@ -175,6 +175,8 @@ Layer rules:
 | `consultation-received` (+ admin copy) | Consultation request | Patient + admin |
 | `contact-received`, `guidance-received`, `newsletter-welcome` | Forms | Admin / user |
 
+**Language:** emails to customers are in Hindi or English ([D-39](14-open-questions-and-decisions.md#3-decisions-log)); emails to the admin are in English. All texts are in `services/email/templates/texts.ts`, where the compiler checks that Hindi has every text of English. `services/language.ts` reads the language of a request (`langOf`), keeps it on the account (`rememberLang`) and picks the title of an item (`textIn`). Links go to the page in the same language (`pageUrl`).
+
 Transport: SMTP via Nodemailer; sender `MAIL_FROM` on the sanyod.in domain (SPF/DKIM configured). Sending happens after the DB commit; failures are logged and retried 3× with backoff (in-process queue in release 1). A failed email never fails the user's request (the success message mentions the email status like live).
 
 ---

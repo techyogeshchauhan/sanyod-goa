@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 
 /**
  * A YouTube video that loads the real player only when the visitor presses play. The embed alone
@@ -6,6 +7,7 @@ import { useState } from 'react';
  * shows the video's thumbnail and a play button.
  */
 export function YouTubeFacade({ id, title }: { id: string; title: string }) {
+  const { t } = useTranslation();
   const [playing, setPlaying] = useState(false);
 
   if (playing) {
@@ -20,7 +22,7 @@ export function YouTubeFacade({ id, title }: { id: string; title: string }) {
   }
 
   return (
-    <button type="button" className="yt-facade" onClick={() => setPlaying(true)} aria-label={`Play video: ${title}`}>
+    <button type="button" className="yt-facade" onClick={() => setPlaying(true)} aria-label={t('playVideo', { title })}>
       <img src={`https://i.ytimg.com/vi/${id}/hqdefault.jpg`} alt="" loading="lazy" decoding="async" />
       <span className="yt-facade-play" aria-hidden="true">
         <i className="fas fa-play"></i>

@@ -27,5 +27,6 @@
     "newEyebrow": "नया संस्करण उपलब्ध है"
   },
   "reload": "फिर से लोड करें",
-  "backToTop": "ऊपर जाएँ"
+  "backToTop": "ऊपर जाएँ",
+  "playVideo": "वीडियो चलाएँ: {{title}}"
 }

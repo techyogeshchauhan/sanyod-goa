@@ -183,6 +183,7 @@ export interface StoredFile {
 | `legacyPasswordHash`, `legacyAlgo` | string | only for migrated non-bcrypt hashes; removed after the first login ([05 § B.5](05-authentication.md#b5-migrating-existing-passwords)) |
 | `isActive` | boolean | default `true` |
 | `lastLoginAt` | Date | |
+| `lang` | `hi` / `en` | language of the last login, purchase, booking or consultation; used for later emails. Missing = English |
 | `createdAt` / `updatedAt` | Date | |
 
 Indexes: `{ email: 1 }` unique, `{ legacyId: 1 }` unique sparse.

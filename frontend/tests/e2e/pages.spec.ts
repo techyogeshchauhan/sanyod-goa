@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { newCustomer } from './helpers';
+import { HOME, newCustomer } from './helpers';
 
 // Every route renders real content (no placeholder), without script errors and without
 // sideways scrolling, on desktop and mobile.
@@ -71,9 +71,9 @@ test('legacy PHP links redirect to the new pages', async ({ page }) => {
   await expect(page).toHaveURL(/\/courses\/emotional-command$/);
   // The template Blog page was removed (Q7): old links land on the home page.
   await page.goto('/blog');
-  await expect(page).toHaveURL(/\/$/);
+  await expect(page).toHaveURL(HOME);
   await page.goto('/blog.php');
-  await expect(page).toHaveURL(/\/$/);
+  await expect(page).toHaveURL(HOME);
   await page.goto('/health.php');
   await expect(page).toHaveURL(/\/health$/);
 });

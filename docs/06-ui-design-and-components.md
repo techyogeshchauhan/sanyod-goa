@@ -303,7 +303,7 @@ Behaviour: `createColorParticles()`, `createTypingAnimation()`/`type()`, Interse
 
 ### 6.4 Personality Test (`Personality_Test.php`, CSS 8–774, JS 880)
 
-- Top controls: language buttons **हिंदी / English**; test type buttons **Physical Test / Emotions Test / Karma Situation**.
+- Top controls (the live page also had language buttons; the test now follows the site, [D-39](14-open-questions-and-decisions.md#3-decisions-log)): test type buttons **Physical Test / Emotions Test / Karma Situation**.
 - Header image + description change per test (`updateHeaderImage`, `updateTestContent`; Unsplash images).
 - Quiz card (`#quizForm`): progress bar, "Question X of N", question text, 3 option tiles (one per dosha/guna), buttons **पिछला** (Previous), **अगला** (Next), **परिणाम देखें** (See result).
 - Result (`आपका परिणाम`): dominant type + description; for Emotions, three `.guna-score` boxes (Sattva green / Rajas orange / Tamas red) with values; **"आपके लिए सुझाव"** (suggestions) list.

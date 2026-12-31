@@ -56,7 +56,7 @@ Full list: [02-features.md](02-features.md).
 - Payment gateway (Razorpay/Cashfree): release 1 keeps **manual UPI + admin approval**.
 - Real library search across texts (keep the simulated search UI, or a simple site search).
 - Mobile apps (the home page shows "56K+ App Downloads", but no app is part of this project).
-- Rewriting the Hindi/spiritual content, new languages. (Redesigning the pages and rewriting UI copy is in scope since D-27.)
+- Rewriting the Hindi/spiritual content, languages other than Hindi and English (D-39). (Redesigning the pages and rewriting UI copy is in scope since D-27.)
 - Template leftover pages (`blog`, `service`, `team`, `testimonial`) unless the owner keeps them.
 
 ---
