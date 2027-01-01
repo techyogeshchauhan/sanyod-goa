@@ -39,6 +39,14 @@ export function duration(sec: number | null | undefined): string {
   return `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`;
 }
 
+/** "47:25", or "1:18:09" from one hour on. */
+export function clock(sec: number | null | undefined): string {
+  if (sec == null || !Number.isFinite(sec)) return '';
+  const s = Math.max(0, Math.floor(sec));
+  const [h, m, rest] = [Math.floor(s / 3600), Math.floor((s % 3600) / 60), String(s % 60).padStart(2, '0')];
+  return h ? `${h}:${String(m).padStart(2, '0')}:${rest}` : `${m}:${rest}`;
+}
+
 export function fileSize(bytes: number | null | undefined): string {
   if (!bytes) return '—';
   if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} KB`;

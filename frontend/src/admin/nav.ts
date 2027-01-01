@@ -1,3 +1,4 @@
+import { CHANNEL_WARN_DAYS } from '@shared/constants';
 import type { AnnouncementState, DashboardStats, SectionFigures } from '@shared/types/admin';
 import { grouped } from '@/utils/format';
 import { money } from './ui';
@@ -119,6 +120,18 @@ export const NAV: { section: string; items: NavItem[] }[] = [
         about: ({ gallery: g }) => list(n(g.published, 'photo on the site', 'photos on the site'), rest(g.hidden, 'hidden')),
         add: 'Add photo',
         words: 'image picture slideshow slider homepage',
+      },
+      {
+        to: '/admin/videos',
+        icon: 'fas fa-video',
+        label: 'Maharaj Ji\'s videos',
+        about: ({ videos: v }) =>
+          list(
+            n(v.published, 'on the site'),
+            rest(v.waiting, 'waits for approval', 'wait for approval'),
+            (v.daysSinceCheck ?? 0) >= CHANNEL_WARN_DAYS && `not checked for ${v.daysSinceCheck} days`,
+          ),
+        words: 'youtube channel shorts satsang ring carousel reel',
       },
       {
         to: '/admin/announcement',

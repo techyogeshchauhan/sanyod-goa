@@ -10,5 +10,6 @@ import programs from './programs.json';
 import shop from './shop.json';
 import spirituality from './spirituality.json';
 import topics from './topics.json';
+import videos from './videos.json';
 
-export default { about, auth, common, courses, health, home, layout, payments, programs, shop, spirituality, topics };
+export default { about, auth, common, courses, health, home, layout, payments, programs, shop, spirituality, topics, videos };

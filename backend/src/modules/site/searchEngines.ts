@@ -1,12 +1,14 @@
 import { Router } from 'express';
 import { env } from '../../config/env';
 import { Article } from '../../models/Article';
+import { ChannelVideo } from '../../models/ChannelVideo';
 import { Course } from '../../models/Course';
 import { Topic } from '../../models/Topic';
 import { browserCache, cached } from '../../services/cache';
 import { LANGS, type Lang } from '../../shared/utils/i18n';
 import { asyncHandler } from '../../utils/asyncHandler';
 import { bookableEvents } from '../events/bookable';
+import { visibleVideos } from '../videos/videos.routes';
 
 /**
  * Pages that are always there and open to everyone. Books and doctors have no pages here: theirs need a login.
@@ -20,6 +22,7 @@ const PAGES = [
   '/courses',
   '/health',
   '/darshan',
+  '/videos',
   '/spirituality/indian-knowledge',
   '/spirituality/library',
   '/spirituality/community',
@@ -40,17 +43,19 @@ const pathOf = (...parts: string[]) => `/${parts.map(encodeURIComponent).join('/
 
 /** Addresses of everything that is published at the moment. */
 async function publishedPaths(): Promise<string[]> {
-  const [courses, programmes, topics, articles] = await Promise.all([
+  const [courses, programmes, topics, articles, videos] = await Promise.all([
     Course.find({ isPublished: true }, 'slug').sort({ sortOrder: 1, createdAt: -1 }).lean(),
     bookableEvents().select('slug').lean(),
     Topic.find({ isPublished: true }, 'section slug').sort({ section: 1, sortOrder: 1, createdAt: 1 }).lean(),
     Article.find({ isPublished: true }, 'slug topics').sort({ sortOrder: 1, createdAt: 1 }).lean(),
+    ChannelVideo.find(visibleVideos(), 'youtubeId').sort({ publishedAt: -1 }).lean(),
   ]);
   const topicById = new Map(topics.map((t) => [String(t._id), t]));
   return [
     ...courses.map((c) => pathOf('courses', c.slug)),
     ...programmes.map((e) => pathOf('programs', e.slug)),
     ...topics.map((t) => pathOf(t.section, t.slug)),
+    ...videos.map((v) => pathOf('videos', v.youtubeId)),
     // A teaching has one address under each of its topics; the first is enough here.
     ...articles.flatMap((a) => {
       const topic = a.topics.map((id) => topicById.get(String(id))).find(Boolean);

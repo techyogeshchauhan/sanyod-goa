@@ -279,12 +279,39 @@ main h2 {
   padding-block: clamp(32px, 4vw, 56px);
 }
 
+/* The threshold of the dark room: the panel lies half on its edge, half on the page. */
+.satsang:has(+ .home-subjects) {
+  padding-bottom: 112px;
+}
+
+.satsang + .home-subjects {
+  position: relative;
+  margin-top: -76px;
+  padding-top: 0;
+}
+
+.subject-panel {
+  display: grid;
+  grid-template-columns: 23% 1fr;
+  align-items: center;
+  overflow: hidden;
+  background: #fffdf7;
+  border: 1px solid #e3c692;
+  border-radius: var(--r-lg);
+  box-shadow: 0 18px 44px #2b23502e;
+}
+
+.subject-panel h2 {
+  padding: 20px 12px 20px 28px;
+  font-size: clamp(1.4rem, 2vw, 1.7rem);
+}
+
 .subject-links {
   display: grid;
   grid-auto-flow: column;
   grid-auto-columns: 1fr;
-  margin-top: 24px;
-  border-block: 1px solid var(--home-rule);
+  align-self: stretch;
+  border-left: 1px solid var(--home-rule);
 }
 
 .subject-links a {
@@ -305,6 +332,10 @@ main h2 {
   align-items: center;
   color: var(--indigo-600);
   font: 600 1.3rem/1.5 var(--font-serif);
+}
+
+.subject-links small {
+  text-wrap: balance;
 }
 
 .subject-links i,
@@ -415,9 +446,18 @@ main h2 {
   .sunrise {
     width: clamp(144px, 43vw, 210px);
   }
+  .subject-panel {
+    grid-template-columns: 1fr;
+  }
+  .subject-panel h2 {
+    padding: 20px 20px 16px;
+    text-align: center;
+  }
   .subject-links {
     grid-auto-flow: row;
     grid-template-columns: repeat(2, 1fr);
+    border: 0;
+    border-top: 1px solid var(--home-rule);
   }
   .subject-links a {
     padding: 16px 12px;

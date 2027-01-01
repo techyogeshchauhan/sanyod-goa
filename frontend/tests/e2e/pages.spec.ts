@@ -12,6 +12,7 @@ const PUBLIC = [
   '/terms',
   '/privacy',
   '/refunds',
+  '/videos',
   '/spirituality/indian-knowledge',
   '/spirituality/library',
   '/spirituality/community',

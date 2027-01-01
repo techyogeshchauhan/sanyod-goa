@@ -11,8 +11,9 @@ import programs from './programs.json';
 import shop from './shop.json';
 import spirituality from './spirituality.json';
 import topics from './topics.json';
+import videos from './videos.json';
 
 // The type makes a text missing in Hindi a compile error; tests/unit/i18n.test.ts checks the rest.
-const hi: typeof en = { about, auth, common, courses, health, home, layout, payments, programs, shop, spirituality, topics };
+const hi: typeof en = { about, auth, common, courses, health, home, layout, payments, programs, shop, spirituality, topics, videos };
 export default hi;
 export { default as messages } from './messages.json';

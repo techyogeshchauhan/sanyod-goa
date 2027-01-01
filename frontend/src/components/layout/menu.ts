@@ -11,6 +11,7 @@ export const HEALTH: MenuLink[] = [
 ];
 
 export const SPIRITUALITY: MenuLink[] = [
+  { to: '/videos', label: 'videos', icon: 'fas fa-play-circle' },
   { to: '/spirituality/indian-knowledge', label: 'indianKnowledge', icon: 'fas fa-om' },
   { to: '/spirituality/library', label: 'library', icon: 'fas fa-book-open' },
   { to: '/spirituality/community', label: 'community', icon: 'fas fa-users' },
@@ -30,6 +31,6 @@ export const MENU: MenuItem[] = [
   { to: '/books', label: 'books' },
   { to: '/programs', label: 'programmes' },
   { label: 'health', under: ['/health', '/personality-test'], children: HEALTH },
-  { label: 'spirituality', under: ['/spirituality'], children: SPIRITUALITY },
+  { label: 'spirituality', under: ['/spirituality', '/videos'], children: SPIRITUALITY },
   { label: 'about', under: ['/about', '/peace-building', '/contact'], children: ABOUT },
 ];

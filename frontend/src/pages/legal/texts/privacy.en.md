@@ -58,7 +58,7 @@ Your browser also remembers your language, the menu and which announcement you c
 - **The doctor** you choose receives your consultation request.
 - **The courier** receives the name, address and phone number for a printed book.
 - **Our hosting and email companies** store the data and deliver our emails for us.
-- **Google** provides our fonts, the videos (YouTube) and the map on the contact page. Your browser loads them from Google, so Google sees your IP address. A video itself loads only when you press play. [Google's privacy policy](https://policies.google.com/privacy) applies there.
+- **Google** provides our fonts, the videos (YouTube) and the map on the contact page. Your browser loads them from Google, so Google sees your IP address. When you come near Maharaj Ji's videos, YouTube's player gets ready, so that they start faster. A video itself loads only when you press play. These videos use the YouTube API Services: when you watch them, [YouTube's terms](https://www.youtube.com/t/terms) apply too. [Google's privacy policy](https://policies.google.com/privacy) applies there.
 - **Unsplash** provides a few pictures and sees your IP address when they load.
 - **Authorities** receive data when the law requires it.
 

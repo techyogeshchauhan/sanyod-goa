@@ -21,6 +21,7 @@ const ADMIN_ONLY = new Set([
   'Approve the payment for this order before processing or shipping it.',
   'Finish the open payments, orders and bookings of this person first.',
   'Nothing is stored under this email address.',
+  'The videos could not be saved.',
 ]);
 
 beforeAll(() => setMessages(messages));
