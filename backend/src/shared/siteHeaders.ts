@@ -8,7 +8,14 @@
 const CONTENT_SECURITY_POLICY: Record<string, string[]> = {
   'default-src': ["'self'"],
   // The hash is the onload attribute of the font link in index.html, the only inline script (site.test.ts checks it).
-  'script-src': ["'self'", "'unsafe-hashes'", "'sha256-1jAmyYXcRq6zFldLe/GCgIDJBiOONdXjTLgEFMDnDSM='"],
+  // YouTube: only the two files of its player interface (components/videos), not the whole site.
+  'script-src': [
+    "'self'",
+    "'unsafe-hashes'",
+    "'sha256-1jAmyYXcRq6zFldLe/GCgIDJBiOONdXjTLgEFMDnDSM='",
+    'https://www.youtube.com/iframe_api',
+    'https://www.youtube.com/s/player/',
+  ],
   // SweetAlert2 and the personality test write their own styles.
   'style-src': ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'],
   'font-src': ["'self'", 'data:', 'https://fonts.gstatic.com'],

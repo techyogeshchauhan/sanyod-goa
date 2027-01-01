@@ -99,6 +99,8 @@ export interface SectionFigures {
   doctors: { published: number; hidden: number };
   events: { upcoming: number; anytime: number; past: number; hidden: number };
   gallery: { published: number; hidden: number };
+  /** Of the YouTube channel. daysSinceCheck: since it was last read successfully; null = never. */
+  videos: { published: number; waiting: number; hidden: number; daysSinceCheck: number | null };
   users: { total: number; new30: number; active30: number; inactive: number };
   access: { active: number; endingSoon: number; ended: number };
   newsletter: { active: number; new30: number; unsubscribed: number };

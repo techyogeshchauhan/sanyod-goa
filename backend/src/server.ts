@@ -5,6 +5,7 @@ import { connectDb, disconnectDb } from './config/db';
 import { closeSessionStores } from './config/session';
 import { env, listenHost, siteDir } from './config/env';
 import { checkMailServer, finishSendingMail } from './services/email/mailer';
+import { startChannelSync } from './services/youtube/sync';
 import { logger } from './utils/logger';
 
 async function main() {
@@ -15,9 +16,11 @@ async function main() {
   const ready = () => logger.info(`API listening on http://localhost:${env.PORT}${listenHost ? ` (${listenHost} only)` : ''}`);
   const server = listenHost ? app.listen(env.PORT, listenHost, ready) : app.listen(env.PORT, ready);
   void checkMailServer();
+  const stopChannelSync = startChannelSync();
 
   const shutdown = (signal: string) => {
     logger.info({ signal }, 'Shutting down');
+    stopChannelSync();
     server.close(() => {
       finishSendingMail()
         .then(() => Promise.all([closeSessionStores(), disconnectDb()]))

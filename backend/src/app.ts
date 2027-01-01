@@ -26,6 +26,7 @@ import { galleryRouter } from './modules/gallery/gallery.routes';
 import { searchEnginesRouter } from './modules/site/searchEngines';
 import { siteRouter } from './modules/site/site';
 import { topicsRouter } from './modules/topics/topics.routes';
+import { videosRouter } from './modules/videos/videos.routes';
 import { visitsRouter } from './modules/visits/visits.routes';
 import { Book } from './models/Book';
 import { Course } from './models/Course';
@@ -118,6 +119,7 @@ export function createApp({ mongoUri, siteDir }: AppOptions) {
   api.use('/events', eventsRouter);
   api.use('/event-bookings', eventBookingsRouter);
   api.use('/topics', topicsRouter);
+  api.use('/videos', videosRouter);
   api.use('/visits', visitsRouter);
   api.use('/', formsRouter);
   app.use('/api', api);
