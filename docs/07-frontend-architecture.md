@@ -45,7 +45,6 @@ frontend/
 ├─ package.json  tsconfig.json  vite.config.ts  postcss.config.cjs  .env.example
 ├─ public/                        # served as-is (same paths as live where possible)
 │  ├─ images/  img/  Courses/  Books/ (covers + QR only)  uploads/doctors/  assets/img/events/
-│  ├─ robots.txt  favicon.ico  (new)
 ├─ src/
 │  ├─ main.tsx                    # global CSS import order (see § 6), providers, router
 │  ├─ App.tsx  router.tsx

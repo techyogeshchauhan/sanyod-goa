@@ -22,6 +22,8 @@ export default defineConfig({
       '/api': { target: API_TARGET, changeOrigin: false },
       // Uploaded public files (covers, photos, QR codes) are served by the API.
       '/media': { target: API_TARGET, changeOrigin: false },
+      '/robots.txt': { target: API_TARGET, changeOrigin: false },
+      '/sitemap.xml': { target: API_TARGET, changeOrigin: false },
       // Legacy PHP URLs are redirected (301) by the backend.
       // (with or without a query string: /course_details.php?subject_id=7)
       '^/[^?]*\\.php(\\?.*)?$': { target: API_TARGET, changeOrigin: false },

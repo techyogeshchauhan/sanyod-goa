@@ -23,6 +23,7 @@ import { libraryRouter } from './modules/library/library.routes';
 import { ordersRouter, paymentsRouter } from './modules/payments/payments.routes';
 import { settingsRouter } from './modules/settings/settings.routes';
 import { galleryRouter } from './modules/gallery/gallery.routes';
+import { searchEnginesRouter } from './modules/site/searchEngines';
 import { siteRouter } from './modules/site/site';
 import { topicsRouter } from './modules/topics/topics.routes';
 import { visitsRouter } from './modules/visits/visits.routes';
@@ -123,6 +124,7 @@ export function createApp({ mongoUri, siteDir }: AppOptions) {
 
   app.use(legacyRouter);
   app.use('/api', notFoundHandler);
+  app.use(searchEnginesRouter);
   if (siteDir) app.use(siteRouter(siteDir));
   app.use(notFoundHandler);
   app.use(errorHandler);

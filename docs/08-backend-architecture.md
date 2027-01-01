@@ -116,7 +116,7 @@ Layer rules:
 ## 5. Global middleware order (`app.ts`)
 
 1. `requestId` (UUID → `X-Request-Id`)
-2. `helmet` (headers of the API's own answers; the website's pages have their own, step 11)
+2. `helmet` (headers of the API's own answers; the website's pages have their own, step 12)
 3. `cors` (only `APP_URL`; credentials)
 4. `compression`
 5. `express.json({ limit: '1mb' })`, `express.urlencoded({ extended: false })`
@@ -125,8 +125,9 @@ Layer rules:
 8. `csrf` (skip for GET/HEAD/OPTIONS)
 9. `pino-http`
 10. Routes: `/api/auth`, `/api/books`, `/api/courses`, `/api/payments`, `/api/library`, `/api/orders`, `/api/doctors`, `/api/consultations`, `/api/events`, `/api/event-bookings`, `/api/contact`, `/api/guidance-requests`, `/api/newsletter`, `/api/settings`, `/api/visits`, `/api/admin/*`, legacy `*.php` redirects
-11. The built website, if there is one (`SITE_DIR`): its files, and `index.html` for every page address, with the security headers in `shared/siteHeaders.ts`
-12. `notFound` → `error`
+11. `/robots.txt` and `/sitemap.xml` (`modules/site/searchEngines.ts`): the public pages and everything published, in both languages. A new public page must be added to the list there; a test compares it with the website's routes
+12. The built website, if there is one (`SITE_DIR`): its files, and `index.html` for every page address, with the security headers in `shared/siteHeaders.ts`
+13. `notFound` → `error`
 
 ---
 

@@ -106,8 +106,9 @@ Do steps 1–8 on a staging address with a **copy** of the database, then again 
 2. Repeat steps 1–7 for the real database.
 3. Point the domain to the new server and switch on HTTPS.
 4. Make **one small real payment for every UPI ID**, approve it, and check the money in the bank account.
-5. Watch the API log and the inbox for a day. Set up daily backups of the database **and** the storage folder.
-6. Delete server logs after one year and replace old backups, as the privacy policy says. After a backup is restored, delete again what people had asked to be deleted in the meantime. Do not run `npm run migrate:mysql` again after people have had data deleted: it would bring back accounts without purchases.
+5. Open `/robots.txt`: the address in it must be the real one (`APP_URL`). Then give Google the address of `/sitemap.xml` in the [Search Console](https://search.google.com/search-console).
+6. Watch the API log and the inbox for a day. Set up daily backups of the database **and** the storage folder.
+7. Delete server logs after one year and replace old backups, as the privacy policy says. After a backup is restored, delete again what people had asked to be deleted in the meantime. Do not run `npm run migrate:mysql` again after people have had data deleted: it would bring back accounts without purchases.
 
 ### B5. Going back
 
@@ -119,4 +120,4 @@ Do steps 1–8 on a staging address with a **copy** of the database, then again 
 
 ## Not part of this release
 
-Payment gateway, automatic certificates, a mobile app, and pages built on the server for search engines. `robots.txt` and `sitemap.xml` do not exist yet ([12 § 9](12-migration-plan.md#9-security-fixes-built-into-the-rebuild), item 12).
+Payment gateway, automatic certificates, a mobile app, and pages built on the server for search engines.
