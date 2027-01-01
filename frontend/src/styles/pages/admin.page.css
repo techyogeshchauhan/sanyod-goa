@@ -686,6 +686,45 @@ h3 {
   color: #fff;
 }
 
+/* ---- Personal data: look up an address, then see what would be deleted ------------ */
+
+.lookup {
+  display: grid;
+  gap: 1rem;
+  justify-items: start;
+  max-width: 34rem;
+}
+.lookup > div {
+  width: 100%;
+}
+.lookup-result {
+  max-width: 34rem;
+  margin-top: 1.5rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--line);
+}
+.lookup-result h3 {
+  margin: 1.25rem 0 0.4rem;
+  font-size: 1rem;
+}
+.lookup-result h3:first-child {
+  margin-top: 0;
+}
+.lookup-result .btn-danger,
+.lookup-result .alert {
+  margin-top: 1rem;
+}
+.admin-panel + .admin-panel.is-old {
+  margin-top: 1.25rem;
+}
+.is-old .facts {
+  max-width: 34rem;
+  margin-bottom: 1rem;
+}
+.is-old .facts > div {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
 /* ---- Panels ------------------------------------------------------------------------ */
 
 .admin-panel {

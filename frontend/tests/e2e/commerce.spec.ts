@@ -53,6 +53,8 @@ test('book PDF: buy → admin approves → read online', async ({ page, browser 
   await expect(page.locator('#upi-id')).toHaveText(upiPattern);
   await expect(page.locator('#payment-amount')).toHaveText('₹100');
   await page.fill('#transaction_id', utr());
+  // The terms open beside the form, so that nothing typed here is lost.
+  for (const path of ['/terms', '/refunds']) await expect(page.locator(`form a[href$="${path}"]`)).toHaveAttribute('target', '_blank');
   await page.setInputFiles('#screenshot', screenshot);
   await page.getByRole('button', { name: /Submit Payment/ }).click();
   const success = page.locator('.alert-success', { hasText: 'Order Successful!' });
@@ -120,6 +122,7 @@ test('course: buy → admin approves → videos play', async ({ page, browser })
   await expect(page.locator('#paymentInstructions')).toContainText(upiPattern);
   await page.fill('#transaction_id', utr());
   await page.setInputFiles('#screenshot', screenshot);
+  for (const path of ['/terms', '/refunds']) await expect(page.locator(`form a[href$="${path}"]`)).toHaveAttribute('target', '_blank');
   await page.getByRole('button', { name: /Submit Payment for Approval/ }).click();
   await expect(page).toHaveURL(/\/payment\/success\?id=/);
   await expect(page.locator('h2', { hasText: 'Payment Submitted Successfully!' })).toBeVisible();

@@ -59,6 +59,7 @@ function toAdminUser(u: UserDoc, payments: number): AdminUser {
     name: u.name,
     email: u.email,
     isActive: u.isActive ?? true,
+    deletedAt: iso(u.deletedAt),
     lastLoginAt: iso(u.lastLoginAt),
     createdAt: createdAt(u),
     payments,
@@ -68,6 +69,7 @@ function toAdminUser(u: UserDoc, payments: number): AdminUser {
 export const userFilter = (q: Pick<ListQuery, 'q' | 'status'>): Record<string, unknown> => ({
   ...searchFilter(q.q, ['name', 'email']),
   ...(q.status ? { isActive: q.status === 'active' } : {}),
+  deletedAt: null,
 });
 
 peopleRouter.get(
@@ -126,7 +128,7 @@ peopleRouter.patch(
   validate({ params: idParamSchema, body: updateUserSchema }),
   asyncHandler(async (req, res) => {
     const { isActive } = req.body as { isActive: boolean };
-    const user = await User.findByIdAndUpdate(req.params.id, { $set: { isActive } }, { returnDocument: 'after' });
+    const user = await User.findOneAndUpdate({ _id: req.params.id, deletedAt: null }, { $set: { isActive } }, { returnDocument: 'after' });
     if (!user) throw notFound('User not found');
     await audit(req, isActive ? 'user.activate' : 'user.deactivate', 'User', user._id, { email: user.email });
     res.json({ data: toAdminUser(user, await Payment.countDocuments({ user: user._id })) });
@@ -141,7 +143,7 @@ peopleRouter.post(
   asyncHandler(async (req, res) => {
     const { userId, itemType, itemId } = req.body as z.infer<typeof grantEntitlementSchema>;
     const [user, item] = await Promise.all([
-      User.exists({ _id: userId }),
+      User.exists({ _id: userId, deletedAt: null }),
       itemType === 'course' ? Course.exists({ _id: itemId }) : Book.exists({ _id: itemId }),
     ]);
     if (!user || !item) throw notFound('User or item not found');

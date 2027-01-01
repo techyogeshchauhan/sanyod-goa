@@ -64,7 +64,7 @@ backend/
 │  │  ├─ consultations/  events/  forms/  settings/  gallery/  legacy/
 │  │  └─ admin/  (auth, dashboard, payments, orders, books, courses, videos, doctors,
 │  │              consultations, events, users, entitlements, messages, settings, admins,
-│  │              insights (key figures, search), access, announcement, gallery, export)
+│  │              insights (key figures, search), access, announcement, gallery, personalData, export)
 │  ├─ middleware/
 │  │  ├─ auth.ts                # requireUser, requireAdmin, requireSuperAdmin, optionalUser
 │  │  ├─ access.ts              # requireOwner, requireEntitlement

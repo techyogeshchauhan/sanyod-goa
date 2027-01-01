@@ -22,6 +22,8 @@ const userSchema = new Schema(
     emailTokenExpires: { type: Date, select: false },
     emailTokenSentAt: { type: Date, select: false },
     isActive: { type: Boolean, default: true },
+    /** The personal data was deleted (services/personalData.ts). The record stays for the payments that name it. */
+    deletedAt: { type: Date },
     lastLoginAt: { type: Date },
     /** Language the customer last used the site in, for emails. Missing on accounts from the old site. */
     lang: { type: String, enum: LANGS },

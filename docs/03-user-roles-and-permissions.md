@@ -32,6 +32,7 @@ There is **no doctor, author or instructor role**. Doctors are content records; 
 | Route (replica) | Legacy page | Visitor | User | Admin | Verified |
 | --- | --- | --- | --- | --- | --- |
 | `/`, `/about`, `/contact`, `/peace-building` | index, about, contact, Peace_Building | ✅ | ✅ | ✅ | ✅ public on live |
+| `/terms`, `/privacy`, `/refunds` | (new) | ✅ | ✅ | ✅ | |
 | `/spirituality/*` (4 pages) | ind_know, lab, counity, presonal | ✅ | ✅ | ✅ | ✅ public |
 | `/personality-test` | Personality_Test | ✅ | ✅ | ✅ | ✅ public |
 | `/books` | books | ✅ | ✅ | ✅ | ✅ public |
@@ -91,6 +92,7 @@ There is **no doctor, author or instructor role**. Doctors are content records; 
 | Grant / revoke entitlements manually, change the last day | ✅ | ✅ |
 | Write the announcement on top of the site | ✅ | ✅ |
 | Manage the photos of the home page gallery | ✅ | ✅ |
+| Look up and delete a person's data, delete old records ([D-47](14-open-questions-and-decisions.md#3-decisions-log)) | ❌ | ✅ |
 | Download lists for Excel (written to the activity log) | ✅ | ✅ |
 | View contact messages, guidance requests, subscribers | ✅ | ✅ |
 | Edit site settings (contact info, UPI IDs, QR, hours, social links) | ❌ | ✅ |

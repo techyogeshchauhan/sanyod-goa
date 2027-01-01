@@ -109,8 +109,8 @@ async function sectionFigures(): Promise<SectionFigures> {
           },
         },
       ]),
-      counts(User, 'isActive'),
-      User.countDocuments(recent),
+      counts(User, 'isActive', { deletedAt: null }),
+      User.countDocuments({ ...recent, deletedAt: null }),
       User.countDocuments({ lastLoginAt: { $gte: since } }),
     ]);
   const soon = new Date(now.getTime() + ACCESS_ENDING_DAYS * DAY_MS);

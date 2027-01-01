@@ -383,9 +383,30 @@ export interface AdminUser {
   name: string;
   email: string;
   isActive: boolean;
+  /** Set when the personal data was deleted: only the name remains, for the sales records. */
+  deletedAt: string | null;
   lastLoginAt: string | null;
   createdAt: string;
   payments: number;
+}
+
+/** What is stored under an email address, for a person who wants it deleted. */
+export interface PersonalData {
+  email: string;
+  account: { id: string; name: string; createdAt: string } | null;
+  /** Is deleted. */
+  removes: { access: number; screenshots: number; consultations: number; messages: number; newsletter: number; freeBookings: number };
+  /** Stays for the accounts, without email address and phone number. */
+  keeps: { payments: number; orders: number; bookings: number };
+  /** Must be finished before anything can be deleted. */
+  open: { payments: number; orders: number; bookings: number };
+}
+
+/** Records older than the privacy policy allows. */
+export interface OldData {
+  consultations: number;
+  messages: number;
+  newsletter: number;
 }
 
 export interface AdminUserDetail extends AdminUser {

@@ -52,7 +52,7 @@ test('the admin panel is always in English at /admin', async ({ page }) => {
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
 });
 
-const PAGES = ['/', '/about', '/contact', '/peace-building', '/courses', '/courses/emotional-command', '/books', '/health', '/personality-test', '/login', '/register', '/forgot-password'];
+const PAGES = ['/', '/about', '/contact', '/peace-building', '/terms', '/privacy', '/refunds', '/courses', '/courses/emotional-command', '/books', '/health', '/personality-test', '/login', '/register', '/forgot-password'];
 for (const path of [...PAGES, ...['indian-knowledge', 'library', 'community', 'personal-guidance'].map((p) => `/spirituality/${p}`)]) {
   test(`Hindi page ${path} fits the screen and has no errors`, async ({ page }) => {
     const errors: string[] = [];

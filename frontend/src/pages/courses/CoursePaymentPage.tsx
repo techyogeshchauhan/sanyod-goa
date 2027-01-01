@@ -8,6 +8,7 @@ import { courseDetailApi, paymentsApi } from '@/api/catalog';
 import { ApiError } from '@/api/client';
 import { PageError } from '@/components/common/PageState';
 import { Seo } from '@/components/common/Seo';
+import { TermsNote } from '@/components/common/TermsNote';
 import { CoursePrice } from '@/components/courses/CourseCard';
 import { UpiPayBox } from '@/components/payments/UpiPayBox';
 import { EmptyState, FitImage, Spinner } from '@/components/ui';
@@ -230,6 +231,7 @@ export default function CoursePaymentPage() {
                     </>
                   )}
                 </button>
+                <TermsNote kind="order" />
                 <p className="text-center small text-muted mt-2 mb-0">
                   <i className="fa fa-shield-alt me-1"></i> {t('pay.secure')}
                 </p>

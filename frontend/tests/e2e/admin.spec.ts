@@ -1,7 +1,7 @@
 /// <reference types="node" />
 import { readFileSync } from 'node:fs';
 import { expect, type Page } from '@playwright/test';
-import { limitOutsideRequests, newCustomer, test } from './helpers';
+import { limitOutsideRequests, newCustomer, PASSWORD, test } from './helpers';
 
 // Admin panel through the real UI. Run against a throwaway database:
 //   E2E_ADMIN_USER=<superadmin> E2E_ADMIN_PASSWORD=<pw> [E2E_PLAIN_USER=<admin> E2E_PLAIN_PASSWORD=<pw>]
@@ -60,6 +60,7 @@ const ROUTES: [string, RegExp][] = [
   ['/admin/newsletter', /Newsletter Subscribers/],
   ['/admin/settings', /Settings/],
   ['/admin/admins', /Admin Accounts/],
+  ['/admin/personal-data', /Personal data/],
   ['/admin/activity', /Activity Log/],
   ['/admin/account', /My Password/],
 ];
@@ -217,6 +218,7 @@ test('a free programme: booked in one step, and only the guest sees the joining 
   await expect(guest.locator('#bookingForm')).toBeVisible();
   expect(await guest.content()).not.toContain(link);
   await expect(guest.locator('#transaction_id')).toHaveCount(0);
+  for (const path of ['/terms', '/refunds']) await expect(guest.locator(`#bookingForm a[href$="${path}"]`)).toHaveAttribute('target', '_blank');
   await guest.fill('#user_phone', '9876543210');
   await guest.getByRole('button', { name: 'Book my free seat' }).click();
   await expect(guest.locator('.booking-status')).toContainText('Your seat is confirmed');
@@ -396,6 +398,37 @@ test('messages: switching tabs clears the search', async ({ page }) => {
   await expect(page.locator('input[type=search]')).toHaveValue('');
 });
 
+test('personal data: a customer asks for deletion and is gone', async ({ page, browser }) => {
+  const customer = await browser.newPage();
+  await limitOutsideRequests(customer);
+  const email = await newCustomer(customer, 'E2E Forget Me');
+
+  await login(page, ADMIN_USER as string, ADMIN_PASSWORD as string);
+  await page.goto('/admin/users');
+  await page.locator('input[type=search]').fill(email);
+  await page.locator('tr', { hasText: email }).getByRole('link', { name: 'Open' }).click();
+  // From the customer's page straight to what would be deleted.
+  await page.getByRole('link', { name: 'Delete data…' }).click();
+  await expect(heading(page)).toHaveText('Personal data');
+  await expect(page.locator('.lookup-result')).toContainText('E2E Forget Me');
+  await page.locator('.lookup-result').getByRole('button', { name: 'Delete for good' }).click();
+  await expect(page.locator('.swal2-popup')).toContainText(email);
+  await page.locator('.swal2-confirm').click();
+  await expect(page.locator('.swal2-toast')).toContainText('Data deleted');
+  await page.getByLabel('Email address').fill(email);
+  await page.getByRole('button', { name: 'Look up' }).click();
+  await expect(page.getByText('Nothing is stored under this email address.')).toBeVisible();
+
+  // The open browser of the customer is logged out, and the password no longer works.
+  await customer.goto('/en/my-books');
+  await expect(customer).toHaveURL(/\/login$/);
+  await customer.fill('#email', email);
+  await customer.fill('#password', PASSWORD);
+  await customer.click('button:has-text("Login")');
+  await expect(customer.locator('.login-card .alert-danger')).toHaveText('Invalid email or password');
+  await customer.close();
+});
+
 test('announcement: on every page in the visitor\'s language until it is closed or switched off', async ({ page, browser }) => {
   await login(page, ADMIN_USER as string, ADMIN_PASSWORD as string);
   await page.goto('/admin/announcement');
@@ -524,5 +557,7 @@ test('a plain admin cannot reach settings or admin accounts', async ({ page }) =
   await page.goto('/admin/settings');
   await expect(page.locator('.alert-warning')).toContainText('Only a super admin');
   await page.goto('/admin/admins');
+  await expect(page.locator('.alert-warning')).toContainText('Only a super admin');
+  await page.goto('/admin/personal-data');
   await expect(page.locator('.alert-warning')).toContainText('Only a super admin');
 });

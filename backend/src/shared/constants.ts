@@ -45,6 +45,10 @@ export const CONSULTATION_STATUSES = ['pending', 'confirmed', 'completed', 'canc
 export const COURSE_ACCESS_YEARS = 1;
 /** Admin panel: access that ends within this many days is listed as "ending soon". */
 export const ACCESS_ENDING_DAYS = 30;
+/** How long the privacy policy lets us keep these (frontend/src/pages/legal/texts). A test compares both. */
+export const KEEP_YEARS = { consultations: 3, messages: 1 } as const;
+/** Email addresses of deleted accounts end like this. Nothing is ever sent there. */
+export const DELETED_EMAIL_DOMAIN = 'deleted.invalid';
 /** Admin dashboard: 7 days, 30 days, 13 weeks, 12 calendar months. */
 export const KPI_RANGES = ['7d', '30d', '90d', '12m'] as const;
 /** Lists the admin can download as a spreadsheet. */

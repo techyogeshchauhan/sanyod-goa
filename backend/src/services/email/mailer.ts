@@ -1,5 +1,6 @@
 import nodemailer, { type Transporter } from 'nodemailer';
 import { env, isProduction } from '../../config/env';
+import { DELETED_EMAIL_DOMAIN } from '../../shared/constants';
 import { logger } from '../../utils/logger';
 
 export interface MailMessage {
@@ -53,7 +54,7 @@ export async function checkMailServer(): Promise<void> {
  * This can take over a minute with a bad mail server, so requests use the two functions below.
  */
 async function sendMail(message: MailMessage): Promise<boolean> {
-  if (!message.to.trim()) return false;
+  if (!message.to.trim() || message.to.endsWith(`@${DELETED_EMAIL_DOMAIN}`)) return false;
   const transport = getTransporter();
   if (!transport) {
     if (isProduction) {

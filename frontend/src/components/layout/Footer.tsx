@@ -153,6 +153,11 @@ export function Footer() {
           <div className="text-center text-md-start">
             <VisitorLine />
             <div>{t('footer.rights', { year: new Date().getFullYear() })}</div>
+            <nav className="footer-legal" aria-label={t('footer.legal')}>
+              <Link to="/terms">{t('footer.terms')}</Link>
+              <Link to="/privacy">{t('footer.privacy')}</Link>
+              <Link to="/refunds">{t('footer.refunds')}</Link>
+            </nav>
           </div>
           <div className="d-flex align-items-center gap-3">
             {social.length > 0 && (
