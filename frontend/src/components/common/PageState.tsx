@@ -9,7 +9,7 @@ export function PageLoading() {
   const { t } = useTranslation();
   return (
     <div className="container py-5 text-center min-vh-100">
-      <div className="spinner-border text-primary" role="status">
+      <div className="spinner-border" role="status">
         <span className="visually-hidden">{t('loading')}</span>
       </div>
     </div>
