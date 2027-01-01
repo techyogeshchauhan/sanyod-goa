@@ -172,7 +172,9 @@ export function Footer() {
             <Link to="/admin/login" className="footer-admin-btn">
               <i className="fas fa-user-shield" aria-hidden="true"></i> {t('footer.adminLogin')}
             </Link>
-            <span>{t('footer.credit')}</span>
+            <span>
+              <Trans t={t} i18nKey="footer.credit" components={{ vedtrust: <a href="https://www.vedtrust.org/" target="_blank" rel="noopener noreferrer" /> }} />
+            </span>
           </div>
         </div>
       </div>
