@@ -62,4 +62,6 @@ Use a local SVG and CSS transforms and opacity. Keep the decoration hidden from 
 
 ## 5. Content to confirm
 
-Confirm the Hindi and English headline, the illustration credit, the three free-class destinations and whether the second video adds a distinct lesson. Keep unapproved teachings and health drafts private. The [launch checklist](15-launch-checklist.md) tracks the separate owner and deployment tasks.
+The Hindi and English headline in section 1 was approved on 1 January 2027.
+
+Still to confirm: the illustration credit, the three free-class destinations and whether the second video adds a distinct lesson. Keep unapproved teachings and health drafts private. The [launch checklist](15-launch-checklist.md) tracks the separate owner and deployment tasks.
