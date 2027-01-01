@@ -1,10 +1,11 @@
 import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
 
-const theme = readFileSync('src/styles/theme.css', 'utf8');
+// satsang.css: the dark room of Maharaj Ji's videos.
+const styles = ['theme', 'satsang'].map((name) => readFileSync(`src/styles/${name}.css`, 'utf8')).join('\n');
 function color(name: string): string {
-  const hex = new RegExp(`--${name}: (#[0-9a-f]{6});`).exec(theme)?.[1];
-  if (!hex) throw new Error(`theme.css has no colour --${name}`);
+  const hex = new RegExp(`--${name}: (#[0-9a-f]{6});`).exec(styles)?.[1];
+  if (!hex) throw new Error(`The styles have no colour --${name}`);
   return hex;
 }
 
@@ -27,6 +28,9 @@ it.each([
   ...['bg', 'surface', 'surface-2'].map((back) => ['muted', back]),
   ...['bg', 'surface'].map((back) => ['faint', back]),
   ...['indigo', 'sage', 'rose', 'sky'].map((tone) => [tone, `${tone}-50`]),
+  // The video section: on its darkest, its brightest and its warmest background, and the symbols on gold
+  ...['ivory', 'lamp-pale', 'haze', 'lamp'].flatMap((text) => ['night', 'dusk', 'ember'].map((back) => [text, back])),
+  ['night', 'lamp'],
 ])('%s on %s can be read easily (4.5:1)', (text, back) => {
   expect(contrast(color(text!), color(back!))).toBeGreaterThanOrEqual(4.5);
 });

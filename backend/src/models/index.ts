@@ -3,6 +3,7 @@ export { Admin } from './Admin';
 export { Article } from './Article';
 export { AuditLog } from './AuditLog';
 export { Book } from './Book';
+export { ChannelVideo } from './ChannelVideo';
 export { Consultation } from './Consultation';
 export { Course } from './Course';
 export { CourseVideo } from './CourseVideo';

@@ -133,6 +133,8 @@ All three: rate-limited, spam check (honeypot field / Turnstile), admin email no
 | --- | --- | --- | --- |
 | GET | `/settings/public` | Public | `{ phone, email, address, workingHours, socialLinks, announcement }`. `announcement` is the message shown on top of every page, `{ id, text, linkText, linkUrl }` in the language of the request, or null when none is shown today; `id` changes with every saved change, so a closed message comes back. No UPI IDs: each book, course and programme returns its own `payTo: { upiId, qrImage }` (books: `payTo.pdf` and `payTo.hardcopy`) |
 | GET | `/gallery` | Public | `[{ id, image, captionHi, captionEn }]`: the published photos of the home page, in order. The page falls back to the other language when a caption is empty |
+| GET | `/videos` | Public | `{ videos, shorts }`: every published video, the newest first; Shorts with the Gita by its verses, then the others. With `?home=1`: `{ ring, shorts }`, the ring of the home page in its order (filled up to 5 with the newest) and 12 Shorts ([D-48](14-open-questions-and-decisions.md#3-decisions-log)) |
+| GET | `/videos/:id` | Public | One video by its ID on YouTube, with `description` (a few plain sentences, often empty) and `next`, up to 8 videos of which those on the same subject come first. 404 if it is not published |
 | GET | `/visits` | Public | `{ total, since }`: visitors so far; `since` is the first day counted, or null if a starting figure is set ([D-38](14-open-questions-and-decisions.md#3-decisions-log)) |
 | POST | `/visits` | Public | Same answer. Counts this browser if its cookie `sanyod.visit` has no date or an earlier day's. Bots get the number without being counted. Limit: 100 new visits per hour and IP address |
 
@@ -164,6 +166,7 @@ All three: rate-limited, spam check (honeypot field / Turnstile), admin email no
 | Announcement | `GET/PUT /admin/announcement { enabled, text, linkText, linkUrl, i18n, startDay, endDay }` (every admin) |
 | Personal data (super admin) | `POST /admin/personal-data/find` and `/delete` with `{ email }`: what is stored under an address (`account`, `removes`, `keeps`, `open`), and deleting it; 409 `DATA_IN_USE` while something is open, 404 if nothing is stored. `GET /admin/personal-data/old`, `POST /admin/personal-data/old/delete`: records past their time |
 | Home page gallery | `GET/POST /admin/gallery` · `PUT/DELETE /admin/gallery/:id` (multipart `image`; `captionHi`, `captionEn`, at least one; `sortOrder`, lowest first; `isPublished`). A replaced or deleted photo is also removed from the storage |
+| Videos | `GET /admin/channel-videos?q=&status=new\|published\|hidden\|unavailable&kind=&subject=` · `PATCH /admin/channel-videos/:id { title, i18n, subject, part, kind, status, ringPosition }` (a place in the ring is taken from the video that had it) · `GET /admin/channel-videos/state` (last check, its error) · `POST /admin/channel-videos/sync` reads the channel now; 502 `YOUTUBE_ERROR` if YouTube refuses |
 | Settings | `GET/PUT /admin/settings` (contact info, `upiIdBooks`, `upiIdDefault`, optional QR images, working hours, social links, `visitorsBefore`). `PUT` is super admin only. The course and programme forms accept `upiId`, `qrImage` and `removeQrImage`; a change by an ordinary admin gets 403 |
 | Admins | `GET/POST /admin/admins` · `PATCH /admin/admins/:id` (superadmin only) |
 

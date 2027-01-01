@@ -42,6 +42,7 @@ const ProgramPage = lazy(() => import('@/pages/programs/ProgramPage'));
 const DarshanPage = lazy(() => import('@/pages/topics/DarshanPage'));
 const TopicPage = lazy(() => import('@/pages/topics/TopicPage'));
 const ArticlePage = lazy(() => import('@/pages/topics/ArticlePage'));
+const VideosPage = lazy(() => import('@/pages/videos/VideosPage'));
 const AdminApp = lazy(() => import('@/admin/AdminApp'));
 
 function Page({ children }: { children: ReactNode }) {
@@ -85,6 +86,8 @@ export const router = createBrowserRouter([
       { path: 'darshan', element: page(<DarshanPage />) },
       { path: 'darshan/:topic', element: page(<TopicPage section="darshan" />) },
       { path: 'darshan/:topic/:article', element: page(<ArticlePage section="darshan" />) },
+      // /videos/<id> is the same page with that video open: it must not be made anew.
+      { path: 'videos', element: page(<VideosPage />), children: [{ path: ':id', element: null }] },
       { path: 'spirituality/indian-knowledge', element: page(<IndianKnowledgePage />) },
       { path: 'spirituality/library', element: page(<SpiritualLibraryPage />) },
       { path: 'spirituality/community', element: page(<CommunityPage />) },

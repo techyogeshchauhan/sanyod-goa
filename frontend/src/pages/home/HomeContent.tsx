@@ -8,6 +8,7 @@ import { SunriseLotus } from '@/components/ui/SunriseLotus';
 import { useTopics } from '@/hooks/useTopics';
 import { optimizedSrc } from '@/utils/images';
 import HomeGallery from './HomeGallery';
+import HomeSatsang from './HomeSatsang';
 
 const SUBJECTS = [
   { key: 'courses', icon: 'graduation-cap' },
@@ -64,15 +65,19 @@ export default function HomeContent({ courses, loggedIn }: { courses?: HomeCours
 
       <HomeGallery />
 
+      <HomeSatsang />
+
       <section className="container home-subjects" aria-labelledby="choose-subject">
-        <h2 id="choose-subject">{t('subjects.title')}</h2>
-        <div className="subject-links">
-          {subjects.map(({ key, icon }) => (
-            <Link key={key} to={`/${key}`}>
-              <span><i className={`fas fa-${icon}`} aria-hidden="true" />{layout(`nav.${key}`)}</span>
-              <small>{t(`subjects.${key}`)}</small>
-            </Link>
-          ))}
+        <div className="subject-panel">
+          <h2 id="choose-subject">{t('subjects.title')}</h2>
+          <div className="subject-links">
+            {subjects.map(({ key, icon }) => (
+              <Link key={key} to={`/${key}`}>
+                <span><i className={`fas fa-${icon}`} aria-hidden="true" />{layout(`nav.${key}`)}</span>
+                <small>{t(`subjects.${key}`)}</small>
+              </Link>
+            ))}
+          </div>
         </div>
       </section>
 

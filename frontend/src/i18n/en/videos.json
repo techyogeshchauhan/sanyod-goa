@@ -1,0 +1,79 @@
+{
+  "title": "Satsang with Maharaj Ji",
+  "lead": "Maharaj Ji is our respectful name for Sadhak Jamwant. Watch the talks right here.",
+  "source": "Videos: भारत TALKS, YouTube",
+  "watch": "Watch: {{title}}",
+  "copy": "Copy link",
+  "copied": "Link copied",
+  "minutes_one": "{{count}} minute",
+  "minutes_other": "{{count}} minutes",
+  "seconds_one": "{{count}} second",
+  "seconds_other": "{{count}} seconds",
+  "subjects": {
+    "sankhya": "Sankhya philosophy",
+    "meditation": "Meditation and practice",
+    "life": "Life and spirituality",
+    "yogis": "Stories of the yogis",
+    "india": "Know India",
+    "gurukul": "Gurukul and gatherings",
+    "gita": "Gita, verse by verse"
+  },
+  "about": {
+    "sankhya": "Sankhya explains the difference between Prakriti, nature, and Purusha, the witness. Maharaj Ji teaches it class by class, in simple Hindi.",
+    "meditation": "Maharaj Ji on meditation, prana and practice, for everyone who wants to practise themselves. In Hindi.",
+    "life": "Maharaj Ji looks at the questions of everyday life from a spiritual point of view. In Hindi.",
+    "yogis": "Stories of the yogis and great teachers of India, and what we can learn from their lives. In Hindi.",
+    "india": "Maharaj Ji on the traditions, language and nature of India. In Hindi.",
+    "gurukul": "From Yuva Gurukulam and gatherings with Maharaj Ji. In Hindi.",
+    "gita": "The verses of the Bhagavad Gita, one by one. In Hindi.",
+    "other": "A talk by Maharaj Ji, in Hindi."
+  },
+  "ring": {
+    "label": "Chosen videos of Maharaj Ji",
+    "go": "Video {{n}}: {{title}}",
+    "previous": "Previous video",
+    "next": "Next video",
+    "pause": "Stop turning",
+    "play": "Start turning"
+  },
+  "shorts": {
+    "title": "The Gita and short messages",
+    "others": "Short messages",
+    "verse": "Verse {{n}}",
+    "back": "Earlier messages",
+    "more": "More messages"
+  },
+  "library": {
+    "title": "All videos",
+    "link": "See all videos",
+    "description": "Talks by Maharaj Ji, Sadhak Jamwant, in Hindi: Sankhya philosophy, meditation, everyday life, and the Bhagavad Gita verse by verse. Watch them right here.",
+    "filter": "Choose a subject",
+    "all": "All subjects",
+    "more_one": "Show {{count}} more video",
+    "more_other": "Show {{count}} more videos",
+    "missing": "This video is no longer on this website. You can watch the others below.",
+    "empty": "The videos are coming soon."
+  },
+  "player": {
+    "loading": "The video is opening",
+    "play": "Play",
+    "pause": "Pause",
+    "back": "{{count}} seconds back",
+    "forward": "{{count}} seconds forward",
+    "seek": "Position in the video",
+    "position": "{{time}} of {{length}}",
+    "mute": "Mute",
+    "unmute": "Unmute",
+    "volume": "Volume",
+    "speed": "Speed",
+    "larger": "Full screen",
+    "smaller": "Leave full screen",
+    "previous": "Previous",
+    "following": "Next",
+    "next": "Watch next",
+    "again": "Watch again",
+    "retry": "Try again",
+    "gone": "This video is no longer available on YouTube.",
+    "failed": "The video did not play. Please check your internet connection."
+  }
+}

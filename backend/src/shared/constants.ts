@@ -32,6 +32,18 @@ export const ARTICLE_KINDS = ['article', 'video', 'audio'] as const;
 export const COURSE_TYPES = ['video', 'book', 'content'] as const;
 /** What a course lesson consists of. Any course can mix them. */
 export const LESSON_KINDS = ['video', 'text', 'pdf'] as const;
+/** The YouTube channel of Maharaj Ji (services/youtube). Shorts are upright and at most three minutes long. */
+export const CHANNEL_VIDEO_KINDS = ['video', 'short'] as const;
+/** Subjects of the video library, in the order of its filters. gita: the verse-by-verse series of Shorts. */
+export const VIDEO_SUBJECTS = ['sankhya', 'meditation', 'life', 'yogis', 'india', 'gurukul', 'gita'] as const;
+/** new: found on the channel, waits for an admin. Only published ones are on the website. */
+export const CHANNEL_VIDEO_STATUSES = ['new', 'published', 'hidden'] as const;
+/** Places in the rotating ring of the home page. */
+export const RING_SIZE = 9;
+/** YouTube allows its data to be kept this long without asking again. */
+export const CHANNEL_DATA_DAYS = 30;
+/** The admin panel warns when the last successful check of the channel is older than this. */
+export const CHANNEL_WARN_DAYS = 3;
 /** Icons (Font Awesome) a topic without a picture can use. */
 export const TOPIC_ICONS = [
   'fas fa-om', 'fas fa-spa', 'fas fa-dharmachakra', 'fas fa-praying-hands', 'fas fa-book-open', 'fas fa-scroll', 'fas fa-user', 'fas fa-users',

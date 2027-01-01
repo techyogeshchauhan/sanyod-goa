@@ -3,6 +3,7 @@ import {
   ADMIN_ROLES,
   ARTICLE_KINDS,
   BOOKING_STATUSES,
+  CHANNEL_VIDEO_KINDS,
   CONSULTATION_STATUSES,
   COURSE_TYPES,
   DOCTOR_CATEGORIES,
@@ -16,9 +17,11 @@ import {
   ORDER_STATUSES,
   PASSWORD_MIN_LENGTH,
   PAYMENT_STATUSES,
+  RING_SIZE,
   TOPIC_ICONS,
   TOPIC_KINDS,
   TOPIC_SECTIONS,
+  VIDEO_SUBJECTS,
 } from '../constants';
 import type { Translations } from '../utils/i18n';
 import { UPI_ID_PATTERN } from '../utils/upi';
@@ -287,6 +290,22 @@ export const articleFormSchema = z.object({
   topicIds: z.preprocess(fromJson('Invalid list'), z.array(objectId, { error: 'Choose at least one topic' }).min(1, 'Choose at least one topic').max(20)),
   /** Needed for a video; ignored for the other kinds. */
   youtube: optionalYoutube,
+});
+
+/** Changes to a video of the YouTube channel: only the fields that are sent. null clears a number. */
+export const channelVideoSchema = z.strictObject({
+  status: z.enum(['published', 'hidden']).optional(),
+  kind: z.enum(CHANNEL_VIDEO_KINDS).optional(),
+  title: text(200).min(1, 'Title is required').optional(),
+  i18n: translations({ title: 200 }),
+  subject: z.enum(VIDEO_SUBJECTS).or(z.literal('')).optional(),
+  part: z.number({ error: 'Enter a whole number' }).int('Enter a whole number').min(1, 'Enter a number from 1').max(999).nullable().optional(),
+  ringPosition: z.number().int().min(1).max(RING_SIZE).nullable().optional(),
+});
+export const channelVideoListSchema = listQuerySchema.extend({
+  status: z.enum(['new', 'published', 'hidden', 'unavailable']).or(z.literal('')).optional(),
+  kind: z.enum(CHANNEL_VIDEO_KINDS).or(z.literal('')).optional(),
+  subject: z.enum(VIDEO_SUBJECTS).or(z.literal('')).optional(),
 });
 
 /** A lesson: JSON, or multipart when it has a PDF. */

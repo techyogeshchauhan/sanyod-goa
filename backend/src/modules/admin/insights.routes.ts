@@ -3,6 +3,7 @@ import type { Model } from 'mongoose';
 import { validate } from '../../middleware/validate';
 import { Article } from '../../models/Article';
 import { Book } from '../../models/Book';
+import { ChannelVideo } from '../../models/ChannelVideo';
 import { Consultation } from '../../models/Consultation';
 import { Course } from '../../models/Course';
 import { CourseVideo } from '../../models/CourseVideo';
@@ -23,6 +24,7 @@ import type { AdminKpis, KpiRange, SearchHit, SearchKind, SectionFigures } from 
 import { startOfTodayInIndia } from '../../shared/utils/dates';
 import { announcementState } from '../../services/announcement';
 import { cached } from '../../services/cache';
+import { lastChannelCheck } from '../../services/youtube/sync';
 import { loadKpis } from '../../services/kpis';
 import { asyncHandler } from '../../utils/asyncHandler';
 import { iso, searchFilter } from './helpers';
@@ -114,7 +116,7 @@ async function sectionFigures(): Promise<SectionFigures> {
       User.countDocuments({ lastLoginAt: { $gte: since } }),
     ]);
   const soon = new Date(now.getTime() + ACCESS_ENDING_DAYS * DAY_MS);
-  const [open, ending, ended, newsletter, subscribers30, untaught, gallery, settings] = await Promise.all([
+  const [open, ending, ended, newsletter, subscribers30, untaught, gallery, videos, channelCheck, settings] = await Promise.all([
     Entitlement.countDocuments({ $or: [{ expiresAt: null }, { expiresAt: { $gt: now } }] }),
     Entitlement.countDocuments({ expiresAt: { $gt: now, $lte: soon } }),
     Entitlement.countDocuments({ expiresAt: { $ne: null, $lte: now } }),
@@ -122,6 +124,8 @@ async function sectionFigures(): Promise<SectionFigures> {
     NewsletterSubscriber.countDocuments({ isActive: true, subscribedAt: { $gte: since } }),
     Course.countDocuments({ isPublished: true, _id: { $nin: taught } }),
     counts(GalleryPhoto, 'isPublished'),
+    counts(ChannelVideo, 'status'),
+    lastChannelCheck(),
     getSettingsCached(),
   ]);
   const event = Object.fromEntries(events.map((e) => [e._id, e.n]));
@@ -143,6 +147,12 @@ async function sectionFigures(): Promise<SectionFigures> {
     doctors: { published: doctors.true ?? 0, hidden: doctors.false ?? 0 },
     events: { upcoming: event.upcoming ?? 0, anytime: event.anytime ?? 0, past: event.past ?? 0, hidden: event.hidden ?? 0 },
     gallery: { published: gallery.true ?? 0, hidden: gallery.false ?? 0 },
+    videos: {
+      published: videos.published ?? 0,
+      waiting: videos.new ?? 0,
+      hidden: videos.hidden ?? 0,
+      daysSinceCheck: channelCheck && Math.floor((now.getTime() - channelCheck.getTime()) / DAY_MS),
+    },
     users: {
       total: Object.values(users).reduce((a, b) => a + b, 0),
       new30: newUsers,

@@ -59,6 +59,15 @@ const envSchema = z.object({
   /** The old PHP site folder (e.g. D:/sanyod.in); seed/migration copy book PDFs and uploads from it. */
   LEGACY_SITE_DIR: z.string().optional().transform((v) => v || undefined),
 
+  /** Key of the YouTube Data API. Without it the channel is not read and the website keeps what it has (services/youtube). */
+  YOUTUBE_API_KEY: z.string().optional().transform((v) => v?.trim() || undefined),
+  /** The channel of the video library: भारत TALKS. */
+  YOUTUBE_CHANNEL_ID: z
+    .string()
+    .optional()
+    .transform((v) => v?.trim() || 'UCA69znfbVOn95pFVdAL6fgw')
+    .pipe(z.string().regex(/^UC[\w-]{22}$/, 'must look like UC… (24 characters)')),
+
   /** Local E2E runs only; ignored in production. */
   DISABLE_RATE_LIMITS: bool,
 

@@ -81,6 +81,7 @@ it('the policy allows the one inline script of index.html, and no others', () =>
   const inline = [...html.matchAll(/\son\w+="([^"]+)"/g)].map((m) => m[1]!);
   const hashes = inline.map((code) => `'sha256-${createHash('sha256').update(code).digest('base64')}'`);
   const scripts = SITE_HEADERS['Content-Security-Policy']!.split('; ').find((d) => d.startsWith('script-src '));
-  expect(scripts).toBe(`script-src 'self' 'unsafe-hashes' ${hashes.join(' ')}`);
+  // Besides the site's own scripts, only the two files of YouTube's player interface.
+  expect(scripts).toBe(`script-src 'self' 'unsafe-hashes' ${hashes.join(' ')} https://www.youtube.com/iframe_api https://www.youtube.com/s/player/`);
   expect([...html.matchAll(/<script(?![^>]*\ssrc=)[^>]*>/g)]).toHaveLength(0);
 });
