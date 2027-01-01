@@ -25,6 +25,30 @@
     "phone": "Phone",
     "topic": "Topic"
   },
+  "legal": {
+    "nav": "Terms and policies",
+    "draft": "This is a draft. It is not in force yet.",
+    "terms": {
+      "title": "Terms and conditions",
+      "lead": "The rules for your account, your orders and the use of this website."
+    },
+    "privacy": {
+      "title": "Privacy policy",
+      "lead": "Which data we collect, what we use it for and how you can have it deleted."
+    },
+    "refunds": {
+      "title": "Refund policy",
+      "lead": "When you can cancel or return something, and how you get your money back."
+    },
+    "missing": {
+      "legalName": "legal name",
+      "address": "full address",
+      "officerName": "name of the grievance officer",
+      "email": "email",
+      "phone": "phone",
+      "effectiveDate": "date"
+    }
+  },
   "peace": {
     "pillars": {
       "items": [

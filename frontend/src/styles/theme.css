@@ -1215,6 +1215,11 @@ img.fit-img {
   line-height: 2;
 }
 
+/* Terms, privacy policy, refund policy: a comfortable line length */
+.legal-text {
+  max-width: 52rem;
+}
+
 /* Text from the admin panel (components/common/RichText.tsx) */
 .prose h2,
 .prose h3 {
@@ -1676,6 +1681,18 @@ img.fit-img {
   background: var(--saffron);
   border-color: var(--saffron);
   color: #fff;
+}
+.site-footer .footer-legal {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.25rem 1.25rem;
+  margin-top: 0.35rem;
+}
+@media (min-width: 768px) {
+  .site-footer .footer-legal {
+    justify-content: flex-start;
+  }
 }
 .footer-bottom {
   border-top: 1px solid rgba(255, 255, 255, 0.1);

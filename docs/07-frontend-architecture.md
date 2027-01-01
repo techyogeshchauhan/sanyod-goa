@@ -79,6 +79,7 @@ frontend/
 │  │  ├─ programs/ ProgramsPage.tsx, ProgramPage.tsx (one programme, public)
 │  │  ├─ spirituality/ IndianKnowledgePage.tsx, SpiritualLibraryPage.tsx, CommunityPage.tsx, PersonalGuidancePage.tsx
 │  │  ├─ static/ AboutPage.tsx, ContactPage.tsx, PeaceBuildingPage.tsx, NotFoundPage.tsx
+│  │  ├─ legal/ LegalPage.tsx, texts/{terms,privacy,refunds}.{hi,en}.md (details of the business: config/business.ts)
 │  │  ├─ personality/ PersonalityTestPage.tsx
 │  │  ├─ auth/ LoginPage.tsx, RegisterPage.tsx, ForgotPasswordPage.tsx, ResetPasswordPage.tsx
 │  │  └─ admin/ LoginPage.tsx, DashboardPage.tsx, payments/, orders/, books/, courses/, doctors/,

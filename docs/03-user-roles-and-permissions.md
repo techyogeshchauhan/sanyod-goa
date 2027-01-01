@@ -32,6 +32,7 @@ There is **no doctor, author or instructor role**. Doctors are content records; 
 | Route (replica) | Legacy page | Visitor | User | Admin | Verified |
 | --- | --- | --- | --- | --- | --- |
 | `/`, `/about`, `/contact`, `/peace-building` | index, about, contact, Peace_Building | ✅ | ✅ | ✅ | ✅ public on live |
+| `/terms`, `/privacy`, `/refunds` | (new) | ✅ | ✅ | ✅ | |
 | `/spirituality/*` (4 pages) | ind_know, lab, counity, presonal | ✅ | ✅ | ✅ | ✅ public |
 | `/personality-test` | Personality_Test | ✅ | ✅ | ✅ | ✅ public |
 | `/books` | books | ✅ | ✅ | ✅ | ✅ public |

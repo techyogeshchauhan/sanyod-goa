@@ -448,7 +448,10 @@ export default function BookDetailPage() {
                             </>
                           )}
                         </button>
-                        <p className="text-center text-muted small mt-2 mb-0">{t('pay.terms')}</p>
+                        <p className="text-center text-muted small mt-2 mb-0">
+                          {/* In a new tab, so that the filled-in form stays. */}
+                          <Trans t={t} i18nKey="pay.terms" components={{ terms: <Link to="/terms" target="_blank" />, refunds: <Link to="/refunds" target="_blank" /> }} />
+                        </p>
                       </form>
                     </div>
                   </div>

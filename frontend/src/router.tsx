@@ -3,6 +3,7 @@ import { createBrowserRouter, Navigate } from 'react-router-dom';
 import { PageLoading } from '@/components/common/PageState';
 import { BASENAME } from '@/i18n/lang';
 import { PublicLayout } from '@/layouts/PublicLayout';
+import { lazyLegalPage } from '@/pages/legal/lazyLegalPage';
 import NotFoundPage from '@/pages/NotFoundPage';
 import RouteErrorPage from '@/pages/RouteErrorPage';
 import { GuestOnly, RequireAuth } from '@/routes/guards';
@@ -15,6 +16,9 @@ const HomePage = lazy(() => import('@/pages/home/HomePage'));
 const AboutPage = lazy(() => import('@/pages/static/AboutPage'));
 const ContactPage = lazy(() => import('@/pages/static/ContactPage'));
 const PeaceBuildingPage = lazy(() => import('@/pages/static/PeaceBuildingPage'));
+const TermsPage = lazyLegalPage('terms');
+const PrivacyPage = lazyLegalPage('privacy');
+const RefundsPage = lazyLegalPage('refunds');
 const IndianKnowledgePage = lazy(() => import('@/pages/spirituality/IndianKnowledgePage'));
 const SpiritualLibraryPage = lazy(() => import('@/pages/spirituality/SpiritualLibraryPage'));
 const CommunityPage = lazy(() => import('@/pages/spirituality/CommunityPage'));
@@ -90,6 +94,9 @@ export const router = createBrowserRouter([
       // The template's car-rental Blog page was removed (Q7, D-21a): old links go to the home page.
       { path: 'blog', element: <Navigate to="/" replace /> },
       { path: 'peace-building', element: page(<PeaceBuildingPage />) },
+      { path: 'terms', element: page(<TermsPage />) },
+      { path: 'privacy', element: page(<PrivacyPage />) },
+      { path: 'refunds', element: page(<RefundsPage />) },
       {
         path: 'login',
         element: (

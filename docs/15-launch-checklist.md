@@ -29,9 +29,11 @@ All of these are drafts. Nothing in the first two rows is public until you publi
 | 2 | 9 Health topics (six categories, Aahar, Vihar, Mansik Vichar) | **A qualified doctor or Vaidya.** They name two helplines, 112 and Tele-MANAS 14416: please check both numbers | Darshan & Health topics |
 | 3 | The Hindi of the whole website, and the emails | A careful Hindi reader | The website |
 | 4 | The translated descriptions of courses, books, programmes and doctors | A reader of both languages | The forms, tabs "हिन्दी" and "English" |
+| 5 | Terms, privacy policy and refund policy ([D-46](14-open-questions-and-decisions.md#3-decisions-log)) | You, then a lawyer | `/terms`, `/privacy`, `/refunds` |
 
 ### A3. Content only you can supply
 
+- [ ] For the terms and policies: the legal name, the full address, the name of the grievance officer, and the day from which they apply (`frontend/src/config/business.ts`). Until then these pages say that they are drafts.
 - [ ] Gyanamrit teachings, and Manas Guruji's life story and photo. Please confirm the spelling "मानस गुरुजी".
 - [ ] For each award-winning (पुरस्कृत) book: the name of the award and the year. The site shows an award only where one is entered.
 - [ ] **New dates for the programmes.** All dated programmes are in the past and no longer appear in the list. Their pictures are missing too.
@@ -48,6 +50,8 @@ All of these are drafts. Nothing in the first two rows is public until you publi
 | About page | One picture carries the watermark "Vaastu International". Do you have the right to use it? |
 | Dr. Manoranjan Shau | The biography says 15 years of experience, the profile says 10 |
 | Sankhyakarika course | Lessons 35 and 36 show the same video |
+| Delivery of printed books | The book page says "3-5 business days delivery", the page after the order "ships 3-5 business days after approval", the email and the terms 4–7 days in all. Which one is right? |
+| Deleting data | The privacy policy promises to delete data on request and after fixed periods. The site has no button for it and deletes nothing by itself |
 
 ---
 
