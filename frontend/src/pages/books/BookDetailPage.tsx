@@ -556,7 +556,7 @@ function PendingNotice({ purchase }: { purchase: BookPurchaseStatus | null }) {
           ['fas fa-envelope', t('detail.step3'), 'muted'],
         ].map(([icon, text, tone]) => (
           <div className="step align-items-center" key={text}>
-            <span className={`step-num`} style={tone === 'sage' ? { background: 'var(--sage-50)', color: 'var(--sage)', borderColor: '#cfe3d4' } : tone === 'muted' ? { background: 'var(--surface-2)', color: 'var(--faint)', borderColor: 'var(--line)' } : undefined}>
+            <span className={`step-num`} style={tone === 'sage' ? { background: 'var(--sage-50)', color: 'var(--sage)', borderColor: '#cfe3d4' } : tone === 'muted' ? { background: 'var(--surface-2)', color: 'var(--muted)', borderColor: 'var(--line)' } : undefined}>
               <i className={icon}></i>
             </span>
             <span>{text}</span>

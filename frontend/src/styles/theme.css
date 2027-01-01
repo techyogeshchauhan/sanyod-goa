@@ -17,23 +17,28 @@
   --ink: #1e1b2e;
   --text: #3a3548;
   --muted: #6e6879;
-  --faint: #9a93a3;
+  /* Placeholders, old prices. Every text colour needs a contrast of at least 4.5:1 to read well. */
+  --faint: #746d7f;
 
   /* Brand */
+  /* --saffron is for lines, icons and shapes only: white on it, or it on white, is hard to read (2.9:1). */
   --saffron: #d9822b;
-  --saffron-600: #bf6d1c;
+  /* Behind white text (buttons). */
+  --saffron-fill: #bb5600;
+  /* Text and links. */
+  --saffron-600: #a5520f;
   --saffron-50: #fcf1e3;
   --saffron-100: #f8e1c4;
   --indigo: #3d3a8c;
   --indigo-600: #2f2c70;
   --indigo-50: #eeedf9;
-  --sage: #4f8a5f;
+  --sage: #417552;
   --sage-50: #e8f2ea;
-  --rose: #c2453d;
+  --rose: #bb403a;
   --rose-50: #fbeae8;
   --gold: #c9a227;
   --gold-50: #faf3dc;
-  --sky: #2f74b5;
+  --sky: #2d6fae;
   --sky-50: #e7f0f9;
 
   /* Shape */
@@ -210,8 +215,8 @@ img {
 }
 
 .btn-primary {
-  background: var(--saffron);
-  border-color: var(--saffron);
+  background: var(--saffron-fill);
+  border-color: var(--saffron-fill);
   color: #fff;
 }
 .btn-primary:hover,
@@ -257,8 +262,8 @@ img {
 }
 .btn-success:hover,
 .btn-success:focus {
-  background: #3f7350;
-  border-color: #3f7350;
+  background: #335f42;
+  border-color: #335f42;
   color: #fff;
 }
 
@@ -281,8 +286,8 @@ img {
 .btn-outline:hover,
 .btn-outline-primary:focus {
   color: #fff;
-  background: var(--saffron);
-  border-color: var(--saffron);
+  background: var(--saffron-fill);
+  border-color: var(--saffron-fill);
 }
 
 .btn-outline-dark,
@@ -345,8 +350,8 @@ img {
 /* Bootstrap's :disabled rules (higher specificity) would otherwise paint these Bootstrap blue/grey. */
 .btn-primary:disabled,
 .btn-primary.disabled {
-  background: var(--saffron);
-  border-color: var(--saffron);
+  background: var(--saffron-fill);
+  border-color: var(--saffron-fill);
   color: #fff;
 }
 .btn-success:disabled,
@@ -397,8 +402,8 @@ img {
   border: 1.5px solid var(--line-strong);
 }
 .form-check-input:checked {
-  background-color: var(--saffron);
-  border-color: var(--saffron);
+  background-color: var(--saffron-fill);
+  border-color: var(--saffron-fill);
 }
 .form-check-input:focus {
   box-shadow: var(--ring);
@@ -460,7 +465,7 @@ img {
   letter-spacing: 0.01em;
 }
 .bg-primary {
-  background-color: var(--saffron) !important;
+  background-color: var(--saffron-fill) !important;
 }
 .bg-success {
   background-color: var(--sage) !important;
@@ -1236,6 +1241,12 @@ img.fit-img {
 .prose li {
   margin-bottom: 0.45rem;
 }
+/* Links in running text: the colour alone doesn't set them apart from the words around them. */
+.prose a,
+.text-links a {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
 .prose li::marker {
   color: var(--saffron-600);
 }
@@ -1613,6 +1624,9 @@ img.fit-img {
 .site-footer a:hover {
   color: #f1b979;
 }
+.site-footer .text-saffron {
+  color: var(--saffron) !important;
+}
 .site-footer .footer-links {
   list-style: none;
   padding: 0;
@@ -1640,8 +1654,8 @@ img.fit-img {
   transition: all 0.2s var(--ease);
 }
 .site-footer .social a:hover {
-  background: var(--saffron);
-  border-color: var(--saffron);
+  background: var(--saffron-fill);
+  border-color: var(--saffron-fill);
   color: #fff;
 }
 .newsletter {
@@ -1678,8 +1692,8 @@ img.fit-img {
 }
 .site-footer .footer-admin-btn:hover,
 .site-footer .footer-admin-btn:focus-visible {
-  background: var(--saffron);
-  border-color: var(--saffron);
+  background: var(--saffron-fill);
+  border-color: var(--saffron-fill);
   color: #fff;
 }
 .site-footer .footer-legal {
@@ -1728,7 +1742,7 @@ img.fit-img {
   transform: none;
 }
 .back-to-top:hover {
-  background: var(--saffron);
+  background: var(--saffron-fill);
 }
 
 /* ---- Commerce helpers ------------------------------------------------------------ */
@@ -1840,7 +1854,7 @@ img.fit-img {
   padding: 0.25rem 0.65rem;
   border-radius: var(--r-pill);
   background: var(--surface-2);
-  color: var(--faint);
+  color: var(--muted);
 }
 .progress-steps .ps.done {
   background: var(--sage-50);
@@ -2379,7 +2393,7 @@ kbd {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: var(--saffron);
+  background: var(--saffron-fill);
   color: #fff;
   font-size: 1.6rem;
   padding-left: 0.3rem;

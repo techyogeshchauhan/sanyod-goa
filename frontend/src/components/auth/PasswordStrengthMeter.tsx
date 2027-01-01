@@ -9,9 +9,9 @@ export function passwordStrength(password: string): number {
 }
 
 export function strengthColor(strength: number): string {
-  if (strength < 50) return '#c2453d';
+  if (strength < 50) return '#bb403a';
   if (strength < 75) return '#c9a227';
-  return '#4f8a5f';
+  return '#417552';
 }
 
 export function PasswordStrengthMeter({ password }: { password: string }) {

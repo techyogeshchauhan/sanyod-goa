@@ -222,7 +222,7 @@
   --guna: var(--sage);
 }
 .rajas-score {
-  --guna: var(--saffron);
+  --guna: var(--saffron-fill);
 }
 .tamas-score {
   --guna: var(--indigo);
