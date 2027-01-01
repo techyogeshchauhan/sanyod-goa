@@ -22,7 +22,7 @@ export default function BooksPage() {
       />
       <section className="section">
         <div className="container">
-          {isLoading && <Spinner />}
+          {isLoading && <Spinner page />}
           {books && books.length === 0 && <EmptyState icon="fas fa-book" title={t('list.emptyTitle')} text={t('list.emptyText')} />}
           <div className="row g-4">
             {books?.map((book) => (

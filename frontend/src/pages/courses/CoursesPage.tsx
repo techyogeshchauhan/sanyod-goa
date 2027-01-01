@@ -66,7 +66,7 @@ export default function CoursesPage() {
       />
       <section className="section">
         <div className="container">
-          {isLoading && <Spinner />}
+          {isLoading && <Spinner page />}
           {error && <PageError error={error} />}
           {courses && courses.length === 0 && <EmptyState icon="fas fa-graduation-cap" title={t('emptyTitle')} text={t('emptyText')} />}
           {types.length > 1 && (

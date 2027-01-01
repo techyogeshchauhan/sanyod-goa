@@ -20,7 +20,7 @@ export default function DarshanPage() {
     <>
       <Seo title={t('darshan.title')} description={t('darshan.lead')} />
       <PageHero center crumbs={[{ label: t('darshan.title') }]} deva={t('darshan.deva')} title={t('darshan.title')} lead={t('darshan.lead')} />
-      {isLoading && <Spinner />}
+      {isLoading && <Spinner page />}
       {error && !topics && <PageError error={error} />}
       {topics?.length === 0 && (
         <Section>

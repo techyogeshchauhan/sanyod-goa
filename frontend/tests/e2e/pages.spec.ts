@@ -80,3 +80,31 @@ test('legacy PHP links redirect to the new pages', async ({ page }) => {
   await page.goto('/health.php');
   await expect(page).toHaveURL(/\/health$/);
 });
+
+// The footer used to show under the loading sign and was then pushed away; on Health, sections came in above others.
+for (const path of ['/books', '/courses', '/courses/emotional-command', '/programs', '/health', '/darshan', '/contact', '/spirituality/library']) {
+  test(`${path} doesn't jump when its data arrives`, async ({ page }) => {
+    await page.addInitScript(() => {
+      const w = window as unknown as { shift: number };
+      w.shift = 0;
+      new PerformanceObserver((list) => {
+        for (const e of list.getEntries()) w.shift += (e as PerformanceEntry & { value: number }).value;
+      }).observe({ type: 'layout-shift', buffered: true });
+    });
+    let arrive = () => {};
+    const slow = new Promise<void>((resolve) => (arrive = resolve));
+    await page.route('**/api/**', async (route) => {
+      await slow;
+      await route.continue();
+    });
+    await page.goto(path);
+    await expect(page.locator('main .spinner-border').first()).toBeVisible();
+    await expect(page.locator('.site-footer')).not.toBeInViewport();
+    await page.waitForTimeout(300); // the loading page has been drawn
+    arrive();
+    await expect(page.locator('.spinner-border')).toHaveCount(0);
+    await page.waitForLoadState('networkidle');
+    // Google's limit for a good page (cumulative layout shift)
+    expect(await page.evaluate(() => (window as unknown as { shift: number }).shift)).toBeLessThan(0.1);
+  });
+}

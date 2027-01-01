@@ -33,7 +33,7 @@ export default function DoctorDetailPage() {
   const { slug = '' } = useParams();
   const { data: doctor, isLoading, error } = useQuery({ queryKey: ['doctor', slug], queryFn: () => healthApi.doctor(slug) });
 
-  if (isLoading) return <Spinner />;
+  if (isLoading) return <Spinner page />;
   if (error instanceof ApiError && error.status === 404) return <NotFoundPage />;
   if (error || !doctor) return <PageError error={error} />;
   return <DoctorView doctor={doctor} />;

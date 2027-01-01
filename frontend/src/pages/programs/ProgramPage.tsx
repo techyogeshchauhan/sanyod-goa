@@ -21,7 +21,7 @@ export default function ProgramPage() {
   const { user } = useAuth();
   const { data, isLoading, error } = useQuery({ queryKey: ['event', slug, user?.id ?? null], queryFn: () => eventsApi.get(slug) });
 
-  if (isLoading) return <Spinner />;
+  if (isLoading) return <Spinner page />;
   if (error instanceof ApiError && error.status === 404) return <NotFoundPage />;
   if (error || !data) return <PageError error={error} />;
   const { event, booking, state } = data;

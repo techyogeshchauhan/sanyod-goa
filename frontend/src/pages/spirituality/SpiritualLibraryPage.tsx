@@ -50,13 +50,15 @@ export default function SpiritualLibraryPage() {
   const [language, setLanguage] = useState('');
   const [applied, setApplied] = useState<SearchParams | null>(null);
   const [searchError, setSearchError] = useState('');
-  const { data: filters, isLoading: filtersLoading } = useQuery({ queryKey: ['books', 'filters'], queryFn: booksApi.filters });
+  const { data: filters, isLoading: filtersLoading, error: filtersError } = useQuery({ queryKey: ['books', 'filters'], queryFn: booksApi.filters });
   const { data: books, isLoading: booksLoading, error: booksError } = useQuery({ queryKey: ['books'], queryFn: () => booksApi.list() });
   const search = useQuery({
     queryKey: ['library', 'search', applied],
     queryFn: () => booksApi.list(applied ?? {}),
     enabled: applied !== null,
   });
+  // The numbers keep their place while they load, so the page doesn't jump.
+  const count = (list?: unknown[]) => (list ? String(list.length) : '–');
   const featuredBooks = books?.filter((book) => book.isFeatured) ?? [];
   const courseQuery = useQuery({ queryKey: ['courses'], queryFn: coursesApi.list });
 
@@ -98,15 +100,15 @@ export default function SpiritualLibraryPage() {
           </>
         }
       >
-        {books && filters && (
+        {!booksError && !filtersError && (
           <div className="mx-auto mt-4" style={{ maxWidth: 560 }}>
-            <StatRow items={[{ value: String(books.length), label: t('library.books') }, { value: String(filters.categories.length), label: t('library.categories') }, { value: String(filters.languages.length), label: t('library.languages') }]} />
+            <StatRow items={[{ value: count(books), label: t('library.books') }, { value: count(filters?.categories), label: t('library.categories') }, { value: count(filters?.languages), label: t('library.languages') }]} />
           </div>
         )}
       </PageHero>
 
       <Section id="explore" deva="ज्ञानविभागाः" title={t('library.byCategory.title')} lead={t('library.byCategory.lead')}>
-        {filtersLoading && <Spinner />}
+        {filtersLoading && <Spinner page />}
         {booksError && <PageError error={booksError} />}
         {!filtersLoading && filters?.categories.length === 0 && <EmptyState icon="fas fa-book" title={t('library.byCategory.emptyTitle')} text={t('library.byCategory.emptyText')} />}
         <div className="row g-3 g-md-4 grid-compact">

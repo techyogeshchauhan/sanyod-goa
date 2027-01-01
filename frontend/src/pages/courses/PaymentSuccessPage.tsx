@@ -16,7 +16,7 @@ export default function PaymentSuccessPage() {
 
   // Live redirected to courses.php when there was no payment to show.
   if (!valid) return <Navigate to="/courses" replace />;
-  if (isLoading) return <Spinner />;
+  if (isLoading) return <Spinner page />;
   if (error || !payment) return <PageError error={error} />;
 
   return (

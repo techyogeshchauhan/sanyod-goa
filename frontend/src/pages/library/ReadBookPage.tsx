@@ -15,7 +15,7 @@ export default function ReadBookPage() {
   const { slug = '' } = useParams();
   const { data: book, isLoading, error } = useQuery({ queryKey: ['library', 'book', slug], queryFn: () => libraryApi.book(slug) });
 
-  if (isLoading) return <Spinner />;
+  if (isLoading) return <Spinner page />;
   if (error instanceof ApiError && error.code === 'NOT_PURCHASED') return <NotPurchased slug={slug} />;
   if (error || !book) return <PageError error={error} />;
 

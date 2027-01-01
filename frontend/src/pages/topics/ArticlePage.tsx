@@ -22,7 +22,7 @@ export default function ArticlePage({ section }: { section: TopicSection }) {
     queryFn: () => topicsApi.article(section, topicSlug, slug),
   });
 
-  if (isLoading) return <Spinner />;
+  if (isLoading) return <Spinner page />;
   if (error instanceof ApiError && error.status === 404) return <NotFoundPage />;
   if (error || !data) return <PageError error={error} />;
   const { article, topic, previous, next } = data;

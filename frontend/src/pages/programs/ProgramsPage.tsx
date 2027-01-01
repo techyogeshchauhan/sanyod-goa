@@ -54,7 +54,7 @@ export default function ProgramsPage() {
           <div id={active} role="tabpanel">
             <h2 className="h3 mb-1">{t(`${active}.title`)}</h2>
             <p className="text-muted mb-4">{t(`${active}.subtitle`)}</p>
-            {isLoading && <Spinner />}
+            {isLoading && <Spinner page />}
             {events && list.length === 0 && <EmptyState icon="far fa-calendar-alt" title={t('soonTitle')} text={t('soonText')} />}
             <EventGrid events={list} />
           </div>

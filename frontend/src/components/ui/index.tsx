@@ -279,11 +279,14 @@ export function FitImage({
   );
 }
 
-/** Centered spinner for loading pages and sections. */
-export function Spinner({ label }: { label?: string }) {
+/**
+ * Centered spinner for loading pages and sections. `page`: the main part of the page is still loading.
+ * It is then as high as the window; otherwise the footer shows below it and jumps down when the data arrives.
+ */
+export function Spinner({ label, page = false }: { label?: string; page?: boolean }) {
   const { t } = useTranslation();
   return (
-    <div className="text-center py-5">
+    <div className={`text-center py-5${page ? ' min-vh-100' : ''}`}>
       <div className="spinner-border" role="status">
         <span className="visually-hidden">{label ?? t('loading')}</span>
       </div>

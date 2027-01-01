@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { Seo } from '@/components/common/Seo';
-import { PageHero } from '@/components/ui';
+import { PageHero, Spinner } from '@/components/ui';
 import { PageError } from '@/components/common/PageState';
 import { settingsApi } from '@/api/catalog';
 import { ContactForm } from './ContactForm';
@@ -26,10 +26,11 @@ export default function ContactPage() {
       />
       <section className="section">
         <div className="container">
-          <div className="row g-5">
+          {isLoading && <Spinner page />}
+          {/* Together with the contact details: on a phone they are above the form and would push it down. */}
+          <div className="row g-5" hidden={isLoading}>
             <div className="col-lg-5">
               <div className="d-grid gap-3">
-                {isLoading && <div className="text-center py-3"><span className="spinner-border spinner-border-sm" role="status" /></div>}
                 {error && <PageError error={error} />}
                 {!isLoading && cards.length === 0 && !error && <div className="alert alert-info">{t('contact.none')}</div>}
                 {cards.map((c) => (

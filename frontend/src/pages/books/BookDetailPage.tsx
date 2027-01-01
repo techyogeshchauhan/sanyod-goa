@@ -54,7 +54,7 @@ export default function BookDetailPage() {
     if (success) window.setTimeout(() => successRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 200);
   }, [success]);
 
-  if (isLoading) return <Spinner />;
+  if (isLoading) return <Spinner page />;
   if (error instanceof ApiError && error.status === 404) return <NotFoundPage />;
   if (!data) return <PageError error={error} />;
 

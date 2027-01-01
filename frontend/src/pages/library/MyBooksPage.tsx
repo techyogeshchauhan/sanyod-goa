@@ -39,7 +39,7 @@ export default function MyBooksPage() {
       />
       <section className="section">
         <div className="container">
-          {isLoading && <Spinner />}
+          {isLoading && <Spinner page />}
           {error && <PageError error={error} />}
           {books && books.length === 0 && (
             <EmptyState icon="fas fa-book-open" title={t('my.emptyTitle')} text={t('my.emptyText')}>

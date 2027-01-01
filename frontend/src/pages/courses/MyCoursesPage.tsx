@@ -46,7 +46,7 @@ export default function MyCoursesPage() {
               <i className="fa fa-clock me-1"></i> {t('my.review', { titles: pending.map((p) => p.itemTitle).join(', ') })}
             </div>
           )}
-          {isLoading && <Spinner />}
+          {isLoading && <Spinner page />}
           {error && <PageError error={error} />}
           {courses && courses.length === 0 && (
             <EmptyState icon="fas fa-graduation-cap" title={t('emptyTitle')} text={t('my.emptyText')}>

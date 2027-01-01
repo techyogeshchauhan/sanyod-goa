@@ -25,7 +25,7 @@ export default function TopicPage({ section }: { section: TopicSection }) {
   const { data, isLoading, error } = useQuery({ queryKey: ['topic', section, slug], queryFn: () => topicsApi.get(section, slug) });
   const { data: all } = useQuery({ queryKey: ['topics', section], queryFn: () => topicsApi.list(section) });
 
-  if (isLoading) return <Spinner />;
+  if (isLoading) return <Spinner page />;
   if (error instanceof ApiError && error.status === 404) return <NotFoundPage />;
   if (error || !data) return <PageError error={error} />;
   const { topic, parent, children, articles, lessons, courses, events, doctors } = data;

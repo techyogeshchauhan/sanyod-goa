@@ -18,9 +18,11 @@ const ICON: Record<DoctorCategory, string> = { physical: 'fas fa-heartbeat', men
 export default function HealthPage() {
   const { t } = useTranslation('health');
   const [active, setActive] = useState<DoctorCategory>('physical');
-  const { data: doctors, isLoading } = useQuery({ queryKey: ['doctors'], queryFn: healthApi.doctors });
-  const { data: topics } = useTopics('health');
-  const { data: events } = useQuery({ queryKey: ['events'], queryFn: eventsApi.list });
+  const { data: doctors, isLoading: doctorsLoading } = useQuery({ queryKey: ['doctors'], queryFn: healthApi.doctors });
+  const { data: topics, isLoading: topicsLoading } = useTopics('health');
+  const { data: events, isLoading: eventsLoading } = useQuery({ queryKey: ['events'], queryFn: eventsApi.list });
+  // The sections appear together: one that arrives later would push down what the visitor is reading.
+  const isLoading = doctorsLoading || topicsLoading || eventsLoading;
   const list = doctors?.filter((d) => d.categories.some((c) => c.category === active)) ?? [];
   const main = topics?.filter((x) => !x.parentSlug) ?? [];
   const topicIds = new Set(topics?.map((x) => x.id));
@@ -35,19 +37,20 @@ export default function HealthPage() {
         title={t('heroTitle')}
         lead={t('lead')}
         actions={
-          main.length > 0 && (
+          (main.length > 0 || topicsLoading) && (
             <a href="#doctors" className="btn btn-primary">
               <i className="fas fa-user-md"></i> {t('consult')}
             </a>
           )
         }
       />
-      {main.length > 0 && (
+      {isLoading && <Spinner page />}
+      {!isLoading && main.length > 0 && (
         <Section title={t('topicsTitle')} lead={t('topicsLead')}>
           <TopicGrid section="health" topics={main} />
         </Section>
       )}
-      {programmes.length > 0 && (
+      {!isLoading && programmes.length > 0 && (
         <Section title={t('programmesTitle')} lead={t('programmesLead')} tone="white">
           <EventGrid events={programmes} />
         </Section>
@@ -61,7 +64,7 @@ export default function HealthPage() {
           ))}
         </div>
         <h3 className="h4 mb-4">{t(`${active}.title`)}</h3>
-        {isLoading && <Spinner />}
+        {doctorsLoading && <Spinner />}
         {doctors && list.length === 0 && <EmptyState icon="fas fa-user-md" title={t('noneTitle')} text={t('noneText')} />}
         <DoctorGrid doctors={list} category={active} />
         <MedicalNote className="mt-5" />

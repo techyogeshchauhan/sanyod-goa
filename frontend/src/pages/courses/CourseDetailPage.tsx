@@ -33,7 +33,7 @@ export default function CourseDetailPage() {
   const { data: lessons } = useQuery({ queryKey: ['course-videos', slug, Boolean(user)], queryFn: () => courseDetailApi.videos(slug) });
   const onClose = useCallback(() => setPlaylist(null), []);
 
-  if (isLoading) return <Spinner />;
+  if (isLoading) return <Spinner page />;
   if (error instanceof ApiError && error.status === 404) return <NotFoundPage />;
   if (error || !data) return <PageError error={error} />;
   const { course, books, purchase } = data;

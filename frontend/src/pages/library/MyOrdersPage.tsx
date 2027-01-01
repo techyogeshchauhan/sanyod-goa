@@ -64,7 +64,7 @@ export default function MyOrdersPage() {
               ))}
             </div>
           )}
-          {isLoading && <Spinner />}
+          {isLoading && <Spinner page />}
           {error && <PageError error={error} />}
           {orders && orders.length === 0 && (
             <EmptyState icon="fas fa-shopping-bag" title={t('orders.emptyTitle')} text={t('orders.emptyText')}>
