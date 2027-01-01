@@ -4,8 +4,8 @@ import { env } from '../../config/env';
 /** The official YouTube Data API v3. One check of the channel costs about 6 of the 10,000 free units per day. */
 const API = 'https://www.googleapis.com/youtube/v3';
 const PER_REQUEST = 50;
-/** Three minutes; YouTube rounds some of them up by a second. */
-const SHORT_MAX_SEC = 181;
+/** Upright videos of up to three minutes are Shorts; those uploaded before 15 October 2024 only up to one. YouTube rounds some up by a second. */
+const shortMaxSec = (publishedAt: Date) => (publishedAt < new Date('2024-10-15') ? 61 : 181);
 
 export interface ChannelVideoData {
   youtubeId: string;
@@ -107,7 +107,7 @@ export async function fetchVideos(ids: string[]): Promise<ChannelVideoData[]> {
         durationSec,
         publishedAt: v.snippet.publishedAt,
         hd: Boolean(v.snippet.thumbnails?.maxres),
-        isShort: upright && durationSec !== null && durationSec <= SHORT_MAX_SEC,
+        isShort: upright && durationSec !== null && durationSec <= shortMaxSec(v.snippet.publishedAt),
         // A stream that is announced or still running is added once it is over.
         isPlayable: v.status.privacyStatus === 'public' && v.status.embeddable !== false && !['live', 'upcoming'].includes(v.snippet.liveBroadcastContent ?? ''),
       });

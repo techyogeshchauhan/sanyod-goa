@@ -3020,14 +3020,14 @@
    }
   },
   "contentDetails": {
-   "duration": "PT2M26S"
+   "duration": "PT2M27S"
   },
   "status": {
    "privacyStatus": "public",
    "embeddable": true
   },
   "player": {
-   "embedWidth": "1280",
+   "embedWidth": "405",
    "embedHeight": "720"
   }
  },

@@ -56,6 +56,8 @@ describe('reading the channel', () => {
     expect(v).toMatchObject({ kind: 'video', subject: 'meditation', ringPosition: 1, durationSec: 2845, hd: true, title: 'How is kundalini awakened?' });
     expect(v.sourceTitle).toContain('कुंडलिनी');
     expect((await record('0x3y8sttQtw')).durationSec).toBeNull();
+    // Upright and 2:27, but from before YouTube's longer Shorts: a normal video there, without an upright picture.
+    expect((await record('HmOJJLlyQhc')).kind).toBe('video');
   });
 
   it('lets a new video wait for an admin, with a tidy title and a suggested subject', async () => {
