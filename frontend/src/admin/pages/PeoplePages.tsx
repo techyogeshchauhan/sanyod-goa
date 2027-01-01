@@ -114,6 +114,7 @@ export function UserDetailPage() {
   const { data: u, isLoading, error, refetch } = useQuery({ queryKey: ['admin', 'user', id], queryFn: () => adminApi.get<AdminUserDetail>(`/users/${id}`) });
   const [granting, setGranting] = useState(false);
   const removeAccess = useRemoveAccess();
+  const isSuper = useAdminAuth().admin?.role === 'superadmin';
   if (error && !u) {
     return (
       <>
@@ -147,18 +148,28 @@ export function UserDetailPage() {
     <>
       <BackToUsers />
       <PageTitle title={u.name}>
-        <button className={`btn ${u.isActive ? 'btn-outline-danger' : 'btn-success'}`} onClick={toggleActive}>
-          {u.isActive ? 'Deactivate account' : 'Activate account'}
-        </button>
+        {!u.deletedAt && (
+          <>
+            {isSuper && (
+              <Link to="/admin/personal-data" state={{ q: u.email }} className="btn btn-row">
+                Delete data…
+              </Link>
+            )}
+            <button className={`btn ${u.isActive ? 'btn-outline-danger' : 'btn-success'}`} onClick={toggleActive}>
+              {u.isActive ? 'Deactivate account' : 'Activate account'}
+            </button>
+          </>
+        )}
       </PageTitle>
+      {u.deletedAt && <div className="alert alert-warning">The personal data was deleted on {shortDate(u.deletedAt)}. Only the sales records are left.</div>}
       <div className="person">
         <div>
           <section className="admin-panel">
             <h2>Account</h2>
             <Facts
               items={[
-                ['Email', <a href={`mailto:${u.email}`}>{u.email}</a>],
-                ['Status', <StatusBadge status={u.isActive ? 'active' : 'inactive'} />],
+                ['Email', !u.deletedAt && <a href={`mailto:${u.email}`}>{u.email}</a>],
+                ['Status', <StatusBadge status={u.deletedAt ? 'deleted' : u.isActive ? 'active' : 'inactive'} />],
                 ['Registered', dateTime(u.createdAt)],
                 ['Last login', u.lastLoginAt ? dateTime(u.lastLoginAt) : '—'],
                 ['Consultations', String(u.consultations)],
@@ -170,9 +181,11 @@ export function UserDetailPage() {
           <section className="admin-panel">
             <div className="admin-panel-head">
               <h2>Access</h2>
-              <button className="btn btn-sm btn-row" onClick={() => setGranting(true)}>
-                Grant access
-              </button>
+              {!u.deletedAt && (
+                <button className="btn btn-sm btn-row" onClick={() => setGranting(true)}>
+                  Grant access
+                </button>
+              )}
             </div>
             {u.entitlements.length === 0 && <p className="form-text mb-0">No books or courses yet.</p>}
             {u.entitlements.map((g) => (

@@ -9,6 +9,7 @@ import type { EventDetailResponse, MyBooking } from '@shared/types/catalog';
 import { canPay } from '@shared/utils/upi';
 import { eventsApi } from '@/api/catalog';
 import { FieldError } from '@/components/common/FieldError';
+import { TermsNote } from '@/components/common/TermsNote';
 import { UpiPayBox } from '@/components/payments/UpiPayBox';
 import { useAuth } from '@/providers/AuthProvider';
 import type { FromState } from '@/routes/guards';
@@ -214,6 +215,7 @@ function BookingForm({ data: { event, payTo }, onBooked }: { data: EventDetailRe
           </>
         )}
       </button>
+      <TermsNote kind="booking" />
     </form>
   );
 }

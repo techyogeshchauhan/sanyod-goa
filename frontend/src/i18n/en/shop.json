@@ -65,7 +65,6 @@
   },
   "pay": {
     "review": "Your order is reviewed within <b>24 hours</b> after payment. Confirmation goes to <b>{{email}}</b>.",
-    "terms": "By placing the order you agree to our <terms>terms and conditions</terms> and our <refunds>refund policy</refunds>.",
     "screenshotHelp": "A clear screenshot of the payment confirmation (max 5 MB).",
     "forHard": "Paying for Hard Book - Physical Delivery with Shipping",
     "forPdf": "Paying for PDF Version - Instant Digital Delivery",

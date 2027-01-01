@@ -10,6 +10,7 @@ import { exportRouter } from './export.routes';
 import { adminGalleryRouter } from './gallery.routes';
 import { insightsRouter } from './insights.routes';
 import { peopleRouter } from './people.routes';
+import { personalDataRouter } from './personalData.routes';
 import { salesRouter } from './sales.routes';
 import { servicesRouter } from './services.routes';
 
@@ -29,5 +30,6 @@ adminRouter.use(salesRouter); //    dashboard, payments, orders
 adminRouter.use(catalogRouter); //  books, courses, videos
 adminRouter.use(contentRouter); //  Darshan and Health topics, articles
 adminRouter.use('/gallery', adminGalleryRouter); // photos on the home page
+adminRouter.use('/personal-data', personalDataRouter); // delete what is stored about a person
 adminRouter.use(servicesRouter); // doctors, consultations, events, bookings
 adminRouter.use(peopleRouter); //   users, access, messages, newsletter, settings, admins, audit log

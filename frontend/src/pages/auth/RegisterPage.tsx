@@ -8,6 +8,7 @@ import { registerSchema, type RegisterInput } from '@shared/schemas/auth';
 import { AuthShell } from '@/components/auth/AuthShell';
 import { FieldError } from '@/components/common/FieldError';
 import { Seo } from '@/components/common/Seo';
+import { TermsNote } from '@/components/common/TermsNote';
 import { say } from '@/i18n/messages';
 import { useAuth } from '@/providers/AuthProvider';
 import { applyApiError } from '@/utils/forms';
@@ -92,6 +93,7 @@ export default function RegisterPage() {
         <button type="submit" className="btn btn-primary btn-lg w-100 mt-3" disabled={isSubmitting}>
           {isSubmitting ? <i className="fas fa-spinner fa-spin"></i> : t('register.submit')}
         </button>
+        <TermsNote kind="account" />
         </form>
       )}
     </AuthShell>

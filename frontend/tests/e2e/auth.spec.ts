@@ -4,6 +4,7 @@ import { HOME, login, logout, newCustomer, openAccountMenu, register, test, uniq
 test('register → sign in → navbar shows the user → logout → login again', async ({ page }) => {
   await page.goto('/register');
   await expect(page.locator('.register-card .auth-title')).toHaveText('Create your account');
+  for (const path of ['/terms', '/privacy']) await expect(page.locator(`.register-card a[href$="${path}"]`)).toHaveAttribute('target', '_blank');
   const email = await newCustomer(page, 'E2E Seeker');
   await openAccountMenu(page);
   await expect(page.locator('.user-menu-name')).toHaveText('E2E Seeker');

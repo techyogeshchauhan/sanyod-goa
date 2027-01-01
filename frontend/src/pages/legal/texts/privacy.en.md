@@ -85,7 +85,7 @@ You can ask us:
 - to stop using it, if you agreed to the use before,
 - to note a person who may use these rights for you if you die or can no longer act yourself.
 
-Write to {{email}} from the email address of your account. We answer within 30 days. Data that the law makes us keep can be deleted only later. When we delete your account, you also lose access to your courses and PDFs.
+Write to {{email}} from the email address of your account. We answer within 30 days. When we delete your account, you also lose access to your courses and PDFs. We delete your payment screenshots, email address and phone number at once. Records of payments, orders and paid bookings, with your name and the delivery address, stay for the time given above, because the tax rules ask for them.
 
 If you are not satisfied with our answer, you can complain to the Data Protection Board of India, as the Digital Personal Data Protection Act, 2023 provides.
 

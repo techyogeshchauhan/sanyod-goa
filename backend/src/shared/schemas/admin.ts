@@ -385,6 +385,8 @@ export const eventFormSchema = z.object({
 export const updateBookingSchema = z.object({ status: z.enum(BOOKING_STATUSES), notify: z.boolean().optional() });
 
 export const updateUserSchema = z.object({ isActive: z.boolean() });
+/** Whose data to look up or delete. */
+export const personalDataSchema = z.object({ email: z.string().trim().toLowerCase().pipe(z.email('Enter an email address')) });
 
 export const grantEntitlementSchema = z.object({
   userId: z.string().regex(/^[a-f0-9]{24}$/i),

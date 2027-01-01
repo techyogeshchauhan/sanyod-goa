@@ -26,6 +26,11 @@
     "eyebrow": "Something went wrong",
     "newEyebrow": "Update available"
   },
+  "agree": {
+    "order": "By placing the order you agree to our <terms>terms and conditions</terms> and our <refunds>refund policy</refunds>.",
+    "booking": "By booking you agree to our <terms>terms and conditions</terms> and our <refunds>refund policy</refunds>.",
+    "account": "By creating an account you agree to our <terms>terms and conditions</terms> and our <privacy>privacy policy</privacy>."
+  },
   "reload": "Reload",
   "backToTop": "Back to top",
   "playVideo": "Play video: {{title}}"

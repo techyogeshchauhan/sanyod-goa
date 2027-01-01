@@ -155,6 +155,10 @@ async function migrateUsers(tables: Map<string, Row[]>) {
     }
     const password = str(pick(row, 'password', 'pass', 'user_password'));
     const existing = await User.findOne({ $or: [{ legacyId }, { email }] }).select('+passwordHash');
+    if (existing?.deletedAt) {
+      r.skipped++; // asked for the data to be deleted: don't bring it back
+      continue;
+    }
     const importedHash = password && !existing?.passwordHash ? await hashFields(password) : null;
     const algo = !password ? 'none' : existing?.passwordHash ? 'preserved' : importedHash ? 'bcrypt' : 'reset-required';
     algos[algo] = (algos[algo] ?? 0) + 1;

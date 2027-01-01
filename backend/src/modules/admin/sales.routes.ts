@@ -109,8 +109,8 @@ salesRouter.get(
     monthStart.setHours(0, 0, 0, 0);
     const [users, newUsers, pendingByType, ordersByStatus, consultations, bookings, contact, guidance, revenue, revenueMonth, recent] =
       await Promise.all([
-        User.countDocuments(),
-        User.countDocuments({ createdAt: { $gte: monthStart } }),
+        User.countDocuments({ deletedAt: null }),
+        User.countDocuments({ createdAt: { $gte: monthStart }, deletedAt: null }),
         Payment.aggregate<{ _id: ItemType; n: number }>([{ $match: { status: 'pending' } }, { $group: { _id: '$itemType', n: { $sum: 1 } } }]),
         Order.aggregate<{ _id: OrderStatus; n: number }>([{ $group: { _id: '$status', n: { $sum: 1 } } }]),
         Consultation.countDocuments({ status: 'pending' }),

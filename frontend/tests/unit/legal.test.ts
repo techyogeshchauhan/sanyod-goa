@@ -1,4 +1,5 @@
 import { expect, it } from 'vitest';
+import { KEEP_YEARS } from '@shared/constants';
 import { BUSINESS } from '@/config/business';
 
 const TEXTS = import.meta.glob<string>('../../src/pages/legal/texts/*.md', { query: '?raw', import: 'default', eager: true });
@@ -17,4 +18,10 @@ it.each(['terms', 'privacy', 'refunds'])('%s says the same in both languages, po
   // Periods, deadlines and phone numbers must not differ either.
   const numbers = (lang: string) => (read(doc, lang).match(/\d+/g) ?? []).sort();
   expect(numbers('hi')).toEqual(numbers('en'));
+});
+
+it('names the periods after which the admin panel offers old records for deletion', () => {
+  const text = read('privacy', 'en');
+  expect(text).toContain(`**Consultation requests:** ${KEEP_YEARS.consultations} years.`);
+  expect(text).toContain(`**Messages and guidance requests:** ${KEEP_YEARS.messages} year.`);
 });

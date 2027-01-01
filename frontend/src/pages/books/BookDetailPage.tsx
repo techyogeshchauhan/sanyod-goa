@@ -10,6 +10,7 @@ import { canPay } from '@shared/utils/upi';
 import { booksApi, paymentsApi, settingsApi } from '@/api/catalog';
 import { AwardChips } from '@/components/books/AwardChips';
 import { Seo } from '@/components/common/Seo';
+import { TermsNote } from '@/components/common/TermsNote';
 import { PageError } from '@/components/common/PageState';
 import { UpiPayBox } from '@/components/payments/UpiPayBox';
 import { FitImage, Spinner, StatusChip } from '@/components/ui';
@@ -448,10 +449,7 @@ export default function BookDetailPage() {
                             </>
                           )}
                         </button>
-                        <p className="text-center text-muted small mt-2 mb-0">
-                          {/* In a new tab, so that the filled-in form stays. */}
-                          <Trans t={t} i18nKey="pay.terms" components={{ terms: <Link to="/terms" target="_blank" />, refunds: <Link to="/refunds" target="_blank" /> }} />
-                        </p>
+                        <TermsNote kind="order" />
                       </form>
                     </div>
                   </div>
