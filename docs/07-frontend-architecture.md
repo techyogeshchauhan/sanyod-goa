@@ -67,6 +67,8 @@ frontend/
 │  │  ├─ courses/  CourseCard (with CoursePrice, LessonCount), LessonList (LessonRow), LessonView, PlaylistModal, dialogs
 │  │  ├─ health/   DoctorCard, MedicalNote (on every health page)
 │  │  ├─ programs/ EventCard (grid, price, date and place), BookingPanel (form, free or paid; own booking)
+│  │  ├─ videos/   SatsangRing (useRing, ringMotion, ring: the turning ring), ShortsRail, VideoGrid, PlayerDialog + Player,
+│  │  │            ShortsViewer, PlayerControls, useYouTubePlayer, useVideoPlayers (both windows of a page), useNear
 │  │  ├─ auth/     AuthCard, PasswordInput, PasswordStrengthMeter
 │  │  └─ quiz/     PersonalityQuiz, QuizProgress, ResultCard, GunaScores, KundliForm
 │  ├─ pages/                      # one folder per route: Page.tsx + sections/ + page.css
@@ -77,6 +79,7 @@ frontend/
 │  │  ├─ health/ HealthPage.tsx, DoctorDetailPage.tsx
 │  │  ├─ programs/ ProgramsPage.tsx, ProgramPage.tsx (one programme, public)
 │  │  ├─ spirituality/ IndianKnowledgePage.tsx, SpiritualLibraryPage.tsx, CommunityPage.tsx, PersonalGuidancePage.tsx
+│  │  ├─ videos/ VideosPage.tsx (/videos; /videos/<id> is the same page with that video open)
 │  │  ├─ static/ AboutPage.tsx, ContactPage.tsx, PeaceBuildingPage.tsx, NotFoundPage.tsx
 │  │  ├─ legal/ LegalPage.tsx, texts/{terms,privacy,refunds}.{hi,en}.md (details of the business: config/business.ts)
 │  │  ├─ personality/ PersonalityTestPage.tsx
@@ -316,5 +319,5 @@ Dev proxy (`vite.config.ts`): `/api` → `http://localhost:4000`. No secrets in 
 - Look: its own indigo design on Bootstrap 5 (decision D-42), in `styles/pages/admin.page.css`. Shared parts: `ui.tsx` (titles, badges, dialogs), `form.tsx` (fields, sections, errors), `table.tsx` (lists, filters), `charts.tsx` (bars over time), `KeyFigures.tsx` (figures on top of a list; a click filters it), `nav.ts` (every section once: the sidebar, "All sections" on the dashboard and the search read it), `work.ts` (what counts as waiting work).
 - A link can hand over a filter, a search text or "open the Add dialog" in `location.state` (`LinkState` in `nav.ts`); the page reads it once with `useLinked()`.
 - Every change made in the panel refreshes the figures and counts (`setChangeHandler` in `api.ts`). Ctrl K opens the search from any page.
-- Screens: Personal data (look up an address, delete it, old records; super admin), Dashboard (key figures with a chart, waiting work, all sections, visitors per day), Payments (queue with screenshot viewer, approve/reject), Orders, Books, Courses + Lessons (video, text, PDF; sortable), Doctors, Consultations, Events + Bookings, Home page gallery, Announcement, Users, Course & PDF access, Messages (contact / guidance / newsletter), Settings, Admins (superadmin).
+- Screens: Personal data (look up an address, delete it, old records; super admin), Dashboard (key figures with a chart, waiting work, all sections, visitors per day), Payments (queue with screenshot viewer, approve/reject), Orders, Books, Courses + Lessons (video, text, PDF; sortable), Doctors, Consultations, Events + Bookings, Home page gallery, Videos (publish, title, subject, place in the ring, check the channel), Announcement, Users, Course & PDF access, Messages (contact / guidance / newsletter), Settings, Admins (superadmin).
 - Tables with server-side pagination, filters and search; forms with the same zod schemas as the API.

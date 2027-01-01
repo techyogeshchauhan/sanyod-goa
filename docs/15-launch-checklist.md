@@ -29,7 +29,8 @@ All of these are drafts. Nothing in the first two rows is public until you publi
 | 2 | 9 Health topics (six categories, Aahar, Vihar, Mansik Vichar) | **A qualified doctor or Vaidya.** They name two helplines, 112 and Tele-MANAS 14416: please check both numbers | Darshan & Health topics |
 | 3 | The Hindi of the whole website, and the emails | A careful Hindi reader | The website |
 | 4 | The translated descriptions of courses, books, programmes and doctors | A reader of both languages | The forms, tabs "हिन्दी" and "English" |
-| 5 | Terms, privacy policy and refund policy ([D-46](14-open-questions-and-decisions.md#3-decisions-log)) | You, then a lawyer | `/terms`, `/privacy`, `/refunds` |
+| 5 | The titles of the videos in Hindi and English. They were written from the titles on YouTube, without watching the videos. The title of Gita verse 20 comes from the verse itself, and verses 1, 3, 5, 6 and 11 were numbered by their order on the channel | You | Admin → Videos |
+| 6 | Terms, privacy policy and refund policy ([D-46](14-open-questions-and-decisions.md#3-decisions-log)) | You, then a lawyer | `/terms`, `/privacy`, `/refunds` |
 
 ### A3. Content only you can supply
 
@@ -50,6 +51,7 @@ All of these are drafts. Nothing in the first two rows is public until you publi
 | About page | One picture carries the watermark "Vaastu International". Do you have the right to use it? |
 | Dr. Manoranjan Shau | The biography says 15 years of experience, the profile says 10 |
 | Sankhyakarika course | Lessons 35 and 36 show the same video |
+| Videos ([D-48](14-open-questions-and-decisions.md#3-decisions-log)) | 13 videos are hidden: four that may offend (Arab culture, Brahma and Saraswati, varna and caste, "Does God exist?"), four trailers, and five others (a past camp, an appeal for support, a live stream, a clip of 6 seconds, one about Paryavaran Baba). Publish the ones you want. Is Maharaj Ji the one who speaks in all the others? |
 | Delivery of printed books | The book page says "3-5 business days delivery", the page after the order "ships 3-5 business days after approval", the email and the terms 4–7 days in all. Which one is right? |
 | Deleting data | Are the periods right: consultation requests 3 years, messages 1 year, payments up to 8 years? Somebody has to open Admin → Personal data about once a month and press *Delete old records*: nothing is deleted by itself ([D-47](14-open-questions-and-decisions.md#3-decisions-log)) |
 
@@ -69,7 +71,7 @@ Settings and the Nginx example are in [12 § 11](12-migration-plan.md#11-deploym
 
 ### B2. Staging first
 
-Do steps 1–8 on a staging address with a **copy** of the database, then again for the real site.
+Do steps 1–9 on a staging address with a **copy** of the database, then again for the real site.
 
 1. **Back up** the database (`mongodump`) and the storage folder. Restore the backup somewhere once, to be sure that it works.
 2. Get the code: `npm ci` in `backend/` and `frontend/`. Do not leave out the development packages (`--omit=dev`, or `NODE_ENV=production` in the shell): the build and the scripts below need them.
@@ -84,9 +86,10 @@ Do steps 1–8 on a staging address with a **copy** of the database, then again 
    | `npm run seed:translations` | Adds the missing language to the courses, books, programmes and doctors of the old site. Visible at once |
 
    `npm run seed` is only for an empty database. Moving the data of the old site: [backend/README](../backend/README.md#migrating-the-live-data), before the last two commands.
-6. `npm start` in `backend/`. The log must not say "The website is not built" or "The mail server cannot be used".
-7. `npm run create-admin -- --username <name> --password <password> --role superadmin`, if there is no super admin yet.
-8. Go through B3.
+6. For the videos, put `YOUTUBE_API_KEY` into `backend/.env`: [Google Cloud Console](https://console.cloud.google.com) → enable "YouTube Data API v3" → Credentials → API key, restricted to that API. Without it the page `/videos` stays empty.
+7. `npm start` in `backend/`. The log must say "YouTube channel read", and must not say "The website is not built" or "The mail server cannot be used".
+8. `npm run create-admin -- --username <name> --password <password> --role superadmin`, if there is no super admin yet.
+9. Go through B3.
 
 ### B3. Test on staging
 
@@ -96,6 +99,7 @@ Do steps 1–8 on a staging address with a **copy** of the database, then again 
 - [ ] Buy a course: its lessons open only after the approval.
 - [ ] Book a free programme: confirmed at once, and the joining link is visible only to the guest.
 - [ ] Log in as an ordinary admin: the UPI fields cannot be changed.
+- [ ] Play a talk and a Short on the home page, on an Android phone and an iPhone too: start, next, full screen, swipe, Back.
 - [ ] Open a book PDF, a video, the map on the contact page and the Personality Test. The browser console shows no "Content Security Policy" errors.
 - [ ] Open the site in two browsers: the visitor counter goes up by two, and not again on reload.
 - [ ] Old addresses such as `/books.php` and `/course_details.php?subject_id=7` lead to the new pages.
@@ -103,7 +107,7 @@ Do steps 1–8 on a staging address with a **copy** of the database, then again 
 ### B4. Go live
 
 1. Choose a quiet hour. Set the old site to read-only and copy its newest data.
-2. Repeat steps 1–7 for the real database.
+2. Repeat steps 1–8 for the real database.
 3. Point the domain to the new server and switch on HTTPS.
 4. Make **one small real payment for every UPI ID**, approve it, and check the money in the bank account.
 5. Open `/robots.txt`: the address in it must be the real one (`APP_URL`). Then give Google the address of `/sitemap.xml` in the [Search Console](https://search.google.com/search-console).

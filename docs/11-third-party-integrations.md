@@ -68,7 +68,18 @@ Confidence marks: ✅ Live · 📄 Code · 🔎 Inferred · ❓ Unknown.
 | `tel:` / `mailto:` links | 8077641645, sanyod@sanyod.in | Topbar, footer | |
 | Social links | Facebook, Twitter, Instagram, LinkedIn | Topbar, footer | **All placeholders** (`#` or empty) |
 
-There is **no** analytics, payment gateway, SMS, OAuth/social login, CAPTCHA or third-party API integration.
+There is **no** analytics, payment gateway, SMS, OAuth/social login, CAPTCHA or third-party API integration on the old site.
+
+### 4.1 Maharaj Ji's videos on the new site
+
+| Part | How |
+| --- | --- |
+| Which videos | The server reads the channel भारत TALKS with the **YouTube Data API v3** at the start and every 6 hours: about 6 of the 10,000 free units a day. `npm run videos:sync` and a button in the admin panel do it at once. The key is `YOUTUBE_API_KEY` in `backend/.env`; it never reaches the browser |
+| Playing | The **IFrame Player API** on `youtube-nocookie.com`, with our own controls under the video. The security header allows two scripts for it: `/iframe_api` and `/s/player/` |
+| Loading | The player (about 1.2 MB) gets ready when a visitor scrolls near the videos, so a video starts in about a third of the time. With data saving or a 2G connection it loads with the click. YouTube sends the video itself only after the click |
+| Pictures | Straight from `i.ytimg.com` |
+
+**YouTube's rules that the site has to keep** ([developer policies](https://developers.google.com/youtube/terms/developer-policies), [required functionality](https://developers.google.com/youtube/terms/required-minimum-functionality)): nothing may cover the player, its logo and title stay clickable; the player is at least 200 × 200 px; videos are not stored, cached or played in the background; data older than 30 days is not shown; no view counts; the source is named; the privacy policy mentions the YouTube API Services.
 
 ---
 

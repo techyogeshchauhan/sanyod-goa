@@ -61,10 +61,10 @@ backend/
 │  │                            # Setting, AuditLog (+ shared sub-schemas: storedFile, address)
 │  ├─ modules/                  # feature modules: routes + controller + service
 │  │  ├─ auth/  books/  courses/  payments/  orders/  library/  doctors/
-│  │  ├─ consultations/  events/  forms/  settings/  gallery/  legacy/
+│  │  ├─ consultations/  events/  forms/  settings/  gallery/  videos/  legacy/
 │  │  └─ admin/  (auth, dashboard, payments, orders, books, courses, videos, doctors,
 │  │              consultations, events, users, entitlements, messages, settings, admins,
-│  │              insights (key figures, search), access, announcement, gallery, personalData, export)
+│  │              insights (key figures, search), access, announcement, gallery, videos, personalData, export)
 │  ├─ middleware/
 │  │  ├─ auth.ts                # requireUser, requireAdmin, requireSuperAdmin, optionalUser
 │  │  ├─ access.ts              # requireOwner, requireEntitlement
@@ -74,6 +74,7 @@ backend/
 │  ├─ services/
 │  │  ├─ storage/               # StorageDriver interface + local + s3 implementations
 │  │  ├─ email/                 # mailer.ts + templates/*.ts (HTML + text)
+│  │  ├─ youtube/               # client.ts (YouTube Data API), sync.ts (reads the channel every 6 hours), shortText.ts
 │  │  ├─ payments.service.ts    # amount calc, order numbers, approve/reject, entitlements
 │  │  ├─ access.service.ts      # canAccessVideo, canReadPdf
 │  │  └─ audit.service.ts
