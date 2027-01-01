@@ -5,7 +5,9 @@ import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { adminLoginSchema, type AdminLoginInput } from '@shared/schemas/auth';
 import { FieldError } from '@/components/common/FieldError';
 import { PasswordInput } from '@/components/common/PasswordInput';
+import { SunriseLotus } from '@/components/ui/SunriseLotus';
 import { applyApiError } from '@/utils/forms';
+import { optimizedSrc } from '@/utils/images';
 import { AdminBrand, AdminChrome } from '../AdminLayout';
 import { useAdminAuth } from '../AdminAuth';
 
@@ -44,15 +46,16 @@ export default function AdminLoginPage() {
           <a href="/" className="admin-brand" title="Back to the website">
             <AdminBrand />
           </a>
-          {/* Sankhya counts twenty-five principles: the witness, then the twenty-four of nature. */}
-          <div className="tattva" aria-hidden="true">
-            {Array.from({ length: 25 }, (_, i) => (
-              <span key={i}></span>
-            ))}
+          <div className="sunrise">
+            <div className="sunrise-disc" aria-hidden="true" />
+            <SunriseLotus />
+            <img
+              src={optimizedSrc('/images/SanYod.jpg')}
+              alt="A meditating sage beneath the Hindi title Sankhya Yoga Darshan"
+              width={853}
+              height={1280}
+            />
           </div>
-          <p className="deva" lang="hi">
-            सांख्य योग दर्शन
-          </p>
         </aside>
 
         <main className="admin-login-form">
@@ -108,8 +111,10 @@ export default function AdminLoginPage() {
               {isSubmitting ? 'Logging in…' : 'Login'}
             </button>
 
-            <p className="form-help">Forgot your password? A super admin can set a new one under Admin Accounts.</p>
-            <a href="/">Back to the website</a>
+            <div className="form-help">
+              <p>Forgot your password? A super admin can set a new one under Admin Accounts.</p>
+              <a href="/">Back to the website</a>
+            </div>
           </form>
         </main>
       </div>

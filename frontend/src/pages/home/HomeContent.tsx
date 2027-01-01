@@ -4,6 +4,7 @@ import type { HomeCourses } from '@shared/types/course';
 import { YouTubeFacade } from '@/components/common/YouTubeFacade';
 import { CourseCard } from '@/components/courses/CourseCard';
 import { VisitorBand } from '@/components/layout/VisitorCount';
+import { SunriseLotus } from '@/components/ui/SunriseLotus';
 import { useTopics } from '@/hooks/useTopics';
 import { optimizedSrc } from '@/utils/images';
 import HomeGallery from './HomeGallery';
@@ -20,21 +21,7 @@ function Sunrise() {
   return (
     <div className="sunrise">
       <div className="sunrise-disc" aria-hidden="true" />
-      <svg className="sunrise-lotus" viewBox="-250 -250 500 500" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth=".85">
-        <defs>
-          <g id="home-petal">
-            <path d="M0 -120 Q-54 -169 0 -245 Q54 -169 0 -120Z M0 -142 Q-31 -181 0 -224 Q31 -181 0 -142Z" />
-            <path d="M0 -147V-205" />
-            <circle cy="-212" r="2" fill="currentColor" />
-          </g>
-        </defs>
-        <circle r="231" strokeDasharray="1 5" strokeWidth="2" />
-        <circle r="192" />
-        <circle r="188" />
-        {Array.from({ length: 24 }, (_, i) => (
-          <use key={i} href="#home-petal" transform={`rotate(${i * 15})`} />
-        ))}
-      </svg>
+      <SunriseLotus />
       <img src={optimizedSrc('/images/SanYod.jpg')} alt={t('hero.imageAlt')} width={853} height={1280} {...{ fetchpriority: 'high' }} />
     </div>
   );

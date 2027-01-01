@@ -2214,68 +2214,121 @@ div.span-half {
 
 /* ---- Login --------------------------------------------------------------------------------------- */
 
+/* The sage of the home page, here before sunrise: the same picture, frame and lotus on the panel's indigo. */
 .admin-login {
   display: grid;
   grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
   min-height: 100vh;
 }
 .admin-login-panel {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 2rem;
-  padding: 2.25rem clamp(1.5rem, 4vw, 3.5rem);
-  background: var(--night);
+  position: relative;
+  display: grid;
+  overflow: hidden;
+  padding: 5.5rem 1.5rem 3.5rem;
+  background: radial-gradient(circle at 50% 54%, #57407f, transparent 62%), linear-gradient(#1f1c4f, var(--night));
+  place-items: center;
 }
 .admin-login-panel .admin-brand {
-  align-self: flex-start;
+  position: absolute;
+  top: 2.25rem;
+  left: clamp(1.5rem, 4vw, 3.5rem);
+  z-index: 1;
 }
 .admin-login-panel :focus-visible {
   outline-color: #fff;
 }
-.tattva {
+
+.sunrise {
+  position: relative;
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: clamp(1.4rem, 3.4vw, 2.9rem);
-  align-self: center;
+  width: min(52%, 41vh);
+  isolation: isolate;
+  place-items: center;
 }
-.tattva span {
-  width: clamp(12px, 1.5vw, 20px);
+.sunrise img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 2 / 3;
+  border: 4px solid #fffbef;
+  border-radius: 5px;
+  outline: 1px solid #d7a04a;
+  box-shadow: 0 22px 50px rgba(13, 10, 46, 0.55);
+}
+.sunrise-disc,
+.sunrise-lotus {
+  position: absolute;
+  z-index: -1;
   aspect-ratio: 1;
+  pointer-events: none;
+}
+.sunrise-disc {
+  width: 154%;
+  border-top: 1px solid #f0b45c;
   border-radius: 50%;
-  background: #5b57a6;
+  background: linear-gradient(rgba(240, 160, 75, 0.62), rgba(217, 130, 43, 0) 78%);
 }
-.tattva span:first-child {
-  background: var(--gold);
-  box-shadow: 0 0 0 7px rgba(201, 162, 39, 0.22);
+.sunrise-lotus {
+  width: 180%;
+  color: #eebf73;
+  opacity: 0.72;
 }
-.deva {
-  margin: 0;
-  color: #fff;
-  font-family: var(--font-deva);
-  font-size: clamp(1.4rem, 2.4vw, 2rem);
+@media (prefers-reduced-motion: no-preference) {
+  .sunrise-disc {
+    animation: sunrise 1.6s ease-out both;
+  }
+  .sunrise-lotus {
+    animation: unfold 2.4s 0.4s cubic-bezier(0.22, 0.6, 0.25, 1) both;
+  }
 }
+@keyframes sunrise {
+  from {
+    opacity: 0.08;
+    transform: translateY(14%);
+  }
+}
+@keyframes unfold {
+  from {
+    opacity: 0;
+    transform: scale(0.72) rotate(-9deg);
+  }
+}
+
 .admin-login-form {
   display: grid;
-  padding: 2rem 1.25rem;
-  background: var(--surface);
+  padding: 2.5rem 1.25rem;
+  background: #fffaf0;
   place-items: center;
 }
 .admin-login-form form {
-  width: min(100%, 360px);
+  width: min(100%, 380px);
 }
 .admin-login-form h1 {
   margin: 0;
-  font-size: 2rem;
+  color: #252044;
+  font-size: 2.6rem;
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
 }
 .form-lead {
-  margin: 0.25rem 0 1.75rem;
+  margin: 0.4rem 0 2rem;
   color: var(--muted);
+  font-size: 1.05rem;
+}
+.admin-login-form .form-control,
+.admin-login-form .btn-admin {
+  min-height: 48px;
+  font-size: 1rem;
 }
 .form-help {
-  margin: 1.5rem 0 0.5rem;
+  margin-top: 2rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid #e7d9bf;
   color: var(--muted);
-  font-size: 0.88rem;
+  font-size: 0.9rem;
+}
+.form-help p {
+  margin-bottom: 0.6rem;
 }
 @media (max-width: 767.98px) {
   .admin-login {
@@ -2283,27 +2336,29 @@ div.span-half {
     grid-template-columns: 1fr;
   }
   .admin-login-panel {
-    flex-direction: row;
-    align-items: center;
-    padding: 1.1rem 1.25rem;
+    grid-template-columns: 1fr auto;
+    padding: 1.1rem 2.25rem 1.1rem 1.25rem;
+    background: radial-gradient(circle at 82% 60%, #57407f, transparent 55%), linear-gradient(#1f1c4f, var(--night));
   }
   .admin-login-panel .admin-brand {
-    align-self: center;
+    position: static;
+    justify-self: start;
+    font-size: 1.1rem;
   }
-  .tattva {
-    gap: 5px;
+  .sunrise {
+    width: min(92px, 23vw);
   }
-  .tattva span {
-    width: 5px;
-  }
-  .tattva span:first-child {
-    box-shadow: none;
-  }
-  .deva {
-    display: none;
+  .sunrise img {
+    border-width: 2px;
   }
   .admin-login-form {
     place-items: start center;
+  }
+  .admin-login-form h1 {
+    font-size: 2.1rem;
+  }
+  .form-lead {
+    margin-bottom: 1.5rem;
   }
 }
 
