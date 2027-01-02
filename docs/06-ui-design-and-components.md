@@ -217,8 +217,8 @@ Font Awesome 5.15.4 (`fas`/`fab`), plus FA 6.0.0 on Health and 6.4.0 on Doctor p
 | `EmptyState` | icon, title, text, CTA | my_books | `.empty-state` |
 | `StatCard` | icon, value, label | my_books | `.stat-card` |
 | `PdfViewer` | url, title | read_pdf | `.pdf-viewer-container`, `.pdf-embed` |
-| `PersonalityQuiz` | language, testType | Personality_Test | see § 6.4 |
-| `KundliForm` / `KundliResult` | | Personality_Test | `#kundliForm` |
+| `NatureQuiz`, `NaturePoster`, `QuizResult`, `Recommendations` | test, texts, state | Personality_Test | `.question-card`, `.nature-poster`, `.quiz-result`, `.quiz-courses`; see § 6.4 |
+| `BirthStar` | texts | Personality_Test | `.birth-star`, `.star-wheel` |
 | `ContactInfoCards`, `ContactForm`, `MapEmbed`, `Breadcrumb` | | contact | `.bg-breadcrumb`, `.contact` |
 
 ---
@@ -309,6 +309,14 @@ Behaviour: `createColorParticles()`, `createTypingAnimation()`/`type()`, Interse
 - Result (`आपका परिणाम`): dominant type + description; for Emotions, three `.guna-score` boxes (Sattva green / Rajas orange / Tamas red) with values; **"आपके लिए सुझाव"** (suggestions) list.
 - Karma Situation (`#kundliForm`): Name, Date of birth (DD/MM/YYYY), Time (HH:MM), Place → "कुंडली बनाएँ" → generated analysis HTML.
 - All labels switch language. Quiz data (verified): **21 physical + 21 emotions questions per language**, 3 options each (option → `vata`/`pitta`/`kapha` or `sattva`/`rajas`/`tamas`); per-language blocks: `testDescription`, `kundliLabels`, `images`, `imageTexts`, `physicalQuestions`, `emotionsQuestions`, `descriptions`, `suggestions`.
+
+**New site** ([D-49](14-open-questions-and-decisions.md#3-decisions-log)):
+
+1. **Top of the page:** the client's drawings in three temple niches (Vata, Pitta, Kapha or Sattva, Rajas, Tamas). Only "Karma Situation" keeps the sun and temple.
+2. **Poster:** three cards with drawing, name, essence and properties, and "Start the test" above and below them. The words are text, not part of the picture. Pictures: `public/images/personality/`.
+3. **Questions:** one at a time. A tap on an answer goes on after 0.35 s. With the keyboard the arrow keys choose and Enter goes on. "Next" is off without an answer.
+4. **Result:** drawing and name of the nature, shares in percent, suggestions (of both natures when two are equal), the medical note for the Physical Test, then the courses: a card with "View course" and beside it the lessons that fit. Without a match there is only the link to all courses.
+5. **Karma Situation:** form and, below it, a zodiac wheel with the place of the Moon, Rashi, Nakshatra, Pada and their ruling planets. When the Moon stood close to a border, the page names the neighbour and asks to check the time of birth.
 
 ### 6.5 Book detail (`books_details.php`, CSS 106–115, 172–182, 537–921, JS 1224) (login required; local copy)
 

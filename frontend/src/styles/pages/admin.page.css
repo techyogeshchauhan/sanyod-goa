@@ -510,6 +510,21 @@ h3 {
 .row > .form-check {
   padding-left: calc(var(--bs-gutter-x) * 0.5 + 1.5em);
 }
+/* "Recommended for": one line per test, the boxes of both below each other. */
+.nature-row {
+  display: grid;
+  grid-template-columns: 7rem repeat(3, minmax(4.75rem, 6rem));
+  align-items: center;
+  padding-block: 0.2rem;
+}
+@media (max-width: 480px) {
+  .nature-row {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .nature-row > span {
+    grid-column: 1 / -1;
+  }
+}
 .form-text {
   font-size: 0.84rem;
 }

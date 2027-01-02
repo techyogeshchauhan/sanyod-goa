@@ -8,7 +8,8 @@ import { getSettingsCached } from '../../models/Settings';
 import { activeUser, requireUser, sessionUser } from '../../middleware/auth';
 import { validate } from '../../middleware/validate';
 import type { CourseDetailResponse, CourseVideo as CourseVideoDto, LessonText } from '../../shared/types/catalog';
-import type { HomeCourses } from '../../shared/types/course';
+import { NATURES } from '../../shared/constants';
+import type { HomeCourses, RecommendedCourse } from '../../shared/types/course';
 import { browserCache, cached } from '../../services/cache';
 import { payToForCourse } from '../../services/payTo';
 import { coursePurchaseStatus, hasEntitlement } from '../../services/purchases';
@@ -22,7 +23,7 @@ export const coursesRouter = Router();
 const HOME_LIST_SIZE = 3;
 
 const lessonParams = z.object({ slug: z.string(), id: z.string().regex(/^[a-f0-9]{24}$/i) });
-const listQuery = z.object({ home: z.enum(['1', 'true']).optional() });
+const listQuery = z.object({ home: z.enum(['1', 'true']).optional(), recommended: z.enum(['1', 'true']).optional() });
 
 /** A published course by slug (cached): its id, public summary and the books it is based on. */
 function publishedCourse(slug = '') {
@@ -60,6 +61,35 @@ function publishedVideos(courseId: string) {
   });
 }
 
+/**
+ * Courses and lessons for the personality test, with the results they fit. Everybody gets the same full
+ * list and the browser picks from it: nobody's result is ever sent here (privacy policy).
+ */
+function recommendedCourses() {
+  return cached<RecommendedCourse[]>('courses:recommended', async () => {
+    const suggested = { recommendedFor: { $in: [...NATURES] }, isPublished: true };
+    const lessons = await CourseVideo.find(suggested, 'course kind title i18n.hi.title i18n.en.title isFree durationSec recommendedFor')
+      .sort({ sortOrder: 1, createdAt: 1 })
+      .lean();
+    const courses = await Course.find({ isPublished: true, $or: [suggested, { _id: { $in: lessons.map((l) => l.course) } }] }).sort({ sortOrder: 1, createdAt: -1 });
+    return courses.map((c) => ({
+      course: toCourseSummary(c),
+      recommendedFor: [...(c.recommendedFor ?? [])],
+      lessons: lessons
+        .filter((l) => c._id.equals(l.course))
+        .map((l) => ({
+          id: String(l._id),
+          kind: l.kind ?? 'video',
+          title: l.title,
+          ...i18nOf(l, ['title']),
+          durationSec: l.durationSec ?? null,
+          isFree: l.isFree ?? false,
+          recommendedFor: l.recommendedFor ?? [],
+        })),
+    }));
+  });
+}
+
 coursesRouter.get(
   '/',
   browserCache(),
@@ -75,6 +105,7 @@ coursesRouter.get(
       });
       return res.json({ data });
     }
+    if (req.query.recommended) return res.json({ data: await recommendedCourses() });
     // Catalogue order on live: newest first (8, 7, 6, 5).
     const data = await cached('courses:list', async () => {
       const courses = await Course.find({ isPublished: true }).sort({ sortOrder: 1, createdAt: -1 });

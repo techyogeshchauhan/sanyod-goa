@@ -14,6 +14,7 @@ import {
   KPI_RANGES,
   LESSON_KINDS,
   MESSAGE_STATUSES,
+  NATURES,
   ORDER_STATUSES,
   PASSWORD_MIN_LENGTH,
   PAYMENT_STATUSES,
@@ -56,6 +57,8 @@ const fromJson = (message: string) => (v: unknown, ctx: z.RefinementCtx) => {
   }
 };
 const objectId = z.string().regex(/^[a-f0-9]{24}$/i, 'Invalid id');
+/** Results of the personality test, as a JSON list. A form without the field leaves the saved ones. */
+const natureList = z.preprocess(fromJson('Invalid list'), z.array(z.enum(NATURES)).max(NATURES.length).transform((v) => [...new Set(v)]).optional());
 const idList = (max: number) => z.preprocess(fromJson('Invalid list'), z.array(objectId).max(max).optional());
 
 /**
@@ -232,6 +235,7 @@ export const courseFormSchema = z.object({
   type: z.enum(COURSE_TYPES).optional(),
   bookIds: idList(20),
   topicIds: idList(50),
+  recommendedFor: natureList,
   popularRank: optionalInt(1, 100),
   upiId,
   removeQrImage: bool,
@@ -317,6 +321,7 @@ export const videoFormSchema = z.object({
   youtube: optionalYoutube,
   body: z.string().max(60000).optional().default(''),
   isFree: bool.transform((v) => v ?? false),
+  recommendedFor: natureList,
   /** Empty or null clears the duration. */
   durationMinutes: z.preprocess((v) => v ?? undefined, optionalNumber(0, 1000)),
   isPublished: bool.transform((v) => v ?? true),

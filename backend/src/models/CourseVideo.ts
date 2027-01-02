@@ -1,5 +1,5 @@
 import { Schema, model, type HydratedDocument, type InferSchemaType } from 'mongoose';
-import { LESSON_KINDS } from '../shared/constants';
+import { LESSON_KINDS, NATURES } from '../shared/constants';
 import { i18nField } from './i18n';
 
 /** Lessons of a course: videos (PHP: rows returned by get_videos.php?subject_id=), texts and PDFs. */
@@ -21,6 +21,8 @@ const courseVideoSchema = new Schema(
     /** Private storage key of a PDF lesson. Never served directly. */
     pdf: { type: String, select: false },
     isFree: { type: Boolean, default: false }, // data-free=1
+    /** Results of the personality test that suggest this lesson. Not set = never chosen (seed-recommendations). */
+    recommendedFor: { type: [{ type: String, enum: NATURES }], default: undefined },
     sortOrder: { type: Number, default: 0 },
     durationSec: { type: Number, min: 0 },
     isPublished: { type: Boolean, default: true },

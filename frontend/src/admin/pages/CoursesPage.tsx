@@ -12,6 +12,7 @@ import { Check, Field, fieldErrors, FormActions, FormErrors, FormSection, ImageI
 import { LangTabs, useLangTexts } from '../LangTexts';
 import { RichTextInput } from '../RichTextInput';
 import { KeyFigures } from '../KeyFigures';
+import { NATURE_LABEL, NaturePicker } from '../NaturePicker';
 import { DataTable, ListPanel, SearchBox, StatusFilter, useAdminList, useEditing, type Column } from '../table';
 import { TopicPicker } from '../TopicPicker';
 import { AdminModal, confirmAction, DeleteButton, errorMessage, Loading, money, PageTitle, QueryError, StatusBadge, toast } from '../ui';
@@ -130,6 +131,7 @@ function CourseForm({ course, onClose }: { course: AdminCourse | null; onClose: 
   const upi = useUpiFields(course);
   const [topicIds, setTopicIds] = useState(course?.topicIds ?? []);
   const [bookIds, setBookIds] = useState(course?.bookIds ?? []);
+  const [recommendedFor, setRecommendedFor] = useState(course?.recommendedFor ?? []);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
   const set = (k: keyof typeof v) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) =>
@@ -140,7 +142,7 @@ function CourseForm({ course, onClose }: { course: AdminCourse | null; onClose: 
     setBusy(true);
     setErrors({});
     try {
-      const data = toFormData({ ...v, ...tx.base, i18n: tx.i18n, topicIds, bookIds, ...upi.values }, { image, ...upi.files });
+      const data = toFormData({ ...v, ...tx.base, i18n: tx.i18n, topicIds, bookIds, recommendedFor, ...upi.values }, { image, ...upi.files });
       if (course) await adminApi.form('patch', `/courses/${course.id}`, data);
       else await adminApi.form('post', '/courses', data);
       toast(course ? 'Course saved' : 'Course added');
@@ -208,6 +210,7 @@ function CourseForm({ course, onClose }: { course: AdminCourse | null; onClose: 
         <Field className="col-12" group label="Shown on these Darshan and Health pages" error={errors.topicIds}>
           <TopicPicker value={topicIds} onChange={setTopicIds} />
         </Field>
+        <NaturePicker what="course" value={recommendedFor} onChange={setRecommendedFor} />
         <Field className="col-12" label="URL slug" error={errors.slug}>
           <input className="form-control" value={v.slug} onChange={set('slug')} placeholder="auto from title" />
         </Field>
@@ -259,7 +262,16 @@ export function CourseVideosPage() {
 
   const columns: Column<AdminVideo>[] = [
     { head: '#', kind: 'num', cell: (_v, i) => i + 1 },
-    { head: 'Title', kind: 'lead', cell: (v) => v.title },
+    {
+      head: 'Title',
+      kind: 'lead',
+      cell: (v) => (
+        <>
+          {v.title}
+          {v.recommendedFor.length > 0 && <small>Personality test: {v.recommendedFor.map((n) => NATURE_LABEL[n]).join(', ')}</small>}
+        </>
+      ),
+    },
     {
       head: 'Content',
       cell: (v) => (
@@ -337,6 +349,7 @@ function LessonForm({ courseId, lesson, onClose }: { courseId: string; lesson: A
   const [minutes, setMinutes] = useState(lesson?.durationSec != null ? String(Math.round((lesson.durationSec / 60) * 10) / 10) : '');
   const [isFree, setIsFree] = useState(lesson?.isFree ?? false);
   const [isPublished, setIsPublished] = useState(lesson?.isPublished ?? true);
+  const [recommendedFor, setRecommendedFor] = useState(lesson?.recommendedFor ?? []);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
 
@@ -344,7 +357,7 @@ function LessonForm({ courseId, lesson, onClose }: { courseId: string; lesson: A
     setBusy(true);
     setErrors({});
     // The API keeps only the content of the chosen kind. An empty duration clears it.
-    const data = toFormData({ kind, ...tx.base, i18n: tx.i18n, youtube, isFree, isPublished, durationMinutes: kind === 'video' ? minutes.trim() : '' }, { pdf: kind === 'pdf' ? pdf : null });
+    const data = toFormData({ kind, ...tx.base, i18n: tx.i18n, youtube, isFree, isPublished, recommendedFor, durationMinutes: kind === 'video' ? minutes.trim() : '' }, { pdf: kind === 'pdf' ? pdf : null });
     try {
       if (lesson) await adminApi.form('patch', `/videos/${lesson.id}`, data);
       else await adminApi.form('post', `/courses/${courseId}/videos`, data);
@@ -405,6 +418,7 @@ function LessonForm({ courseId, lesson, onClose }: { courseId: string; lesson: A
             <input type="file" className="form-control" accept="application/pdf" onChange={(e) => setPdf(e.target.files?.[0] ?? null)} />
           </Field>
         )}
+        <NaturePicker what="lesson" value={recommendedFor} onChange={setRecommendedFor} />
         <Check className="col-12" label="Free preview (open for any logged-in visitor)" checked={isFree} onChange={(e) => setIsFree(e.target.checked)} />
         <Check className="col-12" label="Published" checked={isPublished} onChange={(e) => setIsPublished(e.target.checked)} />
       </div>

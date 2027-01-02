@@ -31,6 +31,8 @@ All of these are drafts. Nothing in the first two rows is public until you publi
 | 4 | The translated descriptions of courses, books, programmes and doctors | A reader of both languages | The forms, tabs "हिन्दी" and "English" |
 | 5 | The titles of the videos in Hindi and English. They were written from the titles on YouTube, without watching the videos. The title of Gita verse 20 comes from the verse itself, and verses 1, 3, 5, 6 and 11 were numbered by their order on the channel | You | Admin → Videos |
 | 6 | Terms, privacy policy and refund policy ([D-46](14-open-questions-and-decisions.md#3-decisions-log)) | You, then a lawyer | `/terms`, `/privacy`, `/refunds` |
+| 7 | Personality Test ([D-49](14-open-questions-and-decisions.md#3-decisions-log)): the English words of the two posters; "स्निग्ध" instead of "स्निन्ध" in the Hindi one; and two new sentences for a Physical Test with two equal doshas or three (the old site showed a text about Sattva, Rajas and Tamas there). The one for three calls the balance ideal and advises to keep the present routine | You; the health part a Vaidya | `/personality-test`, and the same with `/en` in front |
+| 8 | The English titles of 45 lessons in "Sampurna Swasthya Vigyan" and "Emotional Command" | A reader of both languages | Admin → Courses & Lessons → Lessons |
 
 ### A3. Content only you can supply
 
@@ -47,13 +49,26 @@ All of these are drafts. Nothing in the first two rows is public until you publi
 | --- | --- |
 | Personal Guidance and Community pages | Are the mentors, members, testimonials and the satsang times real? If they came with a template, they should go. One testimonial promises relief from chronic back pain, which needs proof |
 | Peace Building page | Are the partners and initiatives real? |
-| Personality Test, "Karma Situation" | It is not real astrology: the sign depends only on the month, the nakshatra only on the day, and everybody gets the same reading. Keep it as entertainment and say so, replace it, or remove it |
+| Personality Test, courses after the result ([D-49](14-open-questions-and-decisions.md#3-decisions-log)) | They were chosen from the titles of the lessons; please check the table below. Change them in Admin → Courses & Lessons, *Recommended for* |
 | About page | One picture carries the watermark "Vaastu International". Do you have the right to use it? |
 | Dr. Manoranjan Shau | The biography says 15 years of experience, the profile says 10 |
 | Sankhyakarika course | Lessons 35 and 36 show the same video |
 | Videos ([D-48](14-open-questions-and-decisions.md#3-decisions-log)) | 13 videos are hidden: four that may offend (Arab culture, Brahma and Saraswati, varna and caste, "Does God exist?"), four trailers, and five others (a past camp, an appeal for support, a live stream, a clip of 6 seconds, one about Paryavaran Baba). Publish the ones you want. Is Maharaj Ji the one who speaks in all the others? |
 | Delivery of printed books | The book page says "3-5 business days delivery", the page after the order "ships 3-5 business days after approval", the email and the terms 4–7 days in all. Which one is right? |
 | Deleting data | Are the periods right: consultation requests 3 years, messages 1 year, payments up to 8 years? Somebody has to open Admin → Personal data about once a month and press *Delete old records*: nothing is deleted by itself ([D-47](14-open-questions-and-decisions.md#3-decisions-log)) |
+
+**Courses after the Personality Test.** The numbers are those of the lessons.
+
+| Result | Course | Lessons shown with it |
+| --- | --- | --- |
+| Vata | Sampurna Swasthya Vigyan | 3 Ayurveda: Vata, 24 Joint pain, 25 Digestive problems |
+| Pitta | Sampurna Swasthya Vigyan | 4 Ayurveda: Pitta, 25 Digestive problems, 27 Skin diseases |
+| Kapha | Sampurna Swasthya Vigyan | 5 Ayurveda: Kapha, 26 Cough problems |
+| Sattva | Emotional Command; Sankhyakarika (without lessons) | 13 Turning the mind inward, 15 Breadth of intellect, 16 Purity of Chitta |
+| Rajas | Emotional Command | 2 Desire and anger, 7 Ego, 8 Greed and need, 12 Steadiness of mind |
+| Tamas | Emotional Command | 1 Patience, 3 Freedom from attachment, 5 Fear, 6 Freedom from addiction |
+
+Two equal natures show the lessons of both; a balanced result shows the courses without lessons. The audio book "Dhairya" is left out while it has no lessons and can't be bought.
 
 ---
 
@@ -77,15 +92,16 @@ Do steps 1–9 on a staging address with a **copy** of the database, then again 
 2. Get the code: `npm ci` in `backend/` and `frontend/`. Do not leave out the development packages (`--omit=dev`, or `NODE_ENV=production` in the shell): the build and the scripts below need them.
 3. Write `backend/.env` ([12 § 11](12-migration-plan.md#11-deployment)). Use a new `SESSION_SECRET`. Check twice that `MONGODB_URI` names the right database.
 4. `npm run build` in `frontend/`, then in `backend/`. To start with English as the main language, set `VITE_DEFAULT_LANG=en` for the frontend build.
-5. In `backend/`, in this order. All three can be run again without harm:
+5. In `backend/`, in this order. All four can be run again without harm:
 
    | Command | Does |
    | --- | --- |
    | `npm run db:init` | New collections and indexes. **Needed at every update**: free bookings fail without the new index |
    | `npm run seed:topics` | Adds the Darshan and Health topics as drafts |
    | `npm run seed:translations` | Adds the missing language to the courses, books, programmes and doctors of the old site. Visible at once |
+   | `npm run seed:recommendations` | First choice of the courses after the Personality Test, and English lesson titles. Visible at once |
 
-   `npm run seed` is only for an empty database. Moving the data of the old site: [backend/README](../backend/README.md#migrating-the-live-data), before the last two commands.
+   `npm run seed` is only for an empty database. Moving the data of the old site: [backend/README](../backend/README.md#migrating-the-live-data), before the last three commands.
 6. For the videos, put `YOUTUBE_API_KEY` into `backend/.env`: [Google Cloud Console](https://console.cloud.google.com) → enable "YouTube Data API v3" → Credentials → API key, restricted to that API. Without it the page `/videos` stays empty.
 7. `npm start` in `backend/`. The log must say "YouTube channel read", and must not say "The website is not built" or "The mail server cannot be used".
 8. `npm run create-admin -- --username <name> --password <password> --role superadmin`, if there is no super admin yet.
@@ -100,6 +116,7 @@ Do steps 1–9 on a staging address with a **copy** of the database, then again 
 - [ ] Book a free programme: confirmed at once, and the joining link is visible only to the guest.
 - [ ] Log in as an ordinary admin: the UPI fields cannot be changed.
 - [ ] Play a talk and a Short on the home page, on an Android phone and an iPhone too: start, next, full screen, swipe, Back.
+- [ ] Take the Physical and the Emotional Test to the end, in both languages: the result names the nature, and courses with working links stand below it.
 - [ ] Open a book PDF, a video, the map on the contact page and the Personality Test. The browser console shows no "Content Security Policy" errors.
 - [ ] Open the site in two browsers: the visitor counter goes up by two, and not again on reload.
 - [ ] Old addresses such as `/books.php` and `/course_details.php?subject_id=7` lead to the new pages.

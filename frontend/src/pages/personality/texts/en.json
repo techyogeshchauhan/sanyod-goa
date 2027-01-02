@@ -1,0 +1,781 @@
+{
+  "physical": {
+    "name": "Physical Nature Test",
+    "lead": "Answer the following questions to know your nature (Vata, Pitta, Kapha)",
+    "poster": {
+      "title": "Tridosha: Vata, Pitta, Kapha",
+      "subtitle": "The three foundations of body, mind and nature",
+      "motto": "Balance of the three doshas is the foundation of health, happiness and a long life."
+    },
+    "results": {
+      "vata": "Vata-Dominant",
+      "pitta": "Pitta-Dominant",
+      "kapha": "Kapha-Dominant",
+      "vata-pitta": "Vata-Pitta Dominant",
+      "vata-kapha": "Vata-Kapha Dominant",
+      "pitta-kapha": "Pitta-Kapha Dominant",
+      "balanced": "Balanced (Tridosha Balance)"
+    },
+    "mixed": "You have two dominant doshas. You should adopt a lifestyle that balances both doshas.",
+    "balanced": "All three doshas (Vata, Pitta, Kapha) are in a balanced state. This is an ideal condition. Keep to your present routine and diet.",
+    "balancedAdvice": [
+      {
+        "title": "General Suggestions",
+        "items": [
+          "Continue balanced diet",
+          "Do regular exercise",
+          "Stay stress-free"
+        ]
+      }
+    ],
+    "questions": [
+      {
+        "question": "What is the nature of your skin?",
+        "options": [
+          "Dry, rough, and cold",
+          "Warm, oily, and sensitive",
+          "Moist, smooth, and cool"
+        ]
+      },
+      {
+        "question": "What is the nature of your hair?",
+        "options": [
+          "Dry, thin, and brittle",
+          "Soft, thin, prone to premature graying or hair loss",
+          "Thick, oily, and lustrous"
+        ]
+      },
+      {
+        "question": "What is your body weight like?",
+        "options": [
+          "Thin, difficulty gaining weight",
+          "Medium, weight is easy to maintain",
+          "Heavy, difficulty losing weight"
+        ]
+      },
+      {
+        "question": "What is the nature of your joints?",
+        "options": [
+          "Crackling or making sounds",
+          "Normal, sometimes with heat or swelling",
+          "Strong, smooth, and stable"
+        ]
+      },
+      {
+        "question": "What are your nails like?",
+        "options": [
+          "Brittle, easily breakable",
+          "Soft, pink, and shiny",
+          "Thick, strong, and smooth"
+        ]
+      },
+      {
+        "question": "What is your body heat level like?",
+        "options": [
+          "Cold hands and feet, sensitive to cold",
+          "Hot body, intolerant to heat",
+          "Cool but comfortable, tolerant to heat and cold"
+        ]
+      },
+      {
+        "question": "What is your body shape like?",
+        "options": [
+          "Thin, irregular",
+          "Medium, balanced",
+          "Heavy, rounded"
+        ]
+      },
+      {
+        "question": "What is your appetite like?",
+        "options": [
+          "Irregular, sometimes very hungry, sometimes less",
+          "Strong, regular, and quick to get hungry",
+          "Slow, steady, and low appetite"
+        ]
+      },
+      {
+        "question": "What is your digestion like?",
+        "options": [
+          "Irregular, sometimes constipated or gassy",
+          "Fast, sometimes with burning or acidity",
+          "Slow, feeling of heaviness"
+        ]
+      },
+      {
+        "question": "What are your bowel movements like?",
+        "options": [
+          "Irregular, hard, and dry",
+          "Regular, soft, and sometimes loose",
+          "Regular, smooth, and heavy"
+        ]
+      },
+      {
+        "question": "What taste do you prefer in food?",
+        "options": [
+          "Sweet, sour, salty",
+          "Sweet, bitter, astringent",
+          "Pungent, bitter, astringent"
+        ]
+      },
+      {
+        "question": "What is your temperament like?",
+        "options": [
+          "Enthusiastic, but quickly anxious",
+          "Intense, angry, and ambitious",
+          "Calm, slow, and stable"
+        ]
+      },
+      {
+        "question": "How do you make decisions?",
+        "options": [
+          "Quickly, but sometimes uncertain",
+          "Fast, logical, and definite",
+          "Slowly, thoughtful, and stable"
+        ]
+      },
+      {
+        "question": "What is your memory like?",
+        "options": [
+          "Learn quickly, forget quickly",
+          "Sharp, clear, and analytical",
+          "Slow, but remembers for long time"
+        ]
+      },
+      {
+        "question": "What are your dreams like?",
+        "options": [
+          "Filled with flying, fear, and motion",
+          "Filled with fire, war, and intensity",
+          "Filled with water, peace, and love"
+        ]
+      },
+      {
+        "question": "What is your sleep like?",
+        "options": [
+          "Light, interrupted, and less",
+          "Moderate, but disturbed by heat",
+          "Deep, long, and stable"
+        ]
+      },
+      {
+        "question": "What is your energy level like?",
+        "options": [
+          "Irregular, quick fatigue",
+          "Intense, but quick irritation",
+          "Stable, but slow"
+        ]
+      },
+      {
+        "question": "What is your speaking style like?",
+        "options": [
+          "Fast, irregular, and talkative",
+          "Clear, sharp, and logical",
+          "Slow, calm, and sweet"
+        ]
+      },
+      {
+        "question": "What is your sweat like?",
+        "options": [
+          "Less, irregular",
+          "More, hot, and odorous",
+          "Moderate, cold, and stable"
+        ]
+      },
+      {
+        "question": "How do you react to weather?",
+        "options": [
+          "Don't like cold and wind",
+          "Don't like heat and sun",
+          "Don't like cold and moisture"
+        ]
+      },
+      {
+        "question": "What is your work style like?",
+        "options": [
+          "Creative, but easily distracted",
+          "Systematic, goal-oriented",
+          "Slow, but stable and patient"
+        ]
+      }
+    ]
+  },
+  "emotions": {
+    "name": "Emotional Nature Test",
+    "lead": "Answer the following questions to know your nature (Sattva, Rajas, Tamas)",
+    "poster": {
+      "title": "Sattva, Rajas and Tamas",
+      "subtitle": "How they shape the human mind",
+      "motto": "Let Sattva grow, restrain Rajas and overcome Tamas: this is the path to a happy, healthy and successful life."
+    },
+    "results": {
+      "sattva": "Sattva-Dominant",
+      "rajas": "Rajas-Dominant",
+      "tamas": "Tamas-Dominant",
+      "sattva-rajas": "Sattva-Rajas Dominant",
+      "sattva-tamas": "Sattva-Tamas Dominant",
+      "rajas-tamas": "Rajas-Tamas Dominant",
+      "balanced": "Balanced (Triguna Balance)"
+    },
+    "mixed": "You have two dominant gunas. You should adopt a lifestyle that balances both gunas.",
+    "balanced": "All three gunas (Sattva, Rajas, Tamas) are in balanced state. This is an ideal condition where you maintain balance between peace, energy and stability.",
+    "balancedAdvice": [
+      {
+        "title": "General Suggestions",
+        "items": [
+          "Continue current lifestyle",
+          "Maintain balance",
+          "Continue regular practice"
+        ]
+      }
+    ],
+    "questions": [
+      {
+        "question": "What is your thought process like?",
+        "options": [
+          "Calm, clear, and logical",
+          "Fast, goal-oriented, and ambitious",
+          "Slow, confused, and uncertain"
+        ]
+      },
+      {
+        "question": "What is your approach to decision making?",
+        "options": [
+          "Thoughtful, considers all aspects",
+          "Quick, result-oriented",
+          "Procrastinating, indecisive"
+        ]
+      },
+      {
+        "question": "How do you learn new things?",
+        "options": [
+          "Try to understand deeply",
+          "Learn quickly, focus on results",
+          "Learn slowly, less interest"
+        ]
+      },
+      {
+        "question": "How is your concentration?",
+        "options": [
+          "Focused and stable",
+          "Keeps changing but active",
+          "Scattered, distracted"
+        ]
+      },
+      {
+        "question": "What are your dreams like?",
+        "options": [
+          "Peaceful, spiritual, and inspiring",
+          "Full of activity, conflict, or achievement",
+          "Dark, heavy, or confusing"
+        ]
+      },
+      {
+        "question": "What is your level of mental peace?",
+        "options": [
+          "Mostly calm and content",
+          "Sometimes restless, focused on goals",
+          "Often disturbed or dull"
+        ]
+      },
+      {
+        "question": "How is the flow of your thoughts?",
+        "options": [
+          "Positive, creative, and inspiring",
+          "Energetic, result-focused",
+          "Negative, disorganized"
+        ]
+      },
+      {
+        "question": "How do you react in stressful situations?",
+        "options": [
+          "Stay calm, look for solutions",
+          "Impatient, want to act immediately",
+          "Feel hopeless or indifferent"
+        ]
+      },
+      {
+        "question": "What is your behavior when angry?",
+        "options": [
+          "Stay calm, try to forgive",
+          "Get angry quickly but calm down quickly",
+          "Hold anger or indifference for long"
+        ]
+      },
+      {
+        "question": "What are your feelings towards others?",
+        "options": [
+          "Full of compassion and empathy",
+          "Competitive but cooperative",
+          "Indifferent or selfish"
+        ]
+      },
+      {
+        "question": "What is your mood temperament like?",
+        "options": [
+          "Stable, positive",
+          "Fluctuating, energetic",
+          "Dull, depressed"
+        ]
+      },
+      {
+        "question": "What is your routine like?",
+        "options": [
+          "Regular, balanced, and disciplined",
+          "Busy, goal-focused",
+          "Irregular, lazy"
+        ]
+      },
+      {
+        "question": "What is your approach to food?",
+        "options": [
+          "Balanced, prefer nutritious food",
+          "Delicious, prefer intense flavors",
+          "Craving for heavy, unhealthy food"
+        ]
+      },
+      {
+        "question": "What are your sleep habits like?",
+        "options": [
+          "Regular, peaceful, and adequate",
+          "Less, interrupted due to work",
+          "More, lethargic"
+        ]
+      },
+      {
+        "question": "What is your work speed like?",
+        "options": [
+          "Steady, thoughtful",
+          "Fast, result-focused",
+          "Slow, reluctant"
+        ]
+      },
+      {
+        "question": "What is your energy level like?",
+        "options": [
+          "Balanced, stable",
+          "High, but fluctuating",
+          "Low, sluggish"
+        ]
+      },
+      {
+        "question": "What are your hobbies?",
+        "options": [
+          "Creative, spiritual, or knowledge-enhancing",
+          "Active, exciting, or competitive",
+          "Passive, spending time on TV/mobile"
+        ]
+      },
+      {
+        "question": "What is your behavior with others?",
+        "options": [
+          "Sympathetic, helpful",
+          "Leadership, influential",
+          "Indifferent, isolated"
+        ]
+      },
+      {
+        "question": "What is your communication style?",
+        "options": [
+          "Calm, clear, and inspiring",
+          "Fast, enthusiastic, and logical",
+          "Slow, unclear, or silent"
+        ]
+      },
+      {
+        "question": "What are your goals?",
+        "options": [
+          "Spiritual growth, welfare of others",
+          "Personal success, achievements",
+          "Material pleasures, comfort"
+        ]
+      },
+      {
+        "question": "How do you handle conflict?",
+        "options": [
+          "With peace and agreement",
+          "With activity and seeking solutions",
+          "With procrastination or indifference"
+        ]
+      }
+    ]
+  },
+  "natures": {
+    "vata": {
+      "name": "Vata",
+      "title": "Vata",
+      "essence": "Air element",
+      "rows": [
+        {
+          "title": "Main qualities",
+          "items": [
+            "Light, dry, cold, mobile"
+          ]
+        },
+        {
+          "title": "Physical signs",
+          "items": [
+            "Slim body, irregular digestion, dry skin, constipation"
+          ]
+        },
+        {
+          "title": "Mental tendency",
+          "items": [
+            "Restless mind, quick to worry, rich imagination"
+          ]
+        },
+        {
+          "title": "Ways to balance it",
+          "items": [
+            "Warm, oily, nourishing food, a regular routine, meditation"
+          ]
+        }
+      ],
+      "description": "Your nature is Vata-dominant. Vata dosha makes you creative, enthusiastic and active, but can sometimes make you anxious and unstable.",
+      "advice": [
+        {
+          "title": "Diet Suggestions",
+          "items": [
+            "Warm, nutritious and moist food, regular meal times, consumption of milk, ghee, nuts",
+            "Warm water and herbal tea",
+            "Cooked fruits and vegetables"
+          ]
+        },
+        {
+          "title": "Lifestyle Suggestions",
+          "items": [
+            "Maintain regular routine, stay in calm and warm environment, light exercise and yoga",
+            "Oil massage with warm oil",
+            "Regular sleep schedule"
+          ]
+        },
+        {
+          "title": "Activity Suggestions",
+          "items": [
+            "Meditation, pranayama, listening to calm music, regular sleep",
+            "Yoga: Balasana, Shavasana",
+            "Pranayama: Nadi Shodhana"
+          ]
+        }
+      ]
+    },
+    "pitta": {
+      "name": "Pitta",
+      "title": "Pitta",
+      "essence": "Fire element",
+      "rows": [
+        {
+          "title": "Main qualities",
+          "items": [
+            "Hot, sharp, liquid, sour"
+          ]
+        },
+        {
+          "title": "Physical signs",
+          "items": [
+            "Feeling hot, sweating, strong digestion, redness of the skin"
+          ]
+        },
+        {
+          "title": "Mental tendency",
+          "items": [
+            "Sharp intellect, anger, ambition"
+          ]
+        },
+        {
+          "title": "Ways to balance it",
+          "items": [
+            "Cooling food, self-restraint, peace, control of anger"
+          ]
+        }
+      ],
+      "description": "Your nature is Pitta-dominant. Pitta dosha makes you intelligent, leader-like and organized, but can sometimes make you angry and critical.",
+      "advice": [
+        {
+          "title": "Diet Suggestions",
+          "items": [
+            "Cool and fresh food, avoid spicy food, sweet fruits and vegetables",
+            "Sweet and juicy fruits",
+            "Green leafy vegetables"
+          ]
+        },
+        {
+          "title": "Lifestyle Suggestions",
+          "items": [
+            "Spend time in cool environment, stress management techniques, regular relaxation",
+            "Bathing with cool water",
+            "Evening walk in nature"
+          ]
+        },
+        {
+          "title": "Activity Suggestions",
+          "items": [
+            "Swimming, moon salutations, cooling pranayama, time in nature",
+            "Yoga: Chandra Bhedi, Sheetali",
+            "Pranayama: Sheetkari"
+          ]
+        }
+      ]
+    },
+    "kapha": {
+      "name": "Kapha",
+      "title": "Kapha",
+      "essence": "Water and earth elements",
+      "rows": [
+        {
+          "title": "Main qualities",
+          "items": [
+            "Heavy, cool, oily, stable"
+          ]
+        },
+        {
+          "title": "Physical signs",
+          "items": [
+            "Heavy body, much sleep, slow digestion"
+          ]
+        },
+        {
+          "title": "Mental tendency",
+          "items": [
+            "Calm, patient, loving"
+          ]
+        },
+        {
+          "title": "Ways to balance it",
+          "items": [
+            "Light, warm, spicy food, exercise, giving up laziness"
+          ]
+        }
+      ],
+      "description": "Your nature is Kapha-dominant. Kapha dosha makes you calm, stable and caring, but can sometimes make you lazy and resistant to change.",
+      "advice": [
+        {
+          "title": "Diet Suggestions",
+          "items": [
+            "Light and warm food, avoid fatty food, spicy and dry food",
+            "Light and dry food",
+            "Food with warm spices"
+          ]
+        },
+        {
+          "title": "Lifestyle Suggestions",
+          "items": [
+            "Regular and vigorous exercise, active lifestyle, variety and new activities",
+            "Wake up early in morning",
+            "Stay active and dynamic"
+          ]
+        },
+        {
+          "title": "Activity Suggestions",
+          "items": [
+            "Running, sun salutations, aerobics, dancing",
+            "Yoga: Surya Namaskar, Kapalbhati",
+            "Pranayama: Bhastrika"
+          ]
+        }
+      ]
+    },
+    "sattva": {
+      "name": "Sattva",
+      "title": "Sattva Guna",
+      "essence": "Purity, light, balance",
+      "rows": [
+        {
+          "title": "Mental nature",
+          "items": [
+            "Calm, cheerful and balanced mind",
+            "Truth, compassion and love",
+            "Discernment and patience",
+            "High thoughts and inspiration"
+          ]
+        },
+        {
+          "title": "Typical conduct",
+          "items": [
+            "Service, spiritual practice, the search for knowledge"
+          ]
+        }
+      ],
+      "description": "Your nature is Sattva-dominant. Sattva guna makes you calm, content and oriented towards knowledge.",
+      "advice": [
+        {
+          "title": "Diet Suggestions",
+          "items": [
+            "Sattvic food (fresh fruits, vegetables, whole grains), pure and natural food",
+            "Fresh and natural food",
+            "Vegetarian diet"
+          ]
+        },
+        {
+          "title": "Lifestyle Suggestions",
+          "items": [
+            "Regular meditation, yoga, time in nature, time with positive people",
+            "Positive thinking",
+            "Self-reflection and self-knowledge"
+          ]
+        },
+        {
+          "title": "Activity Suggestions",
+          "items": [
+            "Reading knowledge books, service work, spiritual practices, prayer",
+            "Meditation and prayer",
+            "Knowledge-enhancing programs"
+          ]
+        }
+      ]
+    },
+    "rajas": {
+      "name": "Rajas",
+      "title": "Rajo Guna",
+      "essence": "Action, energy, desire",
+      "rows": [
+        {
+          "title": "Mental nature",
+          "items": [
+            "Restless, active and ambitious",
+            "Many desires, discontent",
+            "Competition and ego",
+            "Constant longing for pleasure"
+          ]
+        },
+        {
+          "title": "Typical conduct",
+          "items": [
+            "Work, success, standing in family and society"
+          ]
+        }
+      ],
+      "description": "Your nature is Rajas-dominant. Rajas guna makes you energetic, ambitious and active, but can sometimes make you restless.",
+      "advice": [
+        {
+          "title": "Diet Suggestions",
+          "items": [
+            "Balanced diet, avoid spicy food, regular meal times",
+            "Balanced and nutritious food",
+            "Regular meal times"
+          ]
+        },
+        {
+          "title": "Lifestyle Suggestions",
+          "items": [
+            "Regular exercise, time management, rest and sleep, stress management",
+            "Time management",
+            "Rest and sleep"
+          ]
+        },
+        {
+          "title": "Activity Suggestions",
+          "items": [
+            "Sports, creative work, social activities, creative hobbies, social service",
+            "Creative hobbies",
+            "Social service"
+          ]
+        }
+      ]
+    },
+    "tamas": {
+      "name": "Tamas",
+      "title": "Tamo Guna",
+      "essence": "Ignorance, inertia, laziness",
+      "rows": [
+        {
+          "title": "Mental nature",
+          "items": [
+            "Laziness, sadness and delusion",
+            "Ignorance and confusion",
+            "Despair, anger and violence",
+            "Running away from duty"
+          ]
+        },
+        {
+          "title": "Typical conduct",
+          "items": [
+            "Too much sleep, intoxicants, addictive habits"
+          ]
+        }
+      ],
+      "description": "Your nature is Tamas-dominant. Tamas guna can create laziness, inactivity and confusion.",
+      "advice": [
+        {
+          "title": "Diet Suggestions",
+          "items": [
+            "Light food, avoid processed food, fresh and light food",
+            "Fresh and light food",
+            "Avoid processed food"
+          ]
+        },
+        {
+          "title": "Lifestyle Suggestions",
+          "items": [
+            "Regular routine, exercise, positive environment, time with inspiring people",
+            "Regular routine",
+            "Positive environment"
+          ]
+        },
+        {
+          "title": "Activity Suggestions",
+          "items": [
+            "Walking, music, time with inspiring people, regular exercise, volunteering",
+            "Regular exercise",
+            "Time with inspiring people"
+          ]
+        }
+      ]
+    }
+  },
+  "stars": {
+    "rashis": [
+      "Mesha (Aries)",
+      "Vrishabha (Taurus)",
+      "Mithuna (Gemini)",
+      "Karka (Cancer)",
+      "Simha (Leo)",
+      "Kanya (Virgo)",
+      "Tula (Libra)",
+      "Vrishchika (Scorpio)",
+      "Dhanu (Sagittarius)",
+      "Makara (Capricorn)",
+      "Kumbha (Aquarius)",
+      "Meena (Pisces)"
+    ],
+    "nakshatras": [
+      "Ashwini",
+      "Bharani",
+      "Krittika",
+      "Rohini",
+      "Mrigashira",
+      "Ardra",
+      "Punarvasu",
+      "Pushya",
+      "Ashlesha",
+      "Magha",
+      "Purva Phalguni",
+      "Uttara Phalguni",
+      "Hasta",
+      "Chitra",
+      "Swati",
+      "Vishakha",
+      "Anuradha",
+      "Jyeshtha",
+      "Mula",
+      "Purva Ashadha",
+      "Uttara Ashadha",
+      "Shravana",
+      "Dhanishta",
+      "Shatabhisha",
+      "Purva Bhadrapada",
+      "Uttara Bhadrapada",
+      "Revati"
+    ],
+    "lords": {
+      "sun": "Sun",
+      "moon": "Moon",
+      "mars": "Mars",
+      "mercury": "Mercury",
+      "jupiter": "Jupiter",
+      "venus": "Venus",
+      "saturn": "Saturn",
+      "rahu": "Rahu",
+      "ketu": "Ketu"
+    }
+  }
+}

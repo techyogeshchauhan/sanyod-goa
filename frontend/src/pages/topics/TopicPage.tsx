@@ -1,21 +1,20 @@
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { Link, useParams } from 'react-router-dom';
-import type { TopicLesson, TopicSection } from '@shared/types/content';
+import type { TopicSection } from '@shared/types/content';
 import { ApiError } from '@/api/client';
 import { topicsApi } from '@/api/topics';
 import { PageError } from '@/components/common/PageState';
 import { RichText } from '@/components/common/RichText';
 import { Seo } from '@/components/common/Seo';
 import { CourseCard } from '@/components/courses/CourseCard';
-import { LESSON_ICON } from '@/components/courses/LessonList';
+import { LessonLink } from '@/components/courses/LessonList';
 import { DoctorGrid } from '@/components/health/DoctorCard';
 import { MedicalNote } from '@/components/health/MedicalNote';
 import { EventGrid } from '@/components/programs/EventCard';
 import { ArticleGrid, TopicGrid } from '@/components/topics/cards';
 import { EmptyState, FitImage, PageHero, Section, Spinner } from '@/components/ui';
 import NotFoundPage from '@/pages/NotFoundPage';
-import { duration } from '@/utils/format';
 import { topicPath } from '@/utils/topics';
 
 /** One Darshan or Health topic: its text, sub-topics, teachings, and the programmes, courses and doctors for it. */
@@ -83,7 +82,7 @@ export default function TopicPage({ section }: { section: TopicSection }) {
         <Section title={t('lessonsTitle')} lead={t('lessonsLead')}>
           <div className="card-flat container-narrow">
             {lessons.map((l) => (
-              <LessonRow key={l.id} lesson={l} />
+              <LessonLink key={l.id} lesson={l} />
             ))}
           </div>
         </Section>
@@ -125,23 +124,5 @@ export default function TopicPage({ section }: { section: TopicSection }) {
         </div>
       )}
     </>
-  );
-}
-
-function LessonRow({ lesson }: { lesson: TopicLesson }) {
-  const { t } = useTranslation('topics');
-  return (
-    <Link to={`/courses/${lesson.course.slug}`} className="video-row">
-      <span className="num">
-        <i className={LESSON_ICON[lesson.kind]}></i>
-      </span>
-      <span className="title">
-        {lesson.title}
-        <span className="d-block small text-muted fw-normal">{lesson.course.title}</span>
-      </span>
-      <span className="small text-muted d-none d-sm-inline">{duration(lesson.durationSec)}</span>
-      {lesson.isFree && <span className="chip sage">{t('free')}</span>}
-      <i className="fas fa-arrow-right text-muted" aria-label={t('openCourse')}></i>
-    </Link>
   );
 }

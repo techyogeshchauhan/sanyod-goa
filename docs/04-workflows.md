@@ -289,7 +289,7 @@ Sample events in the local copy (may differ from live): 3-Day Meditation Retreat
 
 | Feature | Behaviour | Rebuild |
 | --- | --- | --- |
-| Personality Test | Quiz data (Hindi + English) embedded in the page. Physical → highest of Vata/Pitta/Kapha + suggestions; Emotions → Sattva/Rajas/Tamas scores + suggestions; Karma Situation → zodiac from the DOB month + text | Port as-is to TSX (data in a typed JSON/TS module). Saving results is optional. |
+| Personality Test | Quiz data (Hindi + English) embedded in the page. Physical → highest of Vata/Pitta/Kapha + suggestions; Emotions → Sattva/Rajas/Tamas scores + suggestions; Karma Situation → zodiac from the DOB month + text | Built with the same questions and points. The result leads to matching courses, and "Karma Situation" shows the real Rashi and Nakshatra ([D-49](14-open-questions-and-decisions.md#3-decisions-log)). Results are not saved |
 | Library search | Spinner, then `alert("Searching for: …")` | Keep the look; real search optional (P3) |
 | Personal guidance request | Modal "Book Your Free Consultation" (Your Name, Email Address, Select Preferred Mentor: Swami Devanand (Vedanta & Meditation) / Dr. Priya Sharma (Yoga & Ayurveda) / Acharya Rajan (Scripture & Rituals) / Any Available Mentor, "Briefly describe your spiritual goals...") → alert "Thank you! We will contact you within 24 hours to schedule your free consultation." **✅ Verified: no element on the live page opens this modal** (dead code) | Wire the CTA/plan buttons to the modal (owner decision), then **save to DB + notify admin** (P2) |
 | Contact form | No handler | **Save to DB + email admin** (P2) |

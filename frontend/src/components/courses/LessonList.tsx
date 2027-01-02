@@ -1,5 +1,7 @@
 import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router-dom';
 import type { CourseVideo } from '@shared/types/catalog';
+import type { TopicLesson } from '@shared/types/content';
 import type { LessonKind } from '@shared/types/course';
 import { duration } from '@/utils/format';
 
@@ -36,5 +38,24 @@ export function LessonRow({ lesson: l, current = false, onOpen }: { lesson: Cour
         </span>
       )}
     </div>
+  );
+}
+
+/** A lesson mentioned on another page: its title, and a link to the course it belongs to. */
+export function LessonLink({ lesson, showCourse = true }: { lesson: TopicLesson; showCourse?: boolean }) {
+  const { t } = useTranslation('topics');
+  return (
+    <Link to={`/courses/${lesson.course.slug}`} className="video-row">
+      <span className="num">
+        <i className={LESSON_ICON[lesson.kind]}></i>
+      </span>
+      <span className="title">
+        {lesson.title}
+        {showCourse && <span className="d-block small text-muted fw-normal">{lesson.course.title}</span>}
+      </span>
+      <span className="small text-muted d-none d-sm-inline">{duration(lesson.durationSec)}</span>
+      {lesson.isFree && <span className="chip sage">{t('free')}</span>}
+      <i className="fas fa-arrow-right text-muted" aria-label={t('openCourse')}></i>
+    </Link>
   );
 }

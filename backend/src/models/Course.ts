@@ -1,5 +1,5 @@
 import { Schema, model, type HydratedDocument, type InferSchemaType } from 'mongoose';
-import { COURSE_TYPES } from '../shared/constants';
+import { COURSE_TYPES, NATURES } from '../shared/constants';
 import type { CourseSummary } from '../shared/types/course';
 import { originalPrice } from '../shared/utils/text';
 import { publicUrl } from '../services/storage';
@@ -28,6 +28,8 @@ const courseSchema = new Schema(
     books: { type: [{ type: Schema.Types.ObjectId, ref: 'Book' }], default: [] },
     /** Darshan and Health topics whose pages show this course. */
     topics: { type: [{ type: Schema.Types.ObjectId, ref: 'Topic' }], default: [], index: true },
+    /** Results of the personality test that suggest this course. Not set = never chosen (seed-recommendations). */
+    recommendedFor: { type: [{ type: String, enum: NATURES }], default: undefined },
     /** Denormalised count of published lessons of every kind (the name dates from when all were videos). */
     videoCount: { type: Number, default: 0, min: 0 },
     /** Position in the home page "Most Popular" list (1 = first); null = not listed. */

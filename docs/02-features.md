@@ -160,6 +160,14 @@ Confidence marks: ✅ Live · 📄 Code · 🔎 Inferred · ❓ Unknown (see [RE
 | Progress bar, question counter, Previous/Next, "परिणाम देखें" (see result), result card with suggestions | ✅ |
 | Everything runs in the browser; nothing is stored | ✅ |
 
+**In the new site** ([D-49](14-open-questions-and-decisions.md#3-decisions-log)): the same 42 questions, answers, points and suggestions. New are:
+
+- The client's posters explain Vata, Pitta, Kapha and Sattva, Rajas, Tamas before the questions, in Hindi and in English.
+- Courses and lessons that fit the result, with links. Which ones is chosen in the admin panel (*Recommended for* in the form of a course and of a lesson).
+- Two equal natures get the name and the suggestions of both. Questions can't be skipped, answers stay when looking at another test, and "Start again" clears them.
+- "Karma Situation" calculates the real Rashi and Nakshatra from date, time and time zone of birth. The old reading, which was the same for everybody, is gone, and so are the fields for name and place.
+- Each test has its own address: `/personality-test`, `?test=emotions`, `?test=karma`.
+
 ### F12–F13 · Content pages
 
 | Page | Sections (live) |

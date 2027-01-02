@@ -15,7 +15,7 @@ import type {
   PreferredTime,
 } from './catalog';
 import type { ArticleKind, TopicKind, TopicSection } from './content';
-import type { CourseType, LessonKind } from './course';
+import type { CourseType, LessonKind, Nature } from './course';
 import type { Translated } from '../utils/i18n';
 
 export type KpiRange = (typeof KPI_RANGES)[number];
@@ -269,6 +269,7 @@ export interface AdminCourse extends Translated {
   type: CourseType;
   bookIds: string[];
   topicIds: string[];
+  recommendedFor: Nature[];
   popularRank: number | null;
   upiId: string;
   qrImage: string | null;
@@ -289,6 +290,7 @@ export interface AdminVideo extends Translated {
   body: string;
   hasPdf: boolean;
   isFree: boolean;
+  recommendedFor: Nature[];
   durationSec: number | null;
   isPublished: boolean;
   sortOrder: number;

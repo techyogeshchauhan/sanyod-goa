@@ -1,0 +1,58 @@
+{
+  "courses": {
+    "sampurna-swasthya-vigyan": ["vata", "pitta", "kapha"],
+    "emotional-command": ["sattva", "rajas", "tamas"],
+    "sankhyakarika": ["sattva"]
+  },
+  "lessons": {
+    "sampurna-swasthya-vigyan": [
+      { "lesson": 1, "en": "Health" },
+      { "lesson": 2, "en": "Health and medicine" },
+      { "lesson": 3, "en": "Basic principles of Ayurveda: Vata", "recommendedFor": ["vata"] },
+      { "lesson": 4, "en": "Basic principles of Ayurveda: Pitta", "recommendedFor": ["pitta"] },
+      { "lesson": 5, "en": "Basic principles of Ayurveda: Kapha", "recommendedFor": ["kapha"] },
+      { "lesson": 6, "en": "Basic principles of Ayurveda: Dhatu (body tissues)" },
+      { "lesson": 7, "en": "Basic principles of Ayurveda: Mala (waste products)" },
+      { "lesson": 8, "en": "The 20 qualities of substances" },
+      { "lesson": 9, "en": "Incompatible foods" },
+      { "lesson": 10, "en": "Basic principles of homeopathy" },
+      { "lesson": 11, "en": "How homeopathic medicines are made" },
+      { "lesson": 12, "en": "Homeopathy: the theory of chronic diseases" },
+      { "lesson": 13, "en": "Homeopathy: benefits and limits" },
+      { "lesson": 14, "en": "Basic principles of allopathy (modern medicine)" },
+      { "lesson": 15, "en": "Differences between Ayurveda, homeopathy and allopathy" },
+      { "lesson": 16, "en": "Allopathy: vitamins" },
+      { "lesson": 17, "en": "Allopathy: carbohydrates" },
+      { "lesson": 18, "en": "Allopathy: acids" },
+      { "lesson": 19, "en": "Allopathy: minerals" },
+      { "lesson": 20, "en": "Allopathy: proteins" },
+      { "lesson": 21, "en": "Allopathy: hormones" },
+      { "lesson": 22, "en": "Fever" },
+      { "lesson": 23, "en": "Diabetes" },
+      { "lesson": 24, "en": "Joint pain", "recommendedFor": ["vata"] },
+      { "lesson": 25, "en": "Digestive problems", "recommendedFor": ["vata", "pitta"] },
+      { "lesson": 26, "en": "Cough problems", "recommendedFor": ["kapha"] },
+      { "lesson": 27, "en": "Skin diseases", "recommendedFor": ["pitta"] },
+      { "lesson": 28, "en": "Mental health issues" },
+      { "lesson": 29, "en": "Emotional problems" }
+    ],
+    "emotional-command": [
+      { "lesson": 1, "en": "Patience", "recommendedFor": ["tamas"] },
+      { "lesson": 2, "en": "Control of desire and anger", "recommendedFor": ["rajas"] },
+      { "lesson": 3, "en": "Freedom from attachment", "recommendedFor": ["tamas"] },
+      { "lesson": 4, "en": "What envy is based on" },
+      { "lesson": 5, "en": "Fear", "recommendedFor": ["tamas"] },
+      { "lesson": 6, "en": "Freedom from addiction", "recommendedFor": ["tamas"] },
+      { "lesson": 7, "en": "Ego", "recommendedFor": ["rajas"] },
+      { "lesson": 8, "en": "The difference between greed and need", "recommendedFor": ["rajas"] },
+      { "lesson": 9, "en": "The steps on the path of spiritual practice" },
+      { "lesson": 10, "en": "Health of the body" },
+      { "lesson": 11, "en": "Balance of prana energy" },
+      { "lesson": 12, "en": "Steadiness of mind", "recommendedFor": ["rajas"] },
+      { "lesson": 13, "en": "Turning the mind inward", "recommendedFor": ["sattva"] },
+      { "lesson": 14, "en": "Emptiness of the ego" },
+      { "lesson": 15, "en": "Breadth of the intellect", "recommendedFor": ["sattva"] },
+      { "lesson": 16, "en": "Purity of Chitta", "recommendedFor": ["sattva"] }
+    ]
+  }
+}

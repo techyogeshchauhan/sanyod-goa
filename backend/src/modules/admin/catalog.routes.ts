@@ -208,6 +208,7 @@ function toAdminCourse(c: CourseDoc, students: number): AdminCourse {
     type: c.type ?? 'video',
     bookIds: c.books.map(String),
     topicIds: (c.topics ?? []).map(String),
+    recommendedFor: [...(c.recommendedFor ?? [])],
     popularRank: c.popularRank ?? null,
     upiId: c.upiId ?? '',
     qrImage: publicUrl(c.qrImage),
@@ -274,6 +275,7 @@ function courseFields(input: CourseFormInput) {
     type: input.type,
     books: input.bookIds,
     topics: input.topicIds,
+    recommendedFor: input.recommendedFor,
     popularRank: input.popularRank,
     isPublished: input.isPublished,
     sortOrder: input.sortOrder ?? 0,
@@ -366,6 +368,7 @@ function toAdminVideo(v: CourseVideoDoc): AdminVideo {
     youtubeId: v.youtubeId ?? '',
     hasPdf: Boolean(v.pdf),
     isFree: v.isFree ?? false,
+    recommendedFor: [...(v.recommendedFor ?? [])],
     durationSec: v.durationSec ?? null,
     isPublished: v.isPublished ?? true,
     sortOrder: v.sortOrder ?? 0,
@@ -397,6 +400,8 @@ function lessonFields(input: VideoInput) {
     body: isText ? input.body : '',
     isFree: input.isFree,
     isPublished: input.isPublished,
+    // A request without the field keeps the saved choice.
+    ...(input.recommendedFor ? { recommendedFor: input.recommendedFor } : {}),
     // An empty duration clears it.
     durationSec: input.durationMinutes != null ? Math.round(input.durationMinutes * 60) : undefined,
   };

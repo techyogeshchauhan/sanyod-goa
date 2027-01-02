@@ -82,7 +82,7 @@ Server rules:
 
 | Method | Path | Auth | Response | Notes |
 | --- | --- | --- | --- | --- |
-| GET | `/courses` | Public | `[{ id, legacyId, slug, title, shortDescription, image, price, discountPercent, originalPrice, videoCount, isPurchased?, isNewArrival, isPopular }]` | `?home=1` returns `{ newArrivals, popular }`; `isPurchased` only when logged in |
+| GET | `/courses` | Public | `[{ id, legacyId, slug, title, shortDescription, image, price, discountPercent, originalPrice, videoCount, isPurchased?, isNewArrival, isPopular }]` | `?home=1` returns `{ newArrivals, popular }`; `isPurchased` only when logged in. `?recommended=1` returns `[{ course, recommendedFor, lessons: [{ id, kind, title, durationSec, isFree, recommendedFor }] }]`: every published course that is suggested for a result of the Personality Test, or has such lessons. The browser picks those of the visitor, so the result is never sent ([D-49](14-open-questions-and-decisions.md#3-decisions-log)) |
 | GET | `/courses/:slug` | Public | `{ course (with type), books (with awards), payTo, purchase }` | `purchase` only for a logged-in user |
 | GET | `/courses/:slug/videos` | Public | `[{ id, order, kind, title, isFree, durationSec, canAccess, youtubeId? }]` | All lessons. **`youtubeId` only when `isFree` or the user is entitled** (fixes the leak); texts and PDFs are never in the list |
 | GET | `/courses/:slug/lessons/:id` | User | `{ id, title, body }` | A text lesson, for an entitled user or when it is free; else 403 `NOT_PURCHASED` |
@@ -153,7 +153,7 @@ All three: rate-limited, spam check (honeypot field / Turnstile), admin email no
 | Payments | `GET /admin/payments?status=&itemType=&q=` · `GET /admin/payments/:id` · `GET /admin/payments/:id/screenshot` (stream) · `POST /admin/payments/:id/approve` (creates entitlement / confirms booking / sets order processing, emails the user) · `POST /admin/payments/:id/reject { reason }` |
 | Orders | `GET /admin/orders?status=` · `PATCH /admin/orders/:id { status, trackingNumber?, courier? }` |
 | Books | `GET/POST /admin/books` · `GET/PATCH/DELETE /admin/books/:id` · multipart `cover`, `pdf`; `awards` as a JSON list `[{ name, year, i18n }]` |
-| Courses | `GET/POST /admin/courses` · `GET/PATCH/DELETE /admin/courses/:id` (multipart `image`) |
+| Courses | `GET/POST /admin/courses` · `GET/PATCH/DELETE /admin/courses/:id` (multipart `image`). `recommendedFor[]` here and in lessons: without the field the saved choice stays |
 | Lessons | `kind`, `title` and `youtube`, `body` or a multipart `pdf`: `GET/POST /admin/courses/:id/videos` · `PATCH/DELETE /admin/videos/:id` · `POST /admin/courses/:id/videos/reorder { ids[] }` |
 | Topics | `GET /admin/topics` (all, both sections) · `POST /admin/topics` · `PATCH/DELETE /admin/topics/:id` (multipart `image`) · `GET /admin/lessons` (course lessons that can be linked). A topic with sub-topics or articles can't be deleted (409) |
 | Articles | `GET /admin/articles?topicId=&status=&q=` · `POST /admin/articles` · `PATCH/DELETE /admin/articles/:id` (multipart `image`, `audio`) |

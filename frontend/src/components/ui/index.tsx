@@ -62,6 +62,7 @@ export function PageHero({
   actions,
   center = false,
   compact = false,
+  art = <TempleDawn />,
   children,
 }: {
   eyebrow?: string;
@@ -72,12 +73,14 @@ export function PageHero({
   actions?: ReactNode;
   center?: boolean;
   compact?: boolean;
+  /** Picture beside the text. */
+  art?: ReactNode;
   children?: ReactNode;
 }) {
   const { t } = useTranslation();
   return (
     <section className={`page-hero scenic-hero${center ? ' center' : ''}${compact ? ' compact' : ''}`}>
-      <TempleDawn />
+      {art}
       <div className="container position-relative" style={{ zIndex: 1 }}>
         {crumbs && (
           <nav className="crumbs" aria-label={t('breadcrumb')}>

@@ -64,13 +64,12 @@ frontend/
 │  │  ├─ effects/  TypingText, Particles, RevealOnScroll
 │  │  ├─ books/    BookGalleryCard, PurchaseOptionCard, ShippingAddressForm, OrderSummary
 │  │  ├─ payments/ UpiPayBox (QR code, UPI ID, amount; used by books, courses and programmes)
-│  │  ├─ courses/  CourseCard (with CoursePrice, LessonCount), LessonList (LessonRow), LessonView, PlaylistModal, dialogs
+│  │  ├─ courses/  CourseCard (with CoursePrice, LessonCount), LessonList (LessonRow, LessonLink), LessonView, PlaylistModal, dialogs
 │  │  ├─ health/   DoctorCard, MedicalNote (on every health page)
 │  │  ├─ programs/ EventCard (grid, price, date and place), BookingPanel (form, free or paid; own booking)
 │  │  ├─ videos/   SatsangRing (useRing, ringMotion, ring: the turning ring), ShortsRail, VideoGrid, PlayerDialog + Player,
 │  │  │            ShortsViewer, PlayerControls, useYouTubePlayer, useVideoPlayers (both windows of a page), useNear
-│  │  ├─ auth/     AuthCard, PasswordInput, PasswordStrengthMeter
-│  │  └─ quiz/     PersonalityQuiz, QuizProgress, ResultCard, GunaScores, KundliForm
+│  │  └─ auth/     AuthCard, PasswordInput, PasswordStrengthMeter
 │  ├─ pages/                      # one folder per route: Page.tsx + sections/ + page.css
 │  │  ├─ home/ HomePage.tsx, sections/{Hero,WhySanyod,Typing,Stats,QuickAccess,Courses,WhyStudy,Masterclasses,VideoBanner}.tsx, home.page.css
 │  │  ├─ books/ BooksPage.tsx, BookDetailPage.tsx
@@ -82,7 +81,9 @@ frontend/
 │  │  ├─ videos/ VideosPage.tsx (/videos; /videos/<id> is the same page with that video open)
 │  │  ├─ static/ AboutPage.tsx, ContactPage.tsx, PeaceBuildingPage.tsx, NotFoundPage.tsx
 │  │  ├─ legal/ LegalPage.tsx, texts/{terms,privacy,refunds}.{hi,en}.md (details of the business: config/business.ts)
-│  │  ├─ personality/ PersonalityTestPage.tsx
+│  │  ├─ personality/ lazyPersonalityTest.tsx (loads the page with the texts of its language), PersonalityTestPage.tsx,
+│  │  │            NatureQuiz, NaturePoster, QuizResult, Recommendations, BirthStar; scoring.ts (points, matching courses),
+│  │  │            moon.ts (Rashi and Nakshatra), pictures.ts, texts/{hi,en}.json
 │  │  ├─ auth/ LoginPage.tsx, RegisterPage.tsx, ForgotPasswordPage.tsx, ResetPasswordPage.tsx
 │  │  └─ admin/ LoginPage.tsx, DashboardPage.tsx, payments/, orders/, books/, courses/, doctors/,
 │  │            consultations/, events/, users/, messages/, settings/
@@ -92,7 +93,7 @@ frontend/
 │  │            useScrollPosition, useBootstrapModal, useSwal, useCopyToClipboard
 │  ├─ api/      client.ts (axios), auth.ts, books.ts, courses.ts, payments.ts, library.ts,
 │  │            orders.ts, doctors.ts, consultations.ts, events.ts, forms.ts, settings.ts, admin/*.ts
-│  ├─ data/     personalityQuiz.ts (hi + en), staticContent/*.ts (long Hindi/English texts)
+│  ├─ data/     staticContent/*.ts (long Hindi/English texts)
 │  ├─ utils/    money.ts (paise → "₹1,234.00"), youtube.ts, dates.ts (Asia/Kolkata), cn.ts
 │  └─ types/    ui.ts (frontend-only types)
 └─ tests/

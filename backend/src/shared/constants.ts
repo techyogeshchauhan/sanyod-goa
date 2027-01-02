@@ -30,6 +30,10 @@ export const TOPIC_KINDS = ['topic', 'series', 'teacher'] as const;
 export const ARTICLE_KINDS = ['article', 'video', 'audio'] as const;
 /** video: recorded lessons; book: based on one or more books; content: texts and PDFs to read. */
 export const COURSE_TYPES = ['video', 'book', 'content'] as const;
+/** Results of the personality test: the three doshas of the body and the three gunas of the mind. */
+export const DOSHAS = ['vata', 'pitta', 'kapha'] as const;
+export const GUNAS = ['sattva', 'rajas', 'tamas'] as const;
+export const NATURES = [...DOSHAS, ...GUNAS] as const;
 /** What a course lesson consists of. Any course can mix them. */
 export const LESSON_KINDS = ['video', 'text', 'pdf'] as const;
 /** The YouTube channel of Maharaj Ji (services/youtube). Shorts are upright and at most three minutes long. */

@@ -237,6 +237,7 @@ Indexes: `{ email: 1 }` unique, `{ legacyId: 1 }` unique sparse.
 | `type` | `'video' \| 'book' \| 'content'` | kind of course, for the filter on `/courses`; default `video` |
 | `books` | ObjectId[] → books | books the course is based on, in display order |
 | `isNewArrival` / `isPopular` | boolean | drive the home page "🎨 New Arrivals" / "🔥 Most Popular" lists (🔎 selection rule ❓) |
+| `recommendedFor` | `('vata' \| 'pitta' \| 'kapha' \| 'sattva' \| 'rajas' \| 'tamas')[]` | results of the Personality Test that suggest the course ([D-49](14-open-questions-and-decisions.md#3-decisions-log)). Missing = never set, empty = an admin wants none |
 | `isPublished`, `sortOrder` | | |
 | `videoCount` | number | denormalised count of published lessons of every kind; 0 = not on sale |
 | `upiId`, `qrImage` | string | optional: the item's own UPI ID and QR picture; empty = site default ([D-31](14-open-questions-and-decisions.md#3-decisions-log)) |
@@ -252,6 +253,7 @@ Indexes: `{ email: 1 }` unique, `{ legacyId: 1 }` unique sparse.
 | `body` | string | text lessons only, with simple formatting; never part of a list |
 | `pdf` | StoredFile | PDF lessons only; **private**, `select: false` |
 | `isFree` | boolean | default `false` |
+| `recommendedFor` | as in `courses` | results of the Personality Test that suggest this lesson |
 | `sortOrder` | number | shown as "1.", "2.", … |
 | `durationSec` | number | optional |
 | `isPublished` | boolean | |

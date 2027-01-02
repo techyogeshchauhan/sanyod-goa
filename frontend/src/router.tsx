@@ -4,6 +4,7 @@ import { PageLoading } from '@/components/common/PageState';
 import { BASENAME } from '@/i18n/lang';
 import { PublicLayout } from '@/layouts/PublicLayout';
 import { lazyLegalPage } from '@/pages/legal/lazyLegalPage';
+import { LazyPersonalityTestPage } from '@/pages/personality/lazyPersonalityTest';
 import NotFoundPage from '@/pages/NotFoundPage';
 import RouteErrorPage from '@/pages/RouteErrorPage';
 import { GuestOnly, RequireAuth } from '@/routes/guards';
@@ -23,7 +24,6 @@ const IndianKnowledgePage = lazy(() => import('@/pages/spirituality/IndianKnowle
 const SpiritualLibraryPage = lazy(() => import('@/pages/spirituality/SpiritualLibraryPage'));
 const CommunityPage = lazy(() => import('@/pages/spirituality/CommunityPage'));
 const PersonalGuidancePage = lazy(() => import('@/pages/spirituality/PersonalGuidancePage'));
-const PersonalityTestPage = lazy(() => import('@/pages/personality/PersonalityTestPage'));
 const BooksPage = lazy(() => import('@/pages/books/BooksPage'));
 const BookDetailPage = lazy(() => import('@/pages/books/BookDetailPage'));
 const MyBooksPage = lazy(() => import('@/pages/library/MyBooksPage'));
@@ -67,7 +67,7 @@ export const router = createBrowserRouter([
       { index: true, element: page(<HomePage />) },
       { path: 'programs', element: page(<ProgramsPage />) },
       { path: 'programs/:slug', element: page(<ProgramPage />) },
-      { path: 'personality-test', element: page(<PersonalityTestPage />) },
+      { path: 'personality-test', element: page(<LazyPersonalityTestPage />) },
       { path: 'books', element: page(<BooksPage />) },
       { path: 'books/:slug', element: userOnly(<BookDetailPage />) },
       { path: 'my-books', element: userOnly(<MyBooksPage />) },

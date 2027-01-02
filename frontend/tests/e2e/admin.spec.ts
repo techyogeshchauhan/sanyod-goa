@@ -327,8 +327,25 @@ test('a book-based course: award, text and PDF lessons, and who can open them', 
   await page.goto('/admin/courses');
   await row.locator('button:has-text("Edit")').click();
   await modal.getByLabel('Published').uncheck();
+  // Results of the personality test that suggest it. Only now: personality.spec.ts reads the published ones.
+  await modal.getByRole('group', { name: 'Physical Test' }).getByLabel('Vata').check();
+  await modal.getByRole('group', { name: 'Emotional Test' }).getByLabel('Tamas').check();
   await save();
   await expect(row).toContainText('Draft');
+  await row.locator('button:has-text("Edit")').click();
+  await expect(modal.getByRole('group', { name: /^(Physical|Emotional) Test$/ }).locator('input:checked')).toHaveCount(2);
+  await modal.getByLabel('Vata').uncheck();
+  await modal.getByLabel('Tamas').uncheck();
+  await save();
+  await expect(modal).toHaveCount(0);
+  await row.locator('button:has-text("Edit")').click();
+  await expect(modal.getByLabel('Vata')).not.toBeChecked();
+  await modal.getByRole('button', { name: 'Cancel' }).click();
+  await row.getByRole('link', { name: 'Lessons' }).click();
+  await page.locator('tr', { hasText: 'Welcome text' }).getByRole('button', { name: 'Edit' }).click();
+  await modal.getByLabel('Rajas').check();
+  await save();
+  await expect(page.locator('tr', { hasText: 'Welcome text' })).toContainText('Personality test: Rajas');
   await page.goto('/admin/books');
   await page.locator('input[type=search]').fill(book);
   await page.locator('tr', { hasText: book }).locator('button[title=Delete]').click();

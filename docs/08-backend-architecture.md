@@ -278,6 +278,7 @@ See [05 § B.6](05-authentication.md#b6-security-checklist) and [12 § 9](12-mig
 | `npm run build` / `start` | `tsc` / `node dist/server.js` | Production |
 | `npm run seed` | `scripts/seed.ts` | Fills empty collections with the data visible on live ([09 Part C](09-database-models.md#part-c--seed-data-visible-on-the-live-site-12-oct-2026)) + settings + a dev admin |
 | `npm run seed:topics` | `scripts/seed-topics.ts` | Adds missing Darshan and Health topics as drafts ([D-34](14-open-questions-and-decisions.md#3-decisions-log)) |
+| `npm run seed:recommendations` | `scripts/seed-recommendations.ts` | First choice of courses and lessons for the results of the Personality Test, and English lesson titles ([D-49](14-open-questions-and-decisions.md#3-decisions-log)) |
 | `npm run create-admin` | `scripts/create-admin.ts` | Create an admin/superadmin |
 | `npm run migrate:mysql` | `scripts/migrate-mysql.ts` | MySQL dump → MongoDB ([12 § 7](12-migration-plan.md#7-data-and-file-migration)) |
 | `npm run migrate:files` | `scripts/migrate-files.ts` | Copy/rename legacy files → storage, update references |

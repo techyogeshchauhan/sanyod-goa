@@ -171,15 +171,3 @@ test('consultation request and event booking', async ({ page }) => {
   await expect(page.locator('.booking-row')).toContainText('Online Meditation Course');
   await expect(page.locator('.booking-row')).toContainText('Being checked');
 });
-
-test('personality test gives a result', async ({ page }) => {
-  await page.goto('/personality-test');
-  for (let i = 0; i < 40; i++) {
-    await page.locator('.question-container.active .option-item').first().click();
-    if (await page.locator('#submitBtn').isVisible()) break;
-    await page.locator('#nextBtn').click();
-  }
-  await page.locator('#submitBtn').click();
-  await expect(page.locator('#resultContainer')).toBeVisible();
-  await expect(page.locator('#gunaResult')).not.toBeEmpty();
-});

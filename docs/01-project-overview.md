@@ -107,7 +107,7 @@ replica-website/
 | --- | --- |
 | **Prakriti** | Body constitution in Ayurveda: **Vata**, **Pitta**, **Kapha** (Physical Test result) |
 | **Guna** | Mental qualities: **Sattva**, **Rajas**, **Tamas** (Emotions Test result) |
-| **Kundli / Karma Situation** | Birth-details-based reading in the Personality Test |
+| **Karma Situation** | Third part of the Personality Test. Old site: a made-up reading from the birth details. New site: the real **Rashi** (sign of the Moon) and **Nakshatra** (lunar mansion, 27 of them, each with 4 **Padas**) at birth |
 | **Satsang(a)** | Spiritual gathering; the Community page |
 | **Subject** | The PHP code's name for a **course** (`subject_id`) |
 | **Hard Book / hardbook** | Physical copy of a book (price + ₹200) |
