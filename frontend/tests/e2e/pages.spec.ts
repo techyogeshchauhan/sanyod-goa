@@ -83,8 +83,9 @@ test('legacy PHP links redirect to the new pages', async ({ page }) => {
 });
 
 // The footer used to show under the loading sign and was then pushed away; on Health, sections came in above others.
-for (const path of ['/books', '/courses', '/courses/emotional-command', '/programs', '/health', '/darshan', '/contact', '/spirituality/library']) {
-  test(`${path} doesn't jump when its data arrives`, async ({ page }) => {
+const PATHS = ['/books', '/courses', '/courses/emotional-command', '/programs', '/health', '/darshan', '/contact', '/spirituality/library'];
+for (const [path, topics] of [...PATHS.map((p) => [p, true] as const), ['/health', false] as const]) {
+  test(`${path} doesn't jump when its data arrives${topics ? '' : ', without published topics'}`, async ({ page }) => {
     await page.addInitScript(() => {
       const w = window as unknown as { shift: number };
       w.shift = 0;
@@ -96,7 +97,8 @@ for (const path of ['/books', '/courses', '/courses/emotional-command', '/progra
     const slow = new Promise<void>((resolve) => (arrive = resolve));
     await page.route('**/api/**', async (route) => {
       await slow;
-      await route.continue();
+      if (!topics && route.request().url().includes('/api/topics/')) await route.fulfill({ json: { data: [] } });
+      else await route.continue();
     });
     await page.goto(path);
     await expect(page.locator('main .spinner-border').first()).toBeVisible();

@@ -37,11 +37,9 @@ export default function HealthPage() {
         title={t('heroTitle')}
         lead={t('lead')}
         actions={
-          (main.length > 0 || topicsLoading) && (
-            <a href="#doctors" className="btn btn-primary">
-              <i className="fas fa-user-md"></i> {t('consult')}
-            </a>
-          )
+          <a href="#doctors" className="btn btn-primary">
+            <i className="fas fa-user-md"></i> {t('consult')}
+          </a>
         }
       />
       {isLoading && <Spinner page />}
@@ -55,20 +53,21 @@ export default function HealthPage() {
           <EventGrid events={programmes} />
         </Section>
       )}
-      <Section id="doctors" title={t('doctorsTitle')} lead={t('doctorsLead')}>
-        <div className="segmented mb-4" role="tablist" aria-label={t('categories')}>
-          {DOCTOR_CATEGORIES.map((c) => (
-            <button key={c} type="button" role="tab" aria-selected={active === c} className={`category-tab${active === c ? ' active' : ''}`} onClick={() => setActive(c)}>
-              <i className={ICON[c]}></i> {t(`${c}.label`)}
-            </button>
-          ))}
-        </div>
-        <h3 className="h4 mb-4">{t(`${active}.title`)}</h3>
-        {doctorsLoading && <Spinner />}
-        {doctors && list.length === 0 && <EmptyState icon="fas fa-user-md" title={t('noneTitle')} text={t('noneText')} />}
-        <DoctorGrid doctors={list} category={active} />
-        <MedicalNote className="mt-5" />
-      </Section>
+      {!isLoading && (
+        <Section id="doctors" title={t('doctorsTitle')} lead={t('doctorsLead')}>
+          <div className="segmented mb-4" role="tablist" aria-label={t('categories')}>
+            {DOCTOR_CATEGORIES.map((c) => (
+              <button key={c} type="button" role="tab" aria-selected={active === c} className={`category-tab${active === c ? ' active' : ''}`} onClick={() => setActive(c)}>
+                <i className={ICON[c]}></i> {t(`${c}.label`)}
+              </button>
+            ))}
+          </div>
+          <h3 className="h4 mb-4">{t(`${active}.title`)}</h3>
+          {doctors && list.length === 0 && <EmptyState icon="fas fa-user-md" title={t('noneTitle')} text={t('noneText')} />}
+          <DoctorGrid doctors={list} category={active} />
+          <MedicalNote className="mt-5" />
+        </Section>
+      )}
     </>
   );
 }
